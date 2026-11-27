@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-Nkf59TlfV/luKQzwxFhpdI2UQ/HFtrf+CV+6D3F/2XM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-3BJDLSA65W8WTFT4I7l3Y/3Ilhlr+ld1NRNkGMifBXE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <script src="framebust.js?v=20261019j"></script>
 <script src="theme.js?v=20261027a"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -316,11 +316,11 @@
   function gradeMarkPoint(studentText, mp, q){
     if(mp.part && window.PP) studentText = PP.part(mp.part);
     if(!studentText || !studentText.trim()) return 0;
-    // 11BR AS past-paper (pp11_*) papers only: a teacher-accepted alternate
-    // phrase for this exact question + part (see loadPPAlternates() /
-    // admin.html's "Answer review" tab) awards full marks outright,
-    // bypassing the normal matcher for this one mark point.
-    if(q && isPP11Paper()){
+    // A teacher-accepted alternate phrase for this exact question + part
+    // (see loadPPAlternates() / admin.html's "Answer review" tab) awards
+    // full marks outright, bypassing the normal matcher for this one mark
+    // point. Applies to any paper, any class.
+    if(q){
       var altKey = (q.id || "") + "::" + (mp.part || "_");
       var alts = state.alternates[altKey];
       if(alts && alts.length){
@@ -378,20 +378,18 @@
     streak: 0,
     results: [], // { id, topic, difficulty, earned, total, answerText }
     startedAt: null,
-    // 11BR AS past-paper (pp11_*) papers only: accepted alternate phrases a
-    // teacher has approved via admin.html's "Answer review" tab, keyed
+    // Any paper, any class: accepted alternate phrases a teacher has
+    // approved via admin.html's "Answer review" tab, keyed
     // "<questionId>::<partId>". See gradeMarkPoint() and loadPPAlternates().
     alternates: {}
   };
 
-  function isPP11Paper(){ return !!(state.paperKey && /^pp11_/.test(state.paperKey)); }
-
-  // Fire-and-forget: only 11BR AS past-paper cards use this. A failed/slow
-  // fetch just means no alternates are applied yet this session -- the
-  // normal keyword/value matcher still runs, so nothing breaks.
+  // Fire-and-forget: runs for every paper. A failed/slow fetch just means
+  // no alternates are applied yet this session -- the normal keyword/value
+  // matcher still runs, so nothing breaks.
   function loadPPAlternates(){
     state.alternates = {};
-    if(!isPP11Paper() || typeof PQFirebase.getPPAnswerAlternates !== "function") return;
+    if(!state.paperKey || typeof PQFirebase.getPPAnswerAlternates !== "function") return;
     PQFirebase.getPPAnswerAlternates(state.paperKey).then(function(map){ state.alternates = map || {}; }).catch(function(){});
   }
 
@@ -904,6 +902,39 @@
     return earned;
   }
 
+  // Any paper, any class: a student who disagrees with an automatic mark
+  // that fell short of full credit can flag it for their teacher to
+  // review (admin.html's "Answer review" tab). Accepting there adds their
+  // exact wording to the mark scheme for every future student on this
+  // question + part -- see gradeMarkPoint()'s alternates check. Shared by
+  // both renderMarkPoints() branches below (the editable checkbox/select
+  // UI and the read-only strictMarks UI) so every paper type gets it.
+  function appendFlagButton(row, q, mp, suggested, studentText){
+    if(PREVIEW || suggested >= mp.marks) return;
+    var relevantText = (mp.part && window.PP) ? PP.part(mp.part) : studentText;
+    if(!relevantText || !relevantText.trim()) return;
+    var flagBtn = document.createElement("button");
+    flagBtn.type = "button";
+    flagBtn.className = "btn btn-secondary";
+    flagBtn.style.cssText = "margin-top:6px;margin-left:0;display:block;font-size:12px;padding:4px 10px;";
+    flagBtn.textContent = "🚩 I think this is right";
+    flagBtn.addEventListener("click", function(){
+      if(flagBtn.disabled) return;
+      if(!window.confirm("Send your answer for this part to your teacher for review? They'll decide whether it should count, and your teacher's decision may also apply to other students' answers on this question.")) return;
+      flagBtn.disabled = true;
+      flagBtn.textContent = "Sending…";
+      PQFirebase.flagPPAnswer({
+        uid: state.currentUser.uid, name: state.currentUser.name, cls: state.currentUser.class,
+        paperKey: state.paperKey, questionId: q.id, partId: mp.part || "_",
+        mpText: mp.text, mpMarks: mp.marks, studentText: relevantText, topicLabel: q.topic
+      }).then(function(res){
+        if(res && res.ok){ flagBtn.textContent = "🚩 Flagged — your teacher will review it ✓"; }
+        else { flagBtn.disabled = false; flagBtn.textContent = "🚩 I think this is right"; alert((res && res.error) || "Could not send this — please try again."); }
+      }).catch(function(){ flagBtn.disabled = false; flagBtn.textContent = "🚩 I think this is right"; alert("Could not send this — please try again."); });
+    });
+    row.appendChild(flagBtn);
+  }
+
   function renderMarkPoints(q, studentText){
     markpointsList.innerHTML = "";
     currentControls = [];
@@ -926,8 +957,8 @@
     }
     markpointsLabel.classList.remove("hidden");
 
-    // strictMarks papers (the 11BR AS Level past-paper sets): the published mark scheme is shown after the answer,
-    // but marks come ONLY from the keyword matcher. The student cannot tick or change them.
+    // strictMarks papers (the 11BR AS Level topic-exam sets, as-exam-core.js): the published mark scheme is shown
+    // after the answer, but marks come ONLY from the keyword matcher. The student cannot tick or change them.
     if(state.paper.strictMarks){
       markpointsLabel.textContent = "Published mark scheme — marks are awarded by keyword (\u2713 found, \u2717 missing)";
       q.markPoints.forEach(function(mp){
@@ -939,7 +970,9 @@
         badge.style.color = got >= mp.marks ? "var(--correct, #15803d)" : got > 0 ? "var(--accent-dark, #92400e)" : "var(--wrong, #b91c1c)";
         wrap.appendChild(badge);
         var label = document.createElement("div"); label.textContent = mp.text;
-        row.appendChild(wrap); row.appendChild(label); markpointsList.appendChild(row);
+        row.appendChild(wrap); row.appendChild(label);
+        appendFlagButton(row, q, mp, got, studentText);
+        markpointsList.appendChild(row);
         currentControls.push({ get: function(){ return got; } });
       });
       recomputeLiveScore();
@@ -984,39 +1017,7 @@
       row.appendChild(controlWrap);
       row.appendChild(label);
 
-      // 11BR AS past-paper (pp11_*) cards only: a student who disagrees
-      // with an automatic mark that fell short of full credit can flag it
-      // for their teacher to review (admin.html's "Answer review" tab).
-      // Accepting there adds their exact wording to the mark scheme for
-      // every future student on this question + part -- see
-      // gradeMarkPoint()'s alternates check above.
-      if(isPP11Paper() && !PREVIEW && suggested < mp.marks){
-        var relevantText = (mp.part && window.PP) ? PP.part(mp.part) : studentText;
-        if(relevantText && relevantText.trim()){
-          (function(mpRef, relevantTextRef){
-            var flagBtn = document.createElement("button");
-            flagBtn.type = "button";
-            flagBtn.className = "btn btn-secondary";
-            flagBtn.style.cssText = "margin-top:6px;margin-left:0;display:block;font-size:12px;padding:4px 10px;";
-            flagBtn.textContent = "🚩 I think this is right";
-            flagBtn.addEventListener("click", function(){
-              if(flagBtn.disabled) return;
-              if(!window.confirm("Send your answer for this part to your teacher for review? They'll decide whether it should count, and your teacher's decision may also apply to other students' answers on this question.")) return;
-              flagBtn.disabled = true;
-              flagBtn.textContent = "Sending…";
-              PQFirebase.flagPPAnswer({
-                uid: state.currentUser.uid, name: state.currentUser.name, cls: state.currentUser.class,
-                paperKey: state.paperKey, questionId: q.id, partId: mpRef.part || "_",
-                mpText: mpRef.text, mpMarks: mpRef.marks, studentText: relevantTextRef, topicLabel: q.topic
-              }).then(function(res){
-                if(res && res.ok){ flagBtn.textContent = "🚩 Flagged — your teacher will review it ✓"; }
-                else { flagBtn.disabled = false; flagBtn.textContent = "🚩 I think this is right"; alert((res && res.error) || "Could not send this — please try again."); }
-              }).catch(function(){ flagBtn.disabled = false; flagBtn.textContent = "🚩 I think this is right"; alert("Could not send this — please try again."); });
-            });
-            row.appendChild(flagBtn);
-          })(mp, relevantText);
-        }
-      }
+      appendFlagButton(row, q, mp, suggested, studentText);
 
       markpointsList.appendChild(row);
     });

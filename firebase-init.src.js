@@ -609,16 +609,15 @@ function regradeExamAttempt(uid, paperKey, record){
     });
 }
 
-// ---------- Answer-flag review (pp-as-t* past-paper subtopic cards, 11BR AS only) ----------
-// A student who disagrees with the automatic keyword mark on one part of a
-// pp11_* past-paper question (see pp-as-core.js) can flag it from
+// ---------- Answer-flag review (any exam-practice.html written answer) ----------
+// A student who disagrees with the automatic keyword mark on one part of
+// any exam-practice.html question -- topic exams, 0478/9618 past papers,
+// any class (10BR, 11BR AS, 12BR, ...) -- can flag it from
 // exam-practice.html. This writes one document here for a teacher/admin to
 // review in admin.html's "Answer review" tab -- accepting adds the
 // student's exact wording to ppAnswerAlternates (below) so it counts
 // automatically for every future student on that same question + part;
-// rejecting just dismisses the flag. Never touches as-exam-t* (topic-level)
-// papers or any other class's papers -- exam-practice.html only calls this
-// for paperKey values starting with "pp11_".
+// rejecting just dismisses the flag.
 
 function ppAlternatesId(paperKey, questionId, partId){ return String(paperKey) + "__" + String(questionId) + "__" + String(partId || "_"); }
 

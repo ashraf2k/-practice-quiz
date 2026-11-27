@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-MXFKEvJnjUtO7yvdFMHH5vKqX7QxfTIhR9lKKM0SnUM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-tRTuoSKiJZye93mdnkw38yp+H7xKeX84YlYR8n2eLfw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <script src="framebust.js?v=20261019j"></script>
 <script src="theme.js?v=20261027a"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -1182,7 +1182,7 @@
       </div>
 
       <div class="admin-panel" id="panel-answerReview">
-        <p class="admin-status">11BR AS past-paper answers a student flagged as "I think this is right" after the automatic mark. Accept to award the mark and add their exact wording to the mark scheme for every future student on that question and part; reject to leave the mark scheme unchanged.</p>
+        <p class="admin-status">Exam-practice answers a student flagged as "I think this is right" after the automatic mark, from any class. Accept to award the mark and add their exact wording to the mark scheme for every future student on that question and part; reject to leave the mark scheme unchanged.</p>
         <p class="admin-status no-print" id="answerreview-status"></p>
         <div id="answerreview-body"></div>
       </div>
@@ -5469,13 +5469,13 @@
   });
 
   // ============================================================
-  // Answer review: 11BR AS past-paper (pp-as-t*) answers a student flagged
-  // as "I think this is right" after the automatic keyword mark. Accepting
-  // adds the student's exact wording to ppAnswerAlternates so it counts
-  // automatically for every future student on that question + part;
-  // rejecting just dismisses the flag. Scoped entirely to pp11_* papers by
-  // firestore.rules and the writer in exam-practice.html -- this panel
-  // only ever shows what the server already filtered to "pending".
+  // Answer review: any exam-practice.html written answer (any class --
+  // 10BR, 11BR AS, 12BR, ...) a student flagged as "I think this is right"
+  // after the automatic keyword mark. Accepting adds the student's exact
+  // wording to ppAnswerAlternates so it counts automatically for every
+  // future student on that question + part; rejecting just dismisses the
+  // flag. This panel only ever shows what the server already filtered to
+  // "pending".
   // ============================================================
   var ppFlags = [];
   function answerReviewBadge(){
