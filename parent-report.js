@@ -70,9 +70,9 @@
     var s1 = mk("section", "pr-sec"); s1.appendChild(h("1. iLearn learning journey - topics"));
     var done = il.topics.filter(function(t){ return t.total && t.done === t.total; });
     s1.appendChild(mk("p", null, done.length ? "Completed topics (" + done.length + " of " + il.topics.length + "): " + done.map(function(t){ return t.name; }).join("; ") + "." : "No topic has been fully completed yet."));
-    s1.appendChild(table(["Topic", "Lessons done", "Progress", "Past-paper marks", "Topic test", "Status"], il.topics.map(function(t){
+    s1.appendChild(table(["Topic", "Lessons done", "Progress", "Past-paper marks", "Topic test", "Topic exam", "Status"], il.topics.map(function(t){
       var st = t.done === 0 ? "Not started" : t.done === t.total ? "Completed" : "In progress";
-      return [t.num + ". " + t.name, t.done + " / " + t.total, bar(t.total ? Math.round(100 * t.done / t.total) : 0, true), pctTxt(t.pp), pctTxt(t.test), st];
+      return [t.num + ". " + t.name, t.done + " / " + t.total, bar(t.total ? Math.round(100 * t.done / t.total) : 0, true), pctTxt(t.pp), pctTxt(t.test), pctTxt(t.examPct), st];
     })));
     root_.appendChild(s1);
 
