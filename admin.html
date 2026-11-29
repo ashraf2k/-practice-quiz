@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-m2h3sZhGi1kFVl18vr2SCY/fVksyuWy4DqmlFTrms4k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-cPRzEFUKsedHCjLzd3OAwmhWEiwkPFVjAzIKigQ2PaU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <script src="framebust.js?v=20261019j"></script>
 <script src="theme.js?v=20261027a"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -566,14 +566,10 @@
       <nav class="admin-tabs no-print" id="admin-tabs" aria-label="Admin sections">
         <div class="tab-group"><span class="tab-glabel">Home</span>
           <button class="admin-tab active" data-tab="dashboard">Overview</button>
-          <button class="admin-tab" data-tab="attention">Needs attention</button>
-          <button class="admin-tab" data-tab="classes">Class overview</button>
         </div>
         <div class="tab-group"><span class="tab-glabel">People</span>
           <button class="admin-tab" data-tab="manage">Manage students</button>
           <button class="admin-tab" data-tab="groups">Classes &amp; requests</button>
-          <button class="admin-tab" data-tab="subs">Subscriptions</button>
-          <button class="admin-tab" data-tab="byStudent">By student</button>
           <button class="admin-tab" data-tab="viewas">View as student</button>
           <button class="admin-tab" data-tab="archive">Archive</button>
           <button class="admin-tab" data-tab="roleHistory">Role history</button>
@@ -583,12 +579,9 @@
           <button class="admin-tab" data-tab="unit1">10AM units</button>
           <button class="admin-tab" data-tab="isolve">iSolve</button>
           <button class="admin-tab" data-tab="syllabus">Syllabus report</button>
-          <button class="admin-tab" data-tab="ppPerf">Past papers</button>
           <button class="admin-tab" data-tab="students">Quiz log</button>
         </div>
         <div class="tab-group"><span class="tab-glabel">Communication</span>
-          <button class="admin-tab" data-tab="messages">Chatbot messages <span id="msg-badge" class="enq-badge" hidden>0</span></button>
-          <button class="admin-tab" data-tab="enquiries">Enquiries <span id="enq-badge" class="enq-badge" hidden>0</span></button>
           <button class="admin-tab" data-tab="feedback">Feedback</button>
           <button class="admin-tab" data-tab="live">Live sessions <span id="live-badge" class="enq-badge" hidden>0</span></button>
           <button class="admin-tab" data-tab="answerReview">Answer review <span id="answerreview-badge" class="enq-badge" hidden>0</span></button>
@@ -4212,7 +4205,7 @@
     row(blocked, " blocked account" + (blocked === 1 ? "" : "s"), "manage");
     // actions
     var ac = document.getElementById("db-actions"); ac.innerHTML = "";
-    [["+ Add student", function(){ showTab("manage"); var b = document.getElementById("mg-add"); if(b.hidden) document.getElementById("mg-add-toggle").click(); }], ["+ New class", function(){ showTab("groups"); var b = document.getElementById("gr-new"); if(b.hidden) document.getElementById("gr-new-toggle").click(); }], ["Needs attention", function(){ showTab("attention"); renderAttention(); }], ["Past papers", function(){ showTab("ppPerf"); }], ["Tuition", function(){ showTab("tuition"); }], ["View as student", function(){ showTab("viewas"); }]].forEach(function(a){
+    [["+ Add student", function(){ showTab("manage"); var b = document.getElementById("mg-add"); if(b.hidden) document.getElementById("mg-add-toggle").click(); }], ["+ New class", function(){ showTab("groups"); var b = document.getElementById("gr-new"); if(b.hidden) document.getElementById("gr-new-toggle").click(); }], ["Tuition", function(){ showTab("tuition"); }], ["View as student", function(){ showTab("viewas"); }]].forEach(function(a){
       var b = mk("button", "btn btn-secondary", a[0]); b.type = "button"; b.addEventListener("click", a[1]); if(/^\+/.test(a[0])) b.className = "btn btn-primary"; ac.appendChild(b); });
     // class bars
     var cb = document.getElementById("db-classes"); cb.innerHTML = ""; var by = {};
