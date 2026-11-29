@@ -170,7 +170,15 @@
       var sch = q.parts.map(function(p){ return '<div class="pp-sch-row"><div class="pp-sch-q">' + esc(p.label || "") + '</div><div class="pp-sch-a">' + (p.scheme || "") + (p.note ? '<p class="pp-note"><b>Examiner report:</b> ' + p.note + "</p>" : "") + '</div><div class="pp-sch-m">' + p.marks + "</div></div>"; }).join("");
       fb.innerHTML = '<div class="ln-fb ' + (ok ? "ok" : "no") + '"><b>' + total + " out of " + max + " marks.</b> " + (pctv === 1 ? "Full marks: examiner standard." : ok ? "Good, but check which mark points you missed." : "Study the mark scheme below, then compare with your answer.") + "</div>" +
         '<div class="pp-sch"><div class="pp-sch-h">Published mark scheme · ' + esc(q.src) + '</div><div class="pp-sch-head"><span>Question</span><span>Answer</span><span>Marks</span></div>' + sch + "</div>";
-      done(true, fb, { awarded: total, max: max, ok: ok, matched: total, need: max, low: !ok });
+      // What the student actually typed/ticked, per part -- so a teacher can review it later (see admin.html's
+      // AS past-paper answers review). Capped defensively; this rides along in the lesson's own progress doc.
+      var ppAns = q.parts.map(function(p, pi){
+        var v = vals[pi];
+        if(p.kind === "text") v = String(v || "").slice(0, 4000);
+        else if(p.kind === "fields") v = v.map(function(x){ return String(x || "").slice(0, 200); });
+        return { label: p.label || "", kind: p.kind, ans: v, awarded: results[pi].awarded, max: results[pi].max };
+      });
+      done(true, fb, { awarded: total, max: max, ok: ok, matched: total, need: max, low: !ok, parts: ppAns });
     });
   }
   root.ASPP = { render: render, markText: markText, markFields: markFields, markTable: markTable };

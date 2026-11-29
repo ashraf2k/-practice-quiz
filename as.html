@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-JSJIC8iVOxu8KFi0gBACJNc/T/JorKeCJaXWNy6zBc8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-rKScG9Y+GhVsqA9lV6nDjcTxlPLSt1EtJ2n8pGxiTr4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <script src="framebust.js?v=20261019j"></script>
 <script src="theme.js?v=20261027a"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -371,7 +371,7 @@
 <script src="as-t11.js?v=20261021c"></script>
 <script src="as-t12.js?v=20261021a"></script>
 <script src="as-t12b.js?v=20261021c"></script>
-<script src="as-pp.js?v=20261114a"></script>
+<script src="as-pp.js?v=20261129a"></script>
 <script src="arrow-btn.js?v=20261021a"></script>
 <script src="learn-engine.js?v=20261106a"></script>
 <script src="alevel-viz.js?v=20261116a"></script>
@@ -722,7 +722,7 @@
       renderSteps(2);
       body.innerHTML = '<p class="ln-crumb">Question ' + (c.ci + 1) + " of " + l.checks.length + '</p>' + refPanel(l, c.refOpen) + '<div id="qhost"></div>';
       bindRef(c);
-      renderQ($("qhost"), l.checks[c.ci], l.video, function(ok, fb, info){ if(info && info.low) c.wrongTotal++; if(info && info.max){ var bp = c.pp; if(!bp || info.awarded / info.max >= bp[0] / bp[1]) c.pp = [info.awarded, info.max]; } lessonAnswered(ok, fb); });
+      renderQ($("qhost"), l.checks[c.ci], l.video, function(ok, fb, info){ if(info && info.low) c.wrongTotal++; if(info && info.max){ var bp = c.pp; if(!bp || info.awarded / info.max >= bp[0] / bp[1]){ c.pp = [info.awarded, info.max]; if(info.parts) c.ppAns = info.parts; } } lessonAnswered(ok, fb); });
       return;
     } else {
       renderSteps(3, true);
@@ -777,6 +777,10 @@
         // the real past-paper question: best mark scored in this attempt [awarded, max], so the teacher report can show it
         if(c.pp) st.learn[l.id].pp = c.pp;
         else if(prev && prev.pp) st.learn[l.id].pp = prev.pp;
+        // what the student actually wrote for that past-paper question, so a teacher can review and regrade it later
+        // (see admin.html). A fresh retake replaces it -- any earlier teacher regrade note no longer applies to it.
+        if(c.ppAns) st.learn[l.id].ppAns = c.ppAns;
+        else if(prev && prev.ppAns) st.learn[l.id].ppAns = prev.ppAns;
         var secs = Math.round((st.spent && st.spent[l.id]) || 0);
         if(secs > 0) st.learn[l.id].s = secs;
         else if(prev && prev.s) st.learn[l.id].s = prev.s;
