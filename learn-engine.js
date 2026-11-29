@@ -76,8 +76,12 @@
   // student's browser) that has not seen the latest reset for a topic is
   // stale for that topic, so its lessons, test and puzzle data for it are
   // ignored instead of bringing the old progress back.
-  function emptyState(){ return { learn:{}, days:{}, tests:{}, games:{}, spent:{}, began:{}, resets:{} }; }
-  function pick(rec){ return rec && (rec.learn || rec.days || rec.tests || rec.games || rec.spent || rec.began || rec.resets) ? rec : null; }
+  // examPct = {topicNumber: 0-100}, set by a teacher on the admin dashboard (the real, paper topic-exam
+  // mark), never by a student -- it has to round-trip through mergeState/snapshot like everything else
+  // here, or the next time the student saves their own progress (a plain overwrite, not a merge) would
+  // silently wipe out whatever the teacher entered.
+  function emptyState(){ return { learn:{}, days:{}, tests:{}, games:{}, spent:{}, began:{}, resets:{}, examPct:{} }; }
+  function pick(rec){ return rec && (rec.learn || rec.days || rec.tests || rec.games || rec.spent || rec.began || rec.resets || rec.examPct) ? rec : null; }
   function mergeState(a, b){
     var out = emptyState();
     var srcs = [pick(a), pick(b)];
@@ -126,12 +130,14 @@
         var x = out.tests[k], y = T[k];
         if(y && (!x || y.s / y.t > x.s / x.t)) out.tests[k] = y;
       });
+      var EP = src.examPct || {};
+      Object.keys(EP).forEach(function(k){ if(EP[k] != null) out.examPct[k] = EP[k]; });
     });
     return out;
   }
   function snapshot(st){
     var done = LESSONS.filter(function(l){ return st.learn[l.id] && st.learn[l.id].d; }).length;
-    return { learn: st.learn, days: st.days, tests: st.tests, games: st.games || {}, spent: st.spent || {}, began: st.began || {}, xp: xp(st), learnDone: done, learnTotal: LESSONS.length, lastActive: Date.now(), resets: st.resets || {} };
+    return { learn: st.learn, days: st.days, tests: st.tests, games: st.games || {}, spent: st.spent || {}, began: st.began || {}, xp: xp(st), learnDone: done, learnTotal: LESSONS.length, lastActive: Date.now(), resets: st.resets || {}, examPct: st.examPct || {} };
   }
 
   // ---------- spaced review ----------

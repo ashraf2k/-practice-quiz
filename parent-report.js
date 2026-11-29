@@ -64,16 +64,15 @@
     var ov = tile("Overall performance", pctTxt(a.overall), rating(a.overall) || "Not yet rated", a.overall); ov.querySelector(".pr-ts").style.color = COL[rating(a.overall)] || "#64748b"; ov.querySelector(".pr-ts").style.fontWeight = "700";
     tiles.appendChild(ov);
     tiles.appendChild(tile("iLearn (lessons)", pctTxt(a.ilPct), il.done + " of " + il.total + " lessons done (" + a.covered + "% of syllabus)", a.ilPct));
-    tiles.appendChild(tile("iSolve (exam practice)", pctTxt(a.isoAvg), so.papers.length + " of " + (so.available || so.papers.length) + " topics/exams completed", a.isoAvg));
     root_.appendChild(tiles);
     root_.appendChild(mk("p", "pr-note", "Ratings: Struggling under 50% · Developing 50-69% · Improving 70-79% · Secure 80-89% · Excellent 90-100%. Overall = average of iLearn and iSolve."));
 
     var s1 = mk("section", "pr-sec"); s1.appendChild(h("1. iLearn learning journey - topics"));
     var done = il.topics.filter(function(t){ return t.total && t.done === t.total; });
     s1.appendChild(mk("p", null, done.length ? "Completed topics (" + done.length + " of " + il.topics.length + "): " + done.map(function(t){ return t.name; }).join("; ") + "." : "No topic has been fully completed yet."));
-    s1.appendChild(table(["Topic", "Lessons done", "Progress", "Mastered first time", "Past-paper marks", "Topic test", "Status"], il.topics.map(function(t){
+    s1.appendChild(table(["Topic", "Lessons done", "Progress", "Past-paper marks", "Topic test", "Status"], il.topics.map(function(t){
       var st = t.done === 0 ? "Not started" : t.done === t.total ? "Completed" : "In progress";
-      return [t.num + ". " + t.name, t.done + " / " + t.total, bar(t.total ? Math.round(100 * t.done / t.total) : 0, true), pctTxt(t.mastery), pctTxt(t.pp), pctTxt(t.test), st];
+      return [t.num + ". " + t.name, t.done + " / " + t.total, bar(t.total ? Math.round(100 * t.done / t.total) : 0, true), pctTxt(t.pp), pctTxt(t.test), st];
     })));
     root_.appendChild(s1);
 
@@ -127,7 +126,7 @@
 
   var CSS = ".pr-doc{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a;background:#fff;max-width:860px;margin:0 auto;padding:22px 26px;border:1px solid #e2e8f0;border-radius:14px;font-size:13.5px;line-height:1.45}" +
     ".pr-head{display:flex;justify-content:space-between;gap:16px;border-bottom:3px solid #2563eb;padding-bottom:10px;margin-bottom:14px}.pr-brand{font-weight:800;color:#2563eb;font-size:15px}.pr-title{margin:2px 0 0;font-size:22px}.pr-meta{text-align:right;color:#475569}.pr-name{font-size:18px;font-weight:800;color:#0f172a}" +
-    ".pr-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0}.pr-tile{border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;background:#f8fafc}.pr-tl{font-size:12px;color:#64748b;font-weight:700}.pr-tv{font-size:28px;font-weight:800;line-height:1.1}.pr-ts{font-size:11.5px;color:#64748b;margin-top:3px}" +
+    ".pr-tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:8px 0}.pr-tile{border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;background:#f8fafc}.pr-tl{font-size:12px;color:#64748b;font-weight:700}.pr-tv{font-size:28px;font-weight:800;line-height:1.1}.pr-ts{font-size:11.5px;color:#64748b;margin-top:3px}" +
     ".pr-note{font-size:11.5px;color:#64748b;margin:6px 0}.pr-sub{font-weight:700;margin:10px 0 4px}.pr-h{margin:0 0 6px;font-size:15px;color:#1e3a8a}.pr-sec{margin-top:16px;break-inside:avoid-page}" +
     ".pr-table{width:100%;border-collapse:collapse;font-size:12.5px}.pr-table th{text-align:left;background:#eff6ff;color:#1e3a8a;padding:5px 7px;border-bottom:1px solid #cbd5e1}.pr-table td{padding:5px 7px;border-bottom:1px solid #e2e8f0;vertical-align:middle}.pr-table tr{break-inside:avoid}" +
     ".pr-bar{display:inline-block;width:90px;height:8px;border-radius:6px;background:#e2e8f0;vertical-align:middle;overflow:hidden}.pr-tile .pr-bar{width:100%;margin-top:6px;display:block}.pr-bar i{display:block;height:100%}" +

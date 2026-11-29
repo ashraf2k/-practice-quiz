@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-cPRzEFUKsedHCjLzd3OAwmhWEiwkPFVjAzIKigQ2PaU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-s5QpBQXhNUmPuMnD7rQpies05Fm+dQax/Xr0RxSUO0s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <script src="framebust.js?v=20261019j"></script>
 <script src="theme.js?v=20261027a"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -972,6 +972,7 @@
           <button class="btn btn-secondary" id="btn-pr-copy" type="button">Copy short summary (WhatsApp / email)</button>
         </div>
         <p class="admin-status no-print" id="pr-status"></p>
+        <div class="no-print" id="pr-exam-box"></div>
         <div id="pr-body"></div>
       </div>
 
@@ -2831,7 +2832,16 @@
 
   // ---- Parent report -------------------------------------------
   var prBack = "syllabus", prData = null;
-  function tstats(idx, learn, tests){
+  // examPct = {topicNumber: 0-100}: the real, paper topic-exam mark the teacher typed in on the
+  // parent-report screen (see renderExamBox below). When present it counts as one more component
+  // of that topic's score, alongside lesson mastery, past-paper marks and the in-app topic test --
+  // and so it also feeds into "overall performance", which is an average of the topic scores.
+  function examPctOf(examPct, k){
+    if(!examPct) return null;
+    var v = examPct[k]; if(v == null || v === "") return null;
+    var n = Math.round(Number(v)); return isNaN(n) ? null : Math.max(0, Math.min(100, n));
+  }
+  function tstats(idx, learn, tests, examPct){
     var out = {}, order = [];
     idx.forEach(function(l){
       var o = out[l.topic]; if(!o){ o = out[l.topic] = { num: l.topic, total: 0, done: 0, mastered: 0, ppA: 0, ppM: 0 }; order.push(l.topic); }
@@ -2841,8 +2851,9 @@
     return order.sort(function(a, b){ return a - b; }).map(function(k){
       var o = out[k], t = tests && tests[k];
       o.mastery = o.done ? Math.round(100 * o.mastered / o.done) : null; o.pp = o.ppM ? Math.round(100 * o.ppA / o.ppM) : null; o.test = t && t.t ? Math.round(100 * t.s / t.t) : null;
-      var parts = []; [o.mastery, o.pp, o.test].forEach(function(v){ if(v != null) parts.push(v); });
-      o.score = parts.length && (o.test != null || o.pp != null || o.done >= o.total / 2) ? Math.round(parts.reduce(function(a, b){ return a + b; }, 0) / parts.length) : null;
+      o.examPct = examPctOf(examPct, k);
+      var parts = []; [o.mastery, o.pp, o.test, o.examPct].forEach(function(v){ if(v != null) parts.push(v); });
+      o.score = parts.length && (o.test != null || o.pp != null || o.examPct != null || o.done >= o.total / 2) ? Math.round(parts.reduce(function(a, b){ return a + b; }, 0) / parts.length) : null;
       return o;
     });
   }
@@ -2851,7 +2862,7 @@
     var act = document.querySelector(".admin-panel.active"); if(act && act.id !== "panel-parentReport") prBack = act.id.replace("panel-", "");
     MENU_OF.parentReport = MENU_OF[prBack] || prBack;
     if(["10", "11", "12"].indexOf(lv) === -1){ alert("Parent reports are available for 10BR, 11BR and 12BR students."); return; }
-    var st = document.getElementById("pr-status"); st.textContent = "Building the report..."; document.getElementById("pr-body").textContent = ""; showTab("parentReport");
+    var st = document.getElementById("pr-status"); st.textContent = "Building the report..."; document.getElementById("pr-body").textContent = ""; document.getElementById("pr-exam-box").textContent = ""; showTab("parentReport");
     var key = lv === "10" ? "ilearn" : lv === "11" ? "ilearnAS" : "ilearn12";
     var E = window.ILearnEngine;
     var idx = lv === "10" ? (E ? E.LESSONS.map(function(l){ return { id: l.id, topic: E.topicOf(l), code: l.code, title: l.title }; }) : []) : (lv === "11" ? idxAS() : idx12());
@@ -2859,8 +2870,10 @@
     (typeof PQFirebase.getMyProgress === "function" ? PQFirebase.getMyProgress(stu.uid, key).catch(function(){ return null; }) : Promise.resolve(null)).then(function(rec){
       rec = rec || {};
       var learn = lv === "10" && E ? (E.mergeState(null, rec).learn || {}) : (rec.learn || {});
-      var topics = tstats(idx, learn, rec.tests || {});
+      var examPct = rec.examPct || {};
+      var topics = tstats(idx, learn, rec.tests || {}, examPct);
       topics.forEach(function(t){ t.name = tnames[t.num] || ("Topic " + t.num); });
+      renderExamBox(stu, key, rec, topics);
       var done = 0, mast = 0; topics.forEach(function(t){ done += t.done; mast += t.mastered; });
       var sc = topics.filter(function(t){ return t.score != null; }).map(function(t){ return t.score; });
       var ilPct = sc.length ? Math.round(sc.reduce(function(a, b){ return a + b; }, 0) / sc.length) : (done >= 3 ? Math.round(100 * mast / done) : null);
@@ -2891,6 +2904,45 @@
       var body = document.getElementById("pr-body"); body.textContent = ""; body.appendChild(ParentReport.build(prData));
       st.textContent = "Review the report, add a teacher's comment at the bottom if you like, then print / save as PDF or copy the short summary."; window.scrollTo(0, 0);
     });
+  }
+  // Lets the teacher type in the real, paper topic-exam mark for each topic before the report is
+  // built. Saved onto the same per-student progress record iLearn itself reads and writes (merged in,
+  // never clobbering the student's own lesson/test data), so it is remembered next time and -- via
+  // learn-engine.js's mergeState/snapshot round-trip -- survives the student's own saves too.
+  function renderExamBox(stu, key, rec, topics){
+    var wrap = document.getElementById("pr-exam-box"); wrap.textContent = "";
+    var b = box("Topic exam results (teacher-entered)", "optional — counts toward each topic's score and the overall performance above");
+    var t = mk("table", "admin-table"), htr = mk("tr");
+    ["Topic", "Exam %"].forEach(function(h){ htr.appendChild(mk("th", null, h)); });
+    var th = mk("thead"); th.appendChild(htr); t.appendChild(th); var tb = mk("tbody");
+    topics.forEach(function(o){
+      var tr = document.createElement("tr"), td1 = mk("td", null, o.num + ". " + o.name), td2 = mk("td");
+      var inp = document.createElement("input"); inp.type = "number"; inp.min = "0"; inp.max = "100"; inp.step = "1";
+      inp.style.cssText = "width:70px"; inp.setAttribute("data-topic", String(o.num));
+      if(o.examPct != null) inp.value = o.examPct;
+      td2.appendChild(inp); tr.appendChild(td1); tr.appendChild(td2); tb.appendChild(tr);
+    });
+    t.appendChild(tb); var sc = mk("div", "table-scroll"); sc.appendChild(t); b.appendChild(sc);
+    var row = mk("div"); row.style.cssText = "margin-top:8px;display:flex;align-items:center;gap:10px";
+    var btn = mk("button", "btn btn-secondary", "Save topic exam results"); btn.type = "button";
+    var msg = mk("span", "admin-status", "");
+    row.appendChild(btn); row.appendChild(msg); b.appendChild(row);
+    btn.addEventListener("click", function(){
+      var out = {};
+      tb.querySelectorAll("input[data-topic]").forEach(function(inp){
+        var v = inp.value.trim(); if(v === "") return;
+        var n = Math.round(Number(v)); if(isNaN(n)) return;
+        out[inp.getAttribute("data-topic")] = Math.max(0, Math.min(100, n));
+      });
+      msg.textContent = "Saving...";
+      var newRec = Object.assign({}, rec, { examPct: out });
+      delete newRec.uid; delete newRec.examKey; delete newRec.updatedAt;
+      PQFirebase.saveProgress(stu.uid, key, newRec).then(function(r){
+        if(r && r.ok === false){ msg.textContent = "Could not save (" + (r.error || "error") + ")."; return; }
+        openParentReport(stu);
+      });
+    });
+    wrap.appendChild(b);
   }
   document.getElementById("btn-back-pr").addEventListener("click", function(){ showTab(prBack); });
   document.getElementById("btn-pr-print").addEventListener("click", function(){ document.body.classList.add("pr-printing"); window.print(); setTimeout(function(){ document.body.classList.remove("pr-printing"); }, 500); });
