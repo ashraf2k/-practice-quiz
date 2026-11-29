@@ -149,6 +149,27 @@
         "<div class='an-lamp out'>X</div>" +
         "</div>" + (caption ? "<p class='an-cap'>Watch A and B cycle through 00, 01, 10, 11 &mdash; X lights up exactly when " + esc(gateName) + "'s truth table says 1. " + caption + "</p>" : "") + "</div>";
     },
+    // the six Cambridge 9618 logic gate symbols (syllabus 3.2, p.15), drawn as small labelled SVGs so students
+    // recognise the SHAPE, not just the name, when reading or drawing a circuit.
+    gateSymbols: function(caption){
+      var AND = "M4,6 L26,6 A14,14 0 0 1 26,34 L4,34 Z";
+      var OR = "M4,6 C18,6 28,12 36,20 C28,28 18,34 4,34 C13,28 13,12 4,6 Z";
+      var NOT = "M4,6 L4,34 L30,20 Z";
+      var gates = [
+        { name: "NOT", path: NOT, bubble: 33 },
+        { name: "AND", path: AND, bubble: null },
+        { name: "OR", path: OR, bubble: null },
+        { name: "NAND", path: AND, bubble: 29 },
+        { name: "NOR", path: OR, bubble: 39 },
+        { name: "XOR", path: OR, bubble: null, extraCurve: true }
+      ];
+      var out = gates.map(function(g){
+        var extra = g.extraCurve ? "<path d='M0,6 C9,12 9,28 0,34' fill='none'/>" : "";
+        var bub = g.bubble ? "<circle cx='" + g.bubble + "' cy='20' r='3.4'/>" : "";
+        return "<div class='an-sym'><svg viewBox='0 0 46 40'>" + extra + "<path d='" + g.path + "'/>" + bub + "</svg><span>" + g.name + "</span></div>";
+      }).join("");
+      return "<div class='an-wrap'><div class='an-symrow'>" + out + "</div>" + (caption ? "<p class='an-cap'>" + caption + "</p>" : "") + "</div>";
+    },
     // a short logic circuit made of two chained gates (e.g. (D AND S) OR P), with the highlight travelling gate to gate to show the signal propagating through
     circuitDiagram: function(pins1, gate1, pin2, gate2, outLabel, caption){
       var p1 = pins1.map(function(p){ return "<div class='an-cpin'>" + esc(p) + "</div>"; }).join("");

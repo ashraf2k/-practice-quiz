@@ -256,6 +256,12 @@
   @keyframes an-cpulse1{ 0%,8%{ box-shadow:none } 15%,33%{ box-shadow:0 0 0 5px var(--accent-tint) } 40%,100%{ box-shadow:none } }
   @keyframes an-cpulse2{ 0%,45%{ box-shadow:none } 52%,68%{ box-shadow:0 0 0 5px var(--accent-tint) } 75%,100%{ box-shadow:none } }
 
+  .an-symrow{ display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:center; gap:18px 22px; }
+  .an-sym{ display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .an-sym svg{ width:64px; height:40px; }
+  .an-sym svg path, .an-sym svg circle{ fill:var(--accent-tint); stroke:var(--accent-dark); stroke-width:2; }
+  .an-sym span{ font-size:11.5px; font-weight:700; color:var(--ink); }
+
   @media (prefers-reduced-motion:reduce){ .an-wrap *{ animation-duration:.001ms !important; animation-iteration-count:1 !important; } }
 </style>
 <link rel="stylesheet" href="theme.css?v=20261027a" />
@@ -349,10 +355,10 @@
 <script src="pp-index-as.js?v=20261031a"></script>
 <script src="as-objectives.js?v=20261021a"></script>
 <script src="learn-helpers.js?v=20261021a"></script>
-<script src="as-author.js?v=20261021c"></script>
+<script src="as-author.js?v=20261129a"></script>
 <script src="as-t1.js?v=20261021c"></script>
 <script src="as-t2.js?v=20261021c"></script>
-<script src="as-t3.js?v=20261021c"></script>
+<script src="as-t3.js?v=20261129a"></script>
 <script src="as-t4.js?v=20261021a"></script>
 <script src="as-t4b.js?v=20261021c"></script>
 <script src="as-t5.js?v=20261021c"></script>
@@ -965,7 +971,7 @@
 <script src="as-plan-data.js?v=1"></script>
 <script src="as-plan.js?v=4" defer></script>
 <script src="chatbot.js?v=4" defer></script>
-<script src="chatbot-ai.js?v=3" defer></script>
+<script src="chatbot-ai.js?v=4" defer></script>
 <script src="chatbot-enquiry.js?v=2" defer></script>
 <script src="chatbot-support.js?v=1" defer></script>
 </body>

@@ -1,4 +1,6 @@
-/* iLearn AS Level (11BR) -- Topic 3 Hardware. Every lesson ends with a REAL Cambridge 9618 past-paper question marked on the mark-scheme keywords. */
+/* iLearn AS Level (11BR) -- Topic 3 Hardware. Every lesson ends with a REAL Cambridge 9618 past-paper question marked on the mark-scheme keywords,
+   EXCEPT 3.1.5a/3.1.6a/3.1.7a (hardware device operations) and 3.2.3a (circuit reading), added to close syllabus gaps -- those end with
+   original practice questions instead, since no specific verified 9618 past-paper question was on hand to cite for this exact content. */
 (function(root){
   "use strict";
   var mc = root.ILQ.mc, tx = root.ILQ.tx, tbl = root.ASA.tbl, ASA = root.ASA;
@@ -9,6 +11,8 @@
       "<p>Every computer system needs four kinds of component:</p>" +
       tbl(["Component", "Job", "Examples"], [["Input device", "gets data into the computer", "keyboard, touchscreen, microphone, sensor"], ["Output device", "presents results to the user", "monitor, printer, speaker"], ["Primary memory", "directly accessed by the CPU; holds the program and data being used now", "RAM, ROM"], ["Secondary storage", "keeps data permanently when the power is off (including <b>removable</b> storage)", "SSD, hard disk, optical disc, USB flash drive"]]) +
       "<p>An <b>embedded system</b> is a computer built into a device to do <b>one dedicated job</b> (a washing machine, a car's braking system, a health monitor).</p>" +
+      "<h4>Benefits of embedded systems</h4>" +
+      "<ul><li><b>Small in size</b>, so they fit inside devices that are not computers.</li><li><b>Relatively low cost</b> to make, especially in large production runs.</li><li>Dedicated to <b>one task</b>, so the interface can be simple and <b>no general operating system is needed</b>.</li><li><b>Consume very little power.</b></li><li><b>Very fast reaction</b> to a changing input &mdash; they operate in real time.</li><li>Mass production makes them <b>reliable</b>.</li></ul>" +
       "<h4>Drawbacks of embedded systems</h4>" +
       "<ul><li>The user finds it <b>difficult to change or update the firmware</b>.</li><li>Faults are hard to fix: <b>repair is a specialist, expensive task</b>.</li><li>Functionality <b>cannot be easily extended</b> or adapted to another task.</li><li>Faulty or outdated devices are thrown away, causing <b>e-waste</b>.</li></ul>" +
       ASA.linkDiagram([{icon:"⌨️",label:"Input"},{icon:"🧠",label:"Primary memory"},{icon:"💾",label:"Secondary storage"},{icon:"🖥️",label:"Output"}], null, "Data flows one way through the four kinds of component &mdash; watch where it stops to be kept (storage) on its way to the output."),
@@ -20,6 +24,8 @@
         {icon:"👆",label:"Capacitive",note:"your finger CHANGES the electric current in several layers",active:"hi"}),
     checks:[
       mc("Which is a feature of an embedded system?", "It does one dedicated task", ["It runs any program the user installs", "It has no processor", "It needs a keyboard and monitor"], "Embedded systems are built for a specific job."),
+      mc("Which is a benefit (not a drawback) of an embedded system?", "It reacts very quickly to a changing input, in real time", ["Firmware is difficult to update", "Repair is a specialist task", "It cannot be adapted to a new task"], "Fast real-time reaction, small size, low cost, low power and reliability are benefits; the others are drawbacks."),
+      tx("Give two benefits of using an embedded system in a device. [2]", [["small","size","fit"],["cost","cheap","low cost"],["power","low power"],["fast","quick","real time","real-time","reaction"],["reliab","mass production"]], 2, "Any two: small in size, low cost, low power consumption, fast/real-time reaction, simple dedicated interface, reliable due to mass production."),
       mc("Which is secondary (permanent) storage?", "Solid state drive", ["RAM", "CPU register", "Cache"], "Secondary storage keeps data when the power is off."),
       mc("Which touchscreen detects a change in electric current when the top layer is touched?", "Capacitive", ["Resistive", "Infra-red only", "Optical"], "Capacitive screens detect a change in current; resistive screens complete a circuit."),
       tx("Describe one drawback of an embedded system. [1]", [["firmware","update","change","fix","repair","specialist","extend","adapt","thrown","e-waste","waste"]], 1, "For example, the firmware is difficult to update; faults are difficult to repair; the functionality cannot easily be extended; faulty devices are thrown away."),
@@ -103,9 +109,68 @@
             { lead: "1 mark for each bullet point, maximum 2 (no marks for just naming the system):", lines: 3 }) ])
     ] },
 
+  { id:"3.1.5a", code:"3.1.1", title:"How a laser printer and a 3D printer actually work", nopp:true, /* no verified real 9618 past-paper question on hand for this exact content -- see file header comment */
+    concept:
+      "<p>The syllabus asks you to describe the <b>principal operation</b> of named hardware devices &mdash; not just what they are for, but the steps inside them.</p>" +
+      "<h4>Laser printer</h4>" +
+      "<ol><li>A rotating <b>drum</b> is given a static electric charge.</li><li>A <b>laser beam</b> scans across the drum, <b>discharging</b> the points that correspond to the text/image.</li><li>Fine <b>toner</b> powder is attracted only to the discharged areas of the drum.</li><li>The drum rolls over the paper and <b>transfers</b> the toner onto it.</li><li>The paper passes through heated <b>fuser rollers</b>, which melt and press the toner so it bonds permanently to the page.</li></ol>" +
+      "<h4>3D printer</h4>" +
+      tbl(["Method", "How it builds the object"], [["Direct 3D printing", "a print head moves in the <b>x, y and z</b> directions, laying down <b>melted material</b> in layers, one on top of the other &mdash; like an inkjet printer that builds upward"], ["Binder 3D printing", "a <b>two-stage</b> process: a thin layer of <b>dry powder</b> is spread, then a <b>binding agent</b> is printed onto it to harden the required shape; the next powder layer is added on top and the process repeats"]]) +
+      ASA.linkDiagram([{icon:"⚡",label:"Charge drum"},{icon:"🔦",label:"Laser discharges image"},{icon:"🖨️",label:"Toner sticks"},{icon:"📄",label:"Fuse to paper"}], null, "Each stage only works because of the one before it: no charge, nothing for the laser to discharge; no discharge, nowhere for the toner to stick."),
+    example:
+      "<p>Printing a photo on a laser printer: the laser must scan the drum <b>once for every one of the 4 colours</b> (cyan, magenta, yellow, black) used, each building up a layer of toner, before the fuser bonds the complete image to the page in one pass.</p>" +
+      "<p>A hobbyist's desktop 3D printer is almost always <b>direct</b> printing (melted plastic filament through a nozzle); binder printing is more common in <b>industrial</b> use because the two-stage powder-and-binder process can use a wider range of materials.</p>",
+    checks:[
+      mc("What happens to the laser printer's drum before the laser scans it?", "It is given an electrostatic charge", ["It is coated in toner", "It is heated by the fuser", "It is washed with water"], "The drum must be charged first so the laser can selectively discharge parts of it."),
+      mc("In a laser printer, where does the toner stick?", "Only to the areas of the drum that the laser has discharged", ["Everywhere on the drum equally", "Only to the paper, never the drum", "Only to the charged areas"], "Toner is attracted to the discharged areas, which correspond to the image."),
+      mc("Which 3D printing method uses a two-stage process of dry powder followed by a binding agent?", "Binder 3D printing", ["Direct 3D printing", "Laser printing", "Inkjet printing"], "Binder printing lays powder, then binds it, layer by layer."),
+      tx("Describe how a laser printer transfers an image onto paper, once the drum has been charged and scanned by the laser. [3]", [["toner","stick","attract","discharge"],["drum","roll","transfer","onto the paper"],["fuser","heat","melt","press","bond","permanent"]], 3, "Toner sticks to the discharged areas of the drum; the drum transfers the toner onto the paper as it rotates; the paper then passes through heated fuser rollers which melt and press the toner so it bonds permanently.")
+    ] },
+
+  { id:"3.1.6a", code:"3.1.1", title:"Magnetic hard disks, optical discs and flash memory: how storage actually works", nopp:true,
+    concept:
+      "<h4>Magnetic hard disk drive (HDD)</h4>" +
+      "<p>A set of spinning <b>platters</b> is coated in magnetic material. A <b>read/write head</b> moves across the platter and magnetises tiny areas to represent 1s and 0s (writing), or senses their magnetic state (reading).</p>" +
+      tbl(["Term", "Meaning"], [["Latency", "the lag caused by waiting for the disk to <b>rotate</b> the right sector under the read/write head, plus the time to move the head to the right track"], ["Fragmented", "data is stored in <b>non-consecutive</b> sectors (because of repeated editing and deletion), which <b>slows down</b> access since the head has to jump around more"]]) +
+      "<h4>Optical disc (CD / DVD / Blu-ray) reader/writer</h4>" +
+      "<p>A <b>laser</b> reads microscopic <b>pits and lands</b> (flat areas) etched into the disc's reflective layer: a change from pit to land (or land to pit) is read as one binary value, no change as the other. <b>Dual layering</b> (used on DVDs and Blu-rays) adds a second, semi-transparent recording layer to roughly double capacity, but <b>birefringence</b> &mdash; the laser light being split into two refracted beams as it passes through the disc &mdash; can cause read errors, especially on dual-layer discs.</p>" +
+      "<h4>Solid state drive (SSD) / flash memory</h4>" +
+      "<p>Flash memory is a type of <b>EEPROM</b>. It stores each bit by trapping an electric charge in a <b>floating-gate transistor</b> &mdash; there are <b>no moving parts</b>. It is used in SSDs, memory cards and USB flash drives.</p>" +
+      ASA.compareDiagram(
+        {icon:"💿",label:"Magnetic HDD",note:"spinning platters + a moving head &mdash; latency from rotation and seek time",active:"lo"},
+        {icon:"💾",label:"SSD / flash",note:"no moving parts &mdash; faster, more durable, but usually costs more per GB",active:"hi"}),
+    example:
+      "<p>A fragmented hard disk stores one file's sectors scattered across the platter; the read/write head must physically move back and forth to collect them all, which is far slower than reading the same file from an unfragmented disk (or from an SSD, where there is no physical head to move at all).</p>" +
+      "<p>A scratched DVD often fails to play from the point of the scratch onward: the laser cannot correctly resolve the pits and lands under the damaged area, and on a dual-layer disc, birefringence problems make this worse.</p>",
+    checks:[
+      mc("What causes latency when reading from a magnetic hard disk?", "Waiting for the disk to rotate and the head to seek the right track", ["The CPU clock speed", "The amount of RAM installed", "The colour depth of the display"], "Latency is the mechanical lag of rotation and head movement."),
+      mc("Why is a fragmented hard disk slower to read from?", "Its data is stored in non-consecutive sectors, so the head has to move more", ["It has less storage capacity", "It uses a different file format", "It has been infected by malware"], "Fragmentation scatters a file's data, increasing head movement."),
+      mc("How does a solid state drive store data?", "By trapping electric charge in floating-gate transistors, with no moving parts", ["By magnetising a spinning platter", "By etching pits and lands with a laser", "By storing charge in capacitors that must be refreshed"], "SSDs use flash memory (EEPROM), not magnetic or optical storage."),
+      tx("Explain why an optical disc reader can fail to correctly read a scratched, dual-layer DVD. [2]", [["laser","pit","land","reflect","read"],["birefringence","refract","scratch","damage","layer"]], 2, "The laser reads the pattern of pits and lands by reflection; a scratch or the birefringence (double refraction) caused by the extra layer can stop the laser correctly reading that area.")
+    ] },
+
+  { id:"3.1.7a", code:"3.1.1", title:"Microphones, speakers and virtual reality headsets", nopp:true,
+    concept:
+      "<p>A <b>microphone</b> is an input device: sound waves vibrate a diaphragm inside it, producing a varying <b>analogue electrical signal</b>. Since a computer stores and processes digital data, an <b>analogue-to-digital converter (ADC)</b> samples this signal and converts it into binary.</p>" +
+      "<p><b>Speakers</b> work in reverse: they are an output device. Digital audio data is converted back to an analogue electrical signal by a <b>digital-to-analogue converter (DAC)</b>, which drives a cone (or diaphragm) to vibrate and reproduce the sound waves.</p>" +
+      ASA.linkDiagram([{icon:"🎤",label:"Microphone"},{icon:"🔀",label:"ADC"},{icon:"🧠",label:"Processor"},{icon:"🔀",label:"DAC"},{icon:"🔊",label:"Speaker"}], null, "Analogue goes in, is converted to digital to be processed and stored, then converted back to analogue to be heard again.") +
+      "<p>A <b>virtual reality headset</b> is both input and output: it has a screen (often an <b>organic LED, OLED</b>, display) very close to each eye, showing two slightly different images to create a 3D, stereoscopic illusion of depth. It also contains <b>motion sensors</b> that track head movement; this feeds back into the processor so the displayed scene updates in real time as the user looks around &mdash; the same sensor-processor-actuator feedback idea from monitoring and control systems, applied to what the user sees.</p>",
+    example:
+      "<p>Recording a voice note: the microphone's diaphragm vibrates with your voice (analogue), the ADC samples it thousands of times a second to produce a digital audio file, which is stored. Playing it back sends that digital data through a DAC, producing an analogue signal that drives the speaker.</p>" +
+      "<p>Turning your head while wearing a VR headset: the motion sensors detect the movement, the processor recalculates what should be visible from the new angle, and the OLED screens update &mdash; all fast enough that the user does not notice any lag, which is essential for the illusion to feel convincing.</p>",
+    checks:[
+      mc("Why does a microphone need an ADC?", "To convert its analogue electrical signal into digital data the computer can store and process", ["To make the sound louder", "To convert digital data back into sound", "To compress the audio file"], "A microphone's output is analogue; an ADC converts it to digital."),
+      mc("What is the role of a DAC in a speaker system?", "It converts digital audio data into an analogue signal that drives the speaker cone", ["It converts sound waves into digital data", "It stores the audio permanently", "It amplifies the microphone's input"], "DAC = digital-to-analogue converter, used for output devices like speakers."),
+      mc("What do the motion sensors in a VR headset provide feedback for?", "Updating the displayed scene in real time as the user's head moves", ["Charging the headset's battery", "Converting sound to digital data", "Printing a 3D model of the scene"], "Motion sensors track head movement so the processor can update the screen accordingly."),
+      tx("Explain why a virtual reality headset needs both a screen and motion sensors to work convincingly. [2]", [["screen","oled","image","display","depth","stereoscopic"],["sensor","motion","track","movement","feedback","update","real time"]], 2, "The screen(s) display stereoscopic images to create the illusion of depth; the motion sensors track head movement and feed back into the processor so the scene updates in real time as the user looks around.")
+    ] },
+
   { id:"3.2.1a", code:"3.2.1", title:"Logic gates and truth tables",
     concept:
+      ASA.gateSymbols("These are the exact symbol shapes Cambridge uses in exam diagrams. Notice the pattern: AND is flat-backed, OR is curved and pointed, and a small bubble on the output always means \"NOT\" has been applied (NAND = AND + bubble, NOR = OR + bubble). XOR is an OR shape with an extra curved line at the input.") +
       tbl(["Gate", "Output is 1 when&hellip;", "Memory hook"], [["NOT", "the input is 0 (it flips the input)", "opposite"], ["AND", "<b>both</b> inputs are 1", "all must be 1"], ["OR", "<b>at least one</b> input is 1", "any one"], ["NAND", "NOT AND: 0 only when both inputs are 1", "AND, then flip"], ["NOR", "NOT OR: 1 only when both inputs are 0", "OR, then flip"], ["XOR", "the inputs are <b>different</b>", "one or the other, not both"]]) +
+      "<p>Every truth table in this topic has exactly one row per combination of inputs: a table with n inputs needs 2<sup>n</sup> rows. For a single gate (n=2) that is always 4 rows, counted in binary order 00, 01, 10, 11:</p>" +
+      tbl(["A", "B", "AND", "OR", "NAND", "NOR", "XOR"], [["0","0","0","0","1","1","0"],["0","1","0","1","1","0","1"],["1","0","0","1","1","0","1"],["1","1","1","1","0","0","0"]]) +
       "<p><b>Truth table method:</b> a table with n inputs has 2<sup>n</sup> rows (3 inputs = 8 rows, in binary counting order 000 to 111). Work out each <b>bracket in its own working column</b>, then combine them.</p>" +
       ASA.gateCycle("XOR", 0, 1, 1, 0, "X is only lit when A and B disagree &mdash; that's the 'different inputs' idea in a single glance."),
     example:
@@ -113,6 +178,7 @@
       "<ul><li>A XOR B = 1 XOR 0 = <b>1</b></li><li>B XOR C = 0 XOR 1 = 1, and A AND 1 = <b>1</b></li><li>1 NAND 1 = <b>0</b></li></ul>" +
       "<p>So X is 0 on that row. Now do all eight rows with the working-space columns; the mark scheme gives one mark for each half of the table.</p>",
     checks:[
+      mc("Which symbol shape is used for an OR gate?", "A curved back and a pointed front", ["A flat back and a rounded (D-shaped) front", "A triangle with a small circle at the tip", "A rectangle with two circles"], "AND is D-shaped (flat back, rounded front); OR is curved and pointed; NOT is a triangle with a bubble at the tip."),
       mc("What is the output of an XOR gate when both inputs are 1?", "0", ["1", "Depends on the clock", "Undefined"], "XOR is 1 only when the inputs are different."),
       mc("Which gate gives 0 only when both inputs are 1?", "NAND", ["NOR", "OR", "XOR"], "NAND is the opposite of AND."),
       mc("How many rows does a truth table with 4 inputs have?", "16", ["8", "4", "12"], "2 to the power 4 = 16."),
@@ -143,6 +209,23 @@
           ASA.fields("(b) from Nov 2025 · Question 3(a)", 2, "Complete the truth table for X = (A NOR B) NAND (C XOR B). Type the four X values for each half of the table (rows 000 to 111) as four digits with no spaces.",
             [ ["X for rows 000, 001, 010, 011", ["1011"], "bin", "1011", 1], ["X for rows 100, 101, 110, 111", ["1111"], "bin", "1111", 1] ],
             { lead: "1 mark for each correct shaded area, maximum 2 (9618/13 Oct/Nov 2025):" }) ])
+    ] },
+
+  { id:"3.2.3a", code:"3.2.2", title:"Reading a drawn circuit: from diagram to expression and truth table", nopp:true,
+    concept:
+      "<p>So far the circuits have been described in words. In the exam you are often given the <b>circuit itself, already drawn</b>, and asked to work backwards to an expression or a truth table. The method is the same every time:</p>" +
+      "<ol><li>Label the <b>output of every gate</b> as you go, left to right &mdash; do not try to jump straight to the final output.</li><li>Write the expression for each labelled output in terms of the gate <b>before</b> it.</li><li>Chain them together to get the final expression. <b>Do not simplify</b> it unless the question says so.</li><li>To get a truth table from the circuit, pick values for every input and trace the signal through the circuit gate by gate, writing down each intermediate output as you go.</li></ol>" +
+      ASA.circuitDiagram(["A", "B"], "AND", "C", "OR", "X", "Label the AND gate's output (call it Y = A AND B) before you combine it with C."),
+    example:
+      "<p>A circuit has two chained gates: inputs A and B go into an AND gate, whose output (call it Y) goes into an OR gate together with input C, giving output X.</p>" +
+      "<ul><li>Label the first gate's output: <code>Y = A AND B</code>.</li><li>Write the final gate in terms of Y: <code>X = Y OR C</code>.</li><li>Substitute Y back in: <code>X = (A AND B) OR C</code>.</li></ul>" +
+      "<p>To build the truth table, trace A=1, B=0, C=1 through the circuit: Y = 1 AND 0 = 0, then X = 0 OR 1 = 1. Repeat for all 8 rows (2<sup>3</sup> combinations of A, B, C) to complete the table &mdash; exactly the same tracing method works for a circuit with three or four chained gates.</p>",
+    checks:[
+      mc("When writing an expression from a drawn circuit, what should you do first?", "Label the output of the first gate the signal reaches", ["Try to write the whole expression in one step", "Simplify the circuit", "Assume the inputs are already a truth table"], "Work left to right, labelling each gate's output before combining it with the next."),
+      mc("A circuit has A and B into a NAND gate (output Y), then Y and C into an AND gate (output X). What is X?", "X = (A NAND B) AND C", ["X = (A AND B) NAND C", "X = A NAND (B AND C)", "X = A AND B AND C"], "Label the first gate's output as Y = A NAND B, then chain: X = Y AND C."),
+      mc("How many rows will the truth table have for a circuit with three inputs?", "8", ["3", "6", "9"], "2 to the power 3 = 8 rows."),
+      tx("A circuit has inputs A and B into an OR gate (output Y), then Y and C into a NOR gate (output X). Write the expression for X. [2]", [["(a or b)","a or b"],["nor c","nor(c)","nor (c)"]], 2, "X = (A OR B) NOR C &mdash; label the OR gate's output first, then chain it into the NOR gate."),
+      tx("For the circuit above (X = (A OR B) NOR C), trace A=0, B=1, C=0 through the circuit and state the value of X. [2]", [["1","y=1","y = 1"],["0","x=0","x = 0"]], 2, "Y = A OR B = 0 OR 1 = 1. X = Y NOR C = 1 NOR 0 = 0 (NOR is 1 only when both inputs are 0, so 1 NOR 0 = 0).")
     ] }
 
   ]);

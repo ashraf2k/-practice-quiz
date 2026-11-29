@@ -50,7 +50,7 @@
   function loadIndex(){
     if(window.PQ_CB_INDEX) return Promise.resolve(window.PQ_CB_INDEX);
     if(idxP) return idxP;
-    idxP = new Promise(function(ok, no){ var s = document.createElement("script"); s.src = "chatbot-index.js?v=1"; s.onload = function(){ ok(window.PQ_CB_INDEX); }; s.onerror = no; document.head.appendChild(s); });
+    idxP = new Promise(function(ok, no){ var s = document.createElement("script"); s.src = "chatbot-index.js?v=2"; s.onload = function(){ ok(window.PQ_CB_INDEX); }; s.onerror = no; document.head.appendChild(s); });
     return idxP;
   }
   var STOP = "a an the is are was were be been of to in on for and or what how why when which who does do did can could should would about with from by as at it its this that these those me my i you your please tell explain describe define give example examples mean means meaning between difference use used using".split(" ");
