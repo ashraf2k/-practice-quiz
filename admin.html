@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-tRTuoSKiJZye93mdnkw38yp+H7xKeX84YlYR8n2eLfw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-m2h3sZhGi1kFVl18vr2SCY/fVksyuWy4DqmlFTrms4k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <script src="framebust.js?v=20261019j"></script>
 <script src="theme.js?v=20261027a"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -426,6 +426,7 @@
   /* roles: collaborators are view-only, only admins change roles */
   body.is-collab .mg-row-actions, body.is-collab #mg-add-toggle, body.is-collab .mg-bulk, body.is-collab #gr-new-toggle, body.is-collab #gr-req-table .mg-row-actions, body.is-collab #gr-table .mg-row-actions, body.is-collab #gr-mig-go, body.is-collab #mg-all, body.is-collab #mg-table input[type=checkbox]{ display:none !important; }
   body:not(.is-admin) .mg-role{ pointer-events:none; opacity:.7; }
+  body:not(.is-admin) [data-tab="roleHistory"]{ display:none !important; }
   .ro-note{ display:none; padding:8px 12px; border-radius:10px; background:var(--diff-moderate-bg); border:1px solid var(--diff-moderate); font-size:13px; margin-bottom:10px; }
   body.is-collab .ro-note{ display:block; }
   /* ---- Manage students ---- */
@@ -575,6 +576,7 @@
           <button class="admin-tab" data-tab="byStudent">By student</button>
           <button class="admin-tab" data-tab="viewas">View as student</button>
           <button class="admin-tab" data-tab="archive">Archive</button>
+          <button class="admin-tab" data-tab="roleHistory">Role history</button>
         </div>
         <div class="tab-group"><span class="tab-glabel">Learning</span>
           <button class="admin-tab" data-tab="ilearn">iLearn</button>
@@ -1147,6 +1149,17 @@
         </div>
       </div>
 
+      <div class="admin-panel" id="panel-roleHistory">
+        <p class="admin-status">Every change to a teacher, collaborator or admin role, with who made it and when. Entries cannot be edited or removed -- change roles from &ldquo;Manage students&rdquo; instead.</p>
+        <p class="admin-status no-print" id="rh-status"></p>
+        <div class="table-scroll">
+          <table class="admin-table" id="rh-table">
+            <thead><tr><th>When</th><th>Person</th><th>From</th><th>To</th><th>Changed by</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="admin-panel" id="panel-examPractice">
         <div class="admin-toolbar no-print">
           <select id="filter-paper">
@@ -1261,7 +1274,7 @@
 <script src="live-slots.js?v=4"></script>
 <script src="exam-timetable-data.js?v=4"></script>
 <script src="firebase-config.js?v=20261103e"></script>
-<script type="module" src="firebase-init.js?v=20261111d"></script>
+<script type="module" src="firebase-init.js?v=20261129a"></script>
 <script type="module">
 (function(){
 
@@ -1451,7 +1464,7 @@
   // ============================================================
   // Tabs
   // ============================================================
-  var PANELS = ["dashboard","live","timetables","subs","unit1","gimp","webtut","unit5","viewas","manage","groups","students","byStudent","classes","questions","profile","detail","examPractice","examDetail","syllabus","syllabusStudent","syllabus9618","syllabus9618Student","parentReport","ilearn","ilearnDetail","ilearn12","ilearn12Detail","ilearnAS","ilearnASDetail","isolve","isolveDetail","attention","feedback","enquiries","messages","tuition","ppPerf","archive","answerReview"];
+  var PANELS = ["dashboard","live","timetables","subs","unit1","gimp","webtut","unit5","viewas","manage","groups","students","byStudent","classes","questions","profile","detail","examPractice","examDetail","syllabus","syllabusStudent","syllabus9618","syllabus9618Student","parentReport","ilearn","ilearnDetail","ilearn12","ilearn12Detail","ilearnAS","ilearnASDetail","isolve","isolveDetail","attention","feedback","enquiries","messages","tuition","ppPerf","archive","answerReview","roleHistory"];
   var MENU_OF = { parentReport:"syllabus", profile:"byStudent", detail:"byStudent", examPractice:"isolve", examDetail:"isolve", isolveDetail:"isolve", syllabusStudent:"syllabus", syllabus9618:"syllabus", syllabus9618Student:"syllabus",
     ilearnDetail:"ilearn", ilearn12:"ilearn", ilearn12Detail:"ilearn", ilearnAS:"ilearn", ilearnASDetail:"ilearn", questions:"classes", gimp:"unit1", webtut:"unit1", unit5:"unit1" };
   function showTab(name){
@@ -1475,6 +1488,7 @@
     if(name === "groups" && window.__renderGroups) window.__renderGroups();
     if(name === "ppPerf"){ var ppl = document.getElementById("pp-level"); if(ppl && window.__curLevel) ppl.value = window.__curLevel(); if(window.__renderPP) window.__renderPP(); }
     if(name === "answerReview" && window.__renderAnswerReview) window.__renderAnswerReview();
+    if(name === "roleHistory" && window.__roleHistoryOpened) window.__roleHistoryOpened();
   }
 
   document.getElementById("admin-tabs").addEventListener("click", function(e){
@@ -4141,9 +4155,10 @@
   document.querySelector("#mg-table tbody").addEventListener("change", function(e){
     var sel = e.target.closest("select.mg-role"); if(!sel) return;
     var uid = sel.getAttribute("data-uid"), u = mgUser(uid), role = sel.value;
+    var prevRole = adminFlags[uid] ? "admin" : ((u && u.role) || "student");
     if(!mgNeed("setUserRole")){ renderManage(); return; }
     if(role === "admin" && !window.confirm("Make " + (u && u.name || "this person") + " an ADMIN? They get full control of the dashboard.")){ renderManage(); return; }
-    PQFirebase.setUserRole(uid, role, currentAdminUid).then(function(){
+    PQFirebase.setUserRole(uid, role, currentAdminUid, prevRole, u && u.name, currentAdminName).then(function(){
       if(u) u.role = role === "admin" ? "admin" : role; adminFlags[uid] = role === "admin";
       mgStatus((u && u.name || "Person") + " is now " + role + "."); renderManage();
     }).catch(function(err){ mgStatus((err && err.message && !err.code) ? err.message : mgErr(err, "change the role"), true); renderManage(); });
@@ -5547,6 +5562,41 @@
       alert("Could not " + (accepting ? "accept" : "reject") + " this answer.");
     });
   });
+
+  // ============================================================
+  // Role history (admin.html "Role history" tab) -- who changed whose role
+  // (student/teacher/collaborator/admin), from what to what, and when.
+  // Written by setUserRole() in firebase-init.src.js every time a role
+  // actually changes; read-only here, admin only (firestore.rules).
+  // ============================================================
+  var ROLE_LABEL = { student: "Student", teacher: "Teacher", collaborator: "Collaborator", admin: "Admin" };
+  function rhWhen(at){
+    try{
+      var d = at && typeof at.toDate === "function" ? at.toDate() : new Date(at);
+      if(isNaN(d.getTime())) return "";
+      return d.toLocaleString(undefined, { year:"numeric", month:"short", day:"numeric", hour:"2-digit", minute:"2-digit" });
+    } catch(e){ return ""; }
+  }
+  function renderRoleHistory(){
+    var status = document.getElementById("rh-status"), body = document.querySelector("#rh-table tbody");
+    if(!body) return Promise.resolve();
+    if(typeof PQFirebase.listRoleHistory !== "function"){ if(status) status.textContent = "Hard refresh and try again."; return Promise.resolve(); }
+    if(status) status.textContent = "Loading…";
+    return PQFirebase.listRoleHistory(100).then(function(rows){
+      if(status) status.textContent = "";
+      if(!rows || !rows.length){ body.innerHTML = '<tr><td colspan="5" class="admin-status">No role changes yet.</td></tr>'; return; }
+      body.innerHTML = rows.map(function(r){
+        return "<tr>" +
+          "<td>" + esc12(rhWhen(r.at)) + "</td>" +
+          "<td>" + esc12(r.name || r.uid || "") + "</td>" +
+          "<td>" + esc12(ROLE_LABEL[r.prevRole] || r.prevRole || "Student") + "</td>" +
+          "<td>" + esc12(ROLE_LABEL[r.newRole] || r.newRole || "Student") + "</td>" +
+          "<td>" + esc12(r.byName || "") + "</td>" +
+        "</tr>";
+      }).join("");
+    }).catch(function(){ if(status) status.textContent = "Could not load role history."; });
+  }
+  window.__roleHistoryOpened = function(){ renderRoleHistory(); };
 
 })();
 </script>

@@ -296,6 +296,26 @@ service cloud.firestore {
       allow list, update: if false;
     }
 
+    // ---------- role change audit trail (append-only, admin only) ----------
+    // Written by setUserRole() in firebase-init.src.js right after a role
+    // change succeeds, so the "Role history" panel in admin.html (People ->
+    // Role history) can show who changed whose role, from what to what, and
+    // when. Nobody can edit or delete an entry once written.
+    match /roleHistory/{id} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'prevRole', 'newRole', 'byUid', 'byName', 'at'])
+        && request.resource.data.keys().hasAll(['uid', 'name', 'prevRole', 'newRole', 'byUid', 'byName', 'at'])
+        && request.resource.data.uid is string
+        && safeText(request.resource.data.name, 0, 80)
+        && request.resource.data.prevRole in ['student', 'teacher', 'collaborator', 'admin']
+        && request.resource.data.newRole in ['student', 'teacher', 'collaborator', 'admin']
+        && request.resource.data.byUid == request.auth.uid
+        && safeText(request.resource.data.byName, 0, 80)
+        && request.resource.data.at == request.time;
+      allow update, delete: if false;
+    }
+
     // ---------- groups (classes with a code) ----------
     match /groups/{code} {
       // Any signed-in user can look up ONE group by its code (to join); only admins can list.

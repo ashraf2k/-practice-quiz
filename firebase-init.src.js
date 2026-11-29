@@ -36,6 +36,7 @@ import {
   getDocs,
   query,
   orderBy,
+  limit,
   where,
   writeBatch,
   updateDoc,
@@ -1019,7 +1020,9 @@ function decideJoin(req, approve, adminEmail){
 
 // Admin: set a person's role. admin = a document at admins/{uid}; the others are users/{uid}.role.
 var ROLES = ["student", "parent", "collaborator", "teacher", "admin"];
-function setUserRole(uid, role, myUid){
+// prevRole/targetName/myName are optional and only used for the audit trail
+// below (roleHistory) -- the role change itself works the same without them.
+function setUserRole(uid, role, myUid, prevRole, targetName, myName){
   if(ROLES.indexOf(role) < 0) return Promise.reject(new Error("Unknown role."));
   if(uid === myUid && role !== "admin") return Promise.reject(new Error("You cannot remove your own admin access."));
   var ops = [];
@@ -1027,7 +1030,23 @@ function setUserRole(uid, role, myUid){
   else if(uid !== myUid) ops.push(deleteDoc(doc(db, "admins", uid)));
   return Promise.all(ops).then(function(){
     return updateDoc(doc(db, "users", uid), role === "student" ? { role: deleteField() } : { role: role });
-  }).then(function(){ return { uid: uid, role: role }; });
+  }).then(function(){
+    // Best-effort audit trail: who changed whose role, from what to what, and
+    // when (admin.html's "Role history" panel). Never blocks or fails the
+    // role change itself if this write has a problem.
+    setDoc(doc(collection(db, "roleHistory")), {
+      uid: uid, name: String(targetName || "").slice(0, 80),
+      prevRole: ROLES.indexOf(prevRole) >= 0 ? prevRole : "student",
+      newRole: role, byUid: myUid, byName: String(myName || "").slice(0, 80),
+      at: serverTimestamp()
+    }).catch(function(){});
+    return { uid: uid, role: role };
+  });
+}
+// Most recent role changes first (admin only -- enforced by firestore.rules).
+function listRoleHistory(max){
+  return getDocs(query(collection(db, "roleHistory"), orderBy("at", "desc"), limit(max || 50)))
+    .then(function(snap){ var out = []; snap.forEach(function(d){ out.push(Object.assign({ id: d.id }, d.data())); }); return out; });
 }
 function listAdminUids(){
   // Admin documents can be read one by one only; the roster tells us who to check.
@@ -1535,6 +1554,7 @@ window.PQFirebase = {
   listJoinRequests: listJoinRequests,
   decideJoin: decideJoin,
   setUserRole: setUserRole,
+  listRoleHistory: listRoleHistory,
   checkAdminUids: checkAdminUids,
   listParentLinks: listParentLinks,
   setParentLinks: setParentLinks
