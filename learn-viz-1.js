@@ -299,6 +299,56 @@
     box.appendChild(tabs); box.appendChild(view); box.appendChild(log); build();
   });
 
+  /* ---------- 2.2.2c parity block check ---------- */
+  V.reg("parityblock", function(box){
+    // 3 data bytes (rows), 7 data bits each, even parity. Row 4 and column 8 are the
+    // row/column parity bits that together form the parity block.
+    var base = [
+      [1, 1, 0, 0, 1, 0, 1],
+      [0, 1, 1, 1, 0, 1, 0],
+      [1, 0, 0, 1, 1, 1, 1]
+    ];
+    function rowParity(bits){ return bits.reduce(function(a, b){ return a + b; }, 0) % 2; }
+    var grid = [], r, c;
+    for(r = 0; r < 3; r++){ grid.push(base[r].concat([rowParity(base[r])])); }
+    var block = []; for(c = 0; c < 8; c++){ var s = 0; for(r = 0; r < 3; r++) s += grid[r][c]; block.push(s % 2); }
+    grid.push(block);
+    var flips = {}, view = el("div"), res = el("div", "vres");
+    function key(r, c){ return r + "_" + c; }
+    function val(r, c){ var v = grid[r][c]; return flips[key(r, c)] ? 1 - v : v; }
+    function rowBad(r){ var s = 0, c2; for(c2 = 0; c2 < 8; c2++) s += val(r, c2); return s % 2 !== 0; }
+    function colBad(c){ var s = 0, r2; for(r2 = 0; r2 < 4; r2++) s += val(r2, c); return s % 2 !== 0; }
+    function draw(){
+      var badRows = [0, 1, 2, 3].filter(rowBad), badCols = [0, 1, 2, 3, 4, 5, 6, 7].filter(colBad);
+      view.innerHTML = "";
+      var tbl = el("div");
+      for(r = 0; r < 4; r++){
+        var rr = el("div", "vcells");
+        for(c = 0; c < 8; c++){
+          var isPinpoint = badRows.length === 1 && badCols.length === 1 && r === badRows[0] && c === badCols[0];
+          var cls = "vcell" + (c === 7 || r === 3 ? " hi" : "") + (isPinpoint ? " no" : "");
+          (function(r, c, cls){
+            var cell = el("button", cls, String(val(r, c)));
+            cell.type = "button"; cell.style.cursor = "pointer";
+            cell.title = r === 3 ? "column parity" : (c === 7 ? "row parity" : "data bit");
+            cell.addEventListener("click", function(){ var k = key(r, c); flips[k] = !flips[k]; draw(); });
+            rr.appendChild(cell);
+          })(r, c, cls);
+        }
+        tbl.appendChild(rr);
+      }
+      view.appendChild(el("div", null, "<div><b>Click any cell to flip it</b> (simulating damage in transit). The last column is each row's own parity bit; the last row is the parity of each column (the parity block).</div>"));
+      view.appendChild(tbl);
+      var msg;
+      if(!badRows.length && !badCols.length) msg = "<span class='vok'>Every row and every column still has an even number of 1s: no error detected.</span>";
+      else if(badRows.length === 1 && badCols.length === 1) msg = "<span class='vbad'>Row " + (badRows[0] + 1) + " and column " + (badCols[0] + 1) + " both have the wrong parity.</span> The changed bit must be where they meet (highlighted) &mdash; a parity block check can locate it, and even correct it by flipping it back.";
+      else msg = "<span class='vbad'>More than one row or column shows an error.</span> The block check still detects that something is wrong, but with several bits changed it can no longer pin down exactly which ones.";
+      res.innerHTML = msg;
+    }
+    box.appendChild(el("p", null, "A single parity bit on one byte can only say <b>that</b> an error happened. Arrange several bytes as a block, add a parity bit to each row (as before) <i>and</i> a final row of parity bits down each column, and a single flipped bit can be <b>located</b>."));
+    box.appendChild(view); box.appendChild(res); draw();
+  });
+
   /* ---------- 2.2.3 check digit (EAN-13 barcode example) ---------- */
   V.reg("checkdigit", function(box){
     var inp = el("input", "vin mono"), out = el("div", "vres");

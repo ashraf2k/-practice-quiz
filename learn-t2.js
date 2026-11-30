@@ -151,6 +151,23 @@
       tx("Describe how a checksum is used to detect errors in transmitted data.", [["calculat"],["before","sent with","with the data","transmit"],["recalculat","calculated again","same method","receiver calculates"],["match","same","compare","different","not equal"]], 3, "A value is calculated from the data before it is sent and sent with the data. The receiver recalculates the value from the data it received and compares the two. If they match there is no error; if they differ an error has occurred.")
     ] },
 
+  { id:"2.2.2c", code:"2.2.2", title:"Parity block check",
+    concept:
+      "<p>A plain parity check on one byte can tell you <b>that</b> an error has happened, but not <b>which</b> bit is wrong. A <b>parity block check</b> fixes this by checking a <b>whole block of bytes</b> at once, in two directions.</p>" +
+      "<ol style='margin:0 0 12px 20px;padding:0'><li>Several bytes are written one under another, so they form <b>rows and columns</b>.</li><li>A <b>parity bit</b> is added to the end of <b>each row</b> (a byte), exactly as in a normal parity check.</li><li>A further <b>parity bit is added to each column</b> (working down through all the rows, including the row-parity column). These column parity bits form one extra row: the <b>parity block</b>.</li><li>The whole block, including the extra row and column, is transmitted.</li></ol>" +
+      "<p>The receiver recalculates every row's parity <b>and</b> every column's parity.</p>" +
+      "<ul><li>If they are all correct, <b>no error</b> is detected.</li><li>If <b>exactly one row and one column</b> show the wrong parity, the <b>single bit where they cross</b> must be the one that changed &mdash; so it can even be <b>corrected</b> by flipping it back, without resending any data.</li><li>If more than one row or column is wrong, an error is still <b>detected</b>, but it is no longer possible to tell exactly which bits changed.</li></ul>",
+    example:
+      "<p>Three 7-bit bytes are sent with even parity, arranged as a block:</p>" +
+      "<pre class='ln-pre'>1 1 0 0 1 0 1 | 0\n0 1 1 1 0 1 0 | 0\n1 0 0 1 1 1 1 | 1\n---------------+--\n0 0 1 0 0 0 0 | 1</pre>" +
+      "<p>(Each row's last bit is that row's own parity bit. The bottom row is the parity of each column.)</p>" +
+      "<p>Suppose one bit in row 2, column 3 is damaged in transit. Row 2's parity is now wrong, and column 3's parity is now wrong &mdash; but every other row and column is still correct. The receiver knows the error must be at row 2, column 3, and can fix it.</p>",
+    checks:[
+      mc("What extra information does a parity block check have, compared with a plain parity check on a single byte?", "An extra row of parity bits, one for each column", ["A checksum sent with every byte","A digital certificate for the whole block","A second copy of the data sent back by the receiver"], "The row parity bits work as before; the block check adds one more row made of a parity bit for every column."),
+      mc("In a parity block check, exactly one row and exactly one column show the wrong parity. What can the receiver do?", "Locate the single changed bit, where that row and column meet, and correct it", ["Nothing: a parity block check can only ever detect an error, never locate it","Resend the whole block immediately, without checking anything else","Assume the whole row of data is wrong and request it again"], "When only one row and one column disagree, the bit at their intersection must be the one that changed, so it can be identified and flipped back."),
+      tx("Explain why a parity block check can locate which bit has been changed, when a plain (single byte) parity check cannot.", [["row","each row","byte"],["column","columns"],["both","row and column","intersect","meet","cross","where they"],["locate","identify","find","pinpoint","correct"]], 3, "A parity block check calculates a parity bit for every row (byte) and every column, not just one row. If a single bit changes, exactly one row and one column will show the wrong parity. The bit where that row and column meet must be the one that changed, so it can be located (and corrected). A plain parity check only has row parity, so it can tell an error happened but not which bit is wrong.")
+    ] },
+
   { id:"2.2.3", code:"2.2.3", title:"Check digits",
     concept:
       "<p>A <b>check digit</b> detects errors when data is <b>entered</b>, either typed by a person or read automatically (for example a barcode scanner).</p>" +

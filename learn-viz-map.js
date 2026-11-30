@@ -22,6 +22,7 @@
   add("2.1.2a", "serpar", "Serial against parallel transmission", 1); add("2.1.2b", "duplex", "Simplex, half-duplex and full-duplex", 1);
   add("2.1.2c", "serpar", "Serial against parallel transmission", 1); add("2.1.2c", "duplex", "Simplex, half-duplex and full-duplex", 1);
   add("2.2.2a", "parity", "Build a parity byte and damage it", 1); add("2.2.2b", "echo", "Follow an echo check", 1);
+  add("2.2.2c", "parityblock", "Locate the changed bit with a parity block", 1);
   add("2.2.3", "checkdigit", "Catch a typing mistake with a check digit", 1); add("2.2.4", "arq", "Acknowledgements and timeouts", 1);
   add("2.3.2a", "caesar", "Encrypt and decrypt with one shared key", 1); add("2.3.2b", "enc", "Public and private keys", 1, { kind: "private" });
   add("2.1.1b", "packetnet", "Packets finding their own routes", 0);
