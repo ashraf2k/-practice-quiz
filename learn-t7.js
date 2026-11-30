@@ -21,18 +21,21 @@
       mc("What happens during the analysis stage?", "The problem is investigated and the needs are found", ["The program is written in a language","The program is run with test data","The solution is shown with a flowchart"], "Analysis finds out what the program must do. Coding writes it, testing runs it, design plans it.")
     ] },
 
-  { id:"7.2a", code:"7.2", title:"Decomposition and structure diagrams",
+  { id:"7.2a", code:"7.2", title:"Abstraction, decomposition and structure diagrams",
     concept:
-      "<p><b>Decomposition</b> means breaking a large problem down into smaller <b>sub-problems (sub-systems)</b>, and splitting those again, until each part is small enough to solve. Each part can then be solved on its own and made into a procedure or function.</p>" +
+      "<p>Every computer system is made up of <b>sub-systems</b>, which are themselves made up of <b>further sub-systems</b>. <b>Decomposition</b> means breaking a large problem down into these smaller sub-problems, and splitting those again, until each part is small enough to solve on its own and made into a procedure or function.</p>" +
+      "<p><b>Abstraction</b> is removing the detail that does not matter for the current problem, and keeping only what is relevant, so the problem is easier to think about. During analysis you abstract away unimportant detail (e.g. the colour of a school's report card) and identify the problem and its requirements (e.g. it must record points per student and show house totals).</p>" +
       "<p>A problem can be broken down into the parts of a system: <b>inputs</b>, <b>processes</b>, <b>outputs</b> and <b>storage</b>.</p>" +
       "<p>A <b>structure diagram</b> shows the decomposition as a tree: the program name is at the top and each level below breaks the box above into smaller tasks.</p>",
     example:
       "<p><b>Calculator program</b></p>" +
       pre("            Calculator\n      ___________|___________\n      |          |          |\n   Inputs     Process    Outputs\n   (2 numbers (add them) (show the\n   + symbol)             answer)") +
-      "<p>Each of the boxes on the bottom row becomes its own small algorithm. Together they make the whole program.</p>",
+      "<p>Each of the boxes on the bottom row becomes its own small algorithm. Together they make the whole program.</p>" +
+      "<p><b>Abstraction in practice:</b> a teacher asking for a &ldquo;house points program&rdquo; does not care whether it runs on a laptop or a tablet, or what font the totals are printed in. The analysis ignores that irrelevant detail and focuses only on what must be recorded and shown.</p>",
     checks:[
       mc("What is decomposition?", "Breaking a problem down into smaller parts", ["Joining small programs into one","Testing a program with data","Translating a program to machine code"], "Decomposition splits a complex problem into smaller, easier sub-problems."),
-      mc("What does a structure diagram show?", "How a problem is broken down into sub-systems", ["The order in which data is stored on a disk","The values of variables as a program runs","The errors in a program"], "A structure diagram is a hierarchy showing the problem split into sub-tasks.")
+      mc("What does a structure diagram show?", "How a problem is broken down into sub-systems", ["The order in which data is stored on a disk","The values of variables as a program runs","The errors in a program"], "A structure diagram is a hierarchy showing the problem split into sub-tasks."),
+      mc("What is abstraction, in the analysis stage of the program development life cycle?", "Ignoring detail that is not relevant to the problem, and focusing on what matters", ["Converting an algorithm into program code","Running a program with test data","Splitting a problem into sub-systems"], "Abstraction removes irrelevant detail so the real problem and its requirements stand out clearly. (Decomposition, the other analysis skill, is splitting the problem into sub-systems.)")
     ] },
 
   { id:"7.2b", code:"7.2", title:"Flowcharts",
@@ -285,6 +288,33 @@
         ["Total / 30", ["Total * 30", "30 / Total", "Total + 30"]]],
         "Use a FOR loop because there are exactly 30 marks. Highest starts below every possible mark, is replaced when a mark is greater, and the average is the total divided by the number of marks."),
       tx("Write an algorithm in pseudocode that inputs 5 numbers and outputs their total.", [["total 0","total - 0","total0","sum 0","sum - 0"],["for","loop","repeat","while"],["input"],["total + ","total+","sum + ","sum+"],["output","print"]], 5, "Total ← 0, then FOR Index ← 1 TO 5, INPUT Number, Total ← Total + Number, NEXT Index, then OUTPUT Total.")
+    ] },
+
+  { id:"7.10", code:"7.9", title:"Writing a longer scenario algorithm (the 15-mark question)",
+    concept:
+      "<p>Paper 2 ends with one longer, 15-mark <b>scenario question</b>: a short paragraph describing a real situation, and you write <b>one complete algorithm</b> (in pseudocode, or in Python/Visual Basic/Java if you choose) that solves it. It draws on everything in Topics 7 to 10 at once: selection, iteration, arrays, validation, totalling, string handling, even SQL or logic ideas if the scenario needs them. Spend about <b>30 minutes</b> on it.</p>" +
+      "<p>A reliable method:</p>" +
+      "<ol style='margin:0 0 12px 20px;padding:0'><li><b>Read it twice.</b> Underline every <b>input</b>, every <b>process</b> (what must be worked out or checked) and every <b>output</b>.</li><li><b>Break it into stages</b> &ndash; decomposition again. A stage is usually one paragraph or one sentence of the scenario.</li><li><b>Match each stage to a structure you already know</b>: a fixed number of items &rarr; <code>FOR</code>; &ldquo;keep asking until&rdquo; &rarr; <code>REPEAT</code> or <code>WHILE</code>; a list of related values &rarr; an <b>array</b>; a rule the data must follow &rarr; a <b>validation</b> check.</li><li><b>Write the stages in pseudocode</b>, one at a time, reusing patterns you already know (totalling, counting, searching, validating). Do not try to write the whole thing in one go.</li><li><b>Trace it</b> with a tiny made-up example to check it does what the scenario asked.</li></ol>" +
+      "<p>Marks are given for <b>correct pieces of logic</b>, so a partly finished, sensible attempt scores far more than a blank space or a very short answer. Keep going even if you are unsure of one stage: write what you can and move to the next one.</p>",
+    example:
+      "<p><b>Scenario:</b> <i>A shop sells tickets to a concert. The venue holds a maximum of 60 people. Write an algorithm that: repeatedly asks the user how many tickets they want to buy (1 to 4 at a time) until there is no more room or the user enters 0 to stop; keeps a running total of tickets sold; rejects any request that is not between 0 and 4 with a message, and asks again; and finally outputs how many tickets were sold and how many seats are left.</i></p>" +
+      "<p><b>Stage 1 &ndash; inputs/processes/outputs:</b> input: tickets wanted (repeated). Process: validate each entry (0 to 4), add to a running total, stop when full or the user enters 0. Output: tickets sold, seats left.</p>" +
+      "<p><b>Stage 2 &ndash; structures:</b> &ldquo;keep asking until&rdquo; is a post-condition loop (<code>REPEAT&hellip;UNTIL</code>); the 0&ndash;4 check, together with not selling more than the seats left, is a <b>range check</b> inside the loop; the ticket count is a <b>totalling</b> pattern.</p>" +
+      pre("Sold ← 0\nREPEAT\n   REPEAT\n      OUTPUT \"How many tickets (0 to 4, 0 to stop)? \"\n      INPUT Wanted\n      IF Wanted < 0 OR Wanted > 4 OR Wanted > (60 - Sold)\n         THEN\n            OUTPUT \"Enter a number from 0 to 4, and no more than the seats left\"\n      ENDIF\n   UNTIL Wanted >= 0 AND Wanted <= 4 AND Wanted <= (60 - Sold)\n   IF Wanted > 0\n      THEN\n         Sold ← Sold + Wanted\n   ENDIF\nUNTIL Wanted = 0 OR Sold >= 60\nOUTPUT \"Tickets sold: \", Sold\nOUTPUT \"Seats left: \", 60 - Sold") +
+      "<p>Every piece is a pattern already met in Topics 7 and 8: a validation loop, a totalling loop and a final output &ndash; just combined into one longer algorithm. Checking <code>Wanted &lt;= (60 - Sold)</code> stops the venue from ever being oversold.</p>",
+    checks:[
+      mc("The final question on Paper 2 is worth how many marks, and roughly how long should it take?", "15 marks, about 30 minutes", ["5 marks, about 5 minutes","30 marks, about 15 minutes","10 marks, about 45 minutes"], "The scenario question is worth 15 of the paper's 75 marks, about 30 minutes of the 1 hour 45 minutes available."),
+      mc("What is the best first step when answering a long scenario question?", "Underline every input, process and output in the scenario", ["Start writing pseudocode immediately","Decide which programming language to use","Guess the number of marks for each part"], "Reading carefully and identifying the inputs, processes and outputs breaks the scenario down before any code is written."),
+      mc("A scenario says 'keep asking the user for a password until they enter it correctly'. Which structure fits this stage?", "A REPEAT ... UNTIL loop", ["A FOR loop counting to 10","An IF statement with no loop","A CASE statement"], "The number of attempts is not known in advance and at least one attempt always happens, so a post-condition loop (REPEAT ... UNTIL) fits."),
+      fill("Complete the algorithm for this scenario: <i>Input exam marks (0 to 100) one at a time until -1 is entered. Reject and ask again for any mark outside 0 to 100. Output the number of marks entered and their total.</i>",
+        "Total ← 0\nCount ← 0\nREPEAT\n   REPEAT\n      INPUT Mark\n      IF Mark <> -1 AND (Mark {1} 0 {2} Mark {3} 100)\n         THEN\n            OUTPUT \"Enter a mark from 0 to 100, or -1 to stop\"\n      ENDIF\n   UNTIL Mark = -1 OR (Mark >= 0 AND Mark <= 100)\n   IF Mark <> -1\n      THEN\n         Total ← {4}\n         Count ← {5}\n   ENDIF\nUNTIL Mark = -1\nOUTPUT \"Marks entered: \", Count, \" Total: \", Total",
+       [["<", [">", "=", "<="]],
+        ["OR", ["AND", "NOT", "XOR"]],
+        [">", ["<", "=", ">="]],
+        ["Total + Mark", ["Total + 1", "Mark", "Total * Mark"]],
+        ["Count + 1", ["Count + Mark", "1", "Count - 1"]]],
+        "A mark is invalid when it is below 0 OR above 100 (so the inner loop keeps asking with OR, not AND). Totalling adds the VALUE (Total + Mark); counting adds 1 (Count + 1). -1 is excluded from both by the IF."),
+      tx("A scenario describes a problem that uses several ideas from Topics 7 to 10 together. Describe the method you should use to plan your answer before writing any pseudocode.", [["input","output","process"],["break","stages","decompose","decomposition","smaller parts"],["structure","for","while","repeat","array","loop"],["trace","test","check","dry run"]], 3, "Identify the inputs, processes and outputs in the scenario. Break the problem into smaller stages (decomposition). Match each stage to a structure you already know, such as a loop, an array or a validation check. Write the pseudocode stage by stage, then trace it with a small example to check it is correct.")
     ] }
 
   ];

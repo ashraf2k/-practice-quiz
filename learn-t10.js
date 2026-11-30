@@ -130,6 +130,29 @@
         ["OR", ["AND", "NAND", "NOT"]]],
         "'Door open and armed' is A AND B. 'Or the panic button' joins C with OR, so the expression is (A AND B) OR C."),
       mc("Which expression matches a circuit where A and B go into an OR gate whose output goes into a NOT gate?", "X = NOT (A OR B)", ["X = (NOT A) OR B","X = A AND B","X = A XOR B"], "The OR comes first, then the NOT inverts the result. This is the same as a NOR gate.")
+    ] },
+
+  { id:"10.3d", code:"10.3d", title:"Working backwards: expression or circuit from a truth table",
+    concept:
+      "<p>You can also be given a completed <b>truth table</b> and asked to find the matching <b>expression</b> or <b>circuit</b>. Method:</p>" +
+      "<ol style='margin:0 0 12px 20px;padding:0'><li>Find every row where the output is <b>1</b>.</li><li>For each of those rows, write an <b>AND</b> of the inputs: use the input letter where it is 1, and <code>NOT</code> the letter where it is 0.</li><li>If there is more than one such row, join the terms with <b>OR</b>.</li><li>Once you have the expression, build the circuit the same way as always: brackets first, one gate per operator.</li></ol>" +
+      "<p>A table with a <b>two-input</b> pattern you recognise (e.g. output 1 only when both inputs are 1) is simply naming a single gate (here, AND).</p>",
+    example:
+      "<p><b>Two inputs, a single gate:</b> a table gives output 1 only for A = 0, B = 0. That single row with both inputs 0 means <b>NOR</b> (only true when both are off), without writing out AND/OR at all.</p>" +
+      table(["A","B","X"], [[0,0,1],[0,1,0],[1,0,0],[1,1,0]]) +
+      "<p><b>Three inputs, build the expression:</b> a table gives output 1 only for the row A = 1, B = 0, C = 1.</p>" +
+      table(["A","B","C","X"], [[0,0,0,0],[0,0,1,0],[0,1,0,0],[0,1,1,0],[1,0,0,0],[1,0,1,1],[1,1,0,0],[1,1,1,0]]) +
+      "<p>Only one row has X = 1, so there is only one term: A is 1 (use A), B is 0 (use NOT B), C is 1 (use C), all <b>AND</b>ed together: <code>X = A AND (NOT B) AND C</code>. If a second row also had X = 1, its own term would be <b>OR</b>ed onto the end.</p>",
+    checks:[
+      mc("A truth table has two inputs and the output is 1 for every row except A = 1, B = 1. Which single gate does this describe?", "NAND", ["AND","NOR","XOR"], "Only the AND pattern (both 1) gives a different, lower output here (0), with every other row 1: that is NAND, the opposite of AND."),
+      fill("A truth table has three inputs, A, B and C. The output X is 1 only for the single row A = 0, B = 1, C = 0. Complete the expression for X.",
+        "X = ({1} A) {2} B {3} ({4} C)",
+       [["NOT", ["AND", "OR", "XOR"]],
+        ["AND", ["OR", "NAND", "XOR"]],
+        ["AND", ["OR", "NAND", "XOR"]],
+        ["NOT", ["AND", "OR", "XOR"]]],
+        "For the one row where X = 1: A is 0, so use NOT A; B is 1, so use B as it is; C is 0, so use NOT C. All three are ANDed together, since every one of them must be true (matched) for this to be the row."),
+      mc("A truth table with three inputs has X = 1 on two different rows. How is the final expression built?", "Write one AND term for each of the two rows, then join the two terms with OR", ["Write one term using all three inputs and ignore the rest", "Use XOR between the two rows automatically", "It is not possible to write an expression from a truth table"], "Each row where the output is 1 contributes its own AND term (inputs, NOT where they are 0); every contributing term is then joined with OR.")
     ] }
 
   ];

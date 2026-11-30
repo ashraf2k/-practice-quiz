@@ -274,7 +274,7 @@
     concept:
       "<p>A <b>subroutine</b> is a named block of code that does one job and can be used many times. There are two kinds:</p>" +
       "<ul><li>A <b>procedure</b> runs a set of statements. It does <b>not</b> return a value.</li><li>A <b>function</b> runs statements and <b>returns one value</b> to where it was called.</li></ul>" +
-      "<p>A <b>parameter</b> is a value passed into a subroutine, so that it can work with different data each time (the exam allows up to three parameters).</p>" +
+      "<p>A <b>parameter</b> is a value passed into a subroutine, so that it can work with different data each time. A procedure or function may have <b>up to three parameters</b>.</p>" +
       "<p>Why use subroutines? The code is <b>reused</b> instead of repeated, the program is <b>shorter and easier to read and test</b>, and different people can write different parts.</p>",
     example:
       "<table class='ln-table' style='text-align:left'><tr><th></th><th>Procedure</th><th>Function</th></tr><tr><th>Returns a value?</th><td>No</td><td>Yes, one value</td></tr><tr><th>Called with</th><td><code>CALL Name</code> (a complete statement)</td><td>Used within an expression, e.g. <code>OUTPUT Area(3, 4)</code></td></tr><tr><th>Example job</th><td>Print a line of dashes</td><td>Calculate and return an area</td></tr></table>",
@@ -468,10 +468,13 @@
     concept:
       "<p>Always follow these steps:</p>" +
       "<ol style='margin:0 0 12px 20px;padding:0'><li><b>Open</b> the file, stating the mode: <code>OPENFILE \"Scores.txt\" FOR WRITE</code> (a new file is created and any old data is lost) or <code>FOR READ</code>.</li><li><b>Write</b> data: <code>WRITEFILE \"Scores.txt\", Score</code>, or <b>read</b> data: <code>READFILE \"Scores.txt\", Score</code> into a variable.</li><li><b>Close</b> the file: <code>CLOSEFILE \"Scores.txt\"</code>.</li></ol>" +
-      "<p>A file should be open in only <b>one mode at a time</b>. Closing makes sure all data is saved properly.</p>",
+      "<p>A file should be open in only <b>one mode at a time</b>. Closing makes sure all data is saved properly.</p>" +
+      "<p>The exam expects both of these to work the same way: writing or reading a <b>single item of data</b> (e.g. one score, one number), and writing or reading a <b>whole line of text</b> (e.g. one person's name, which may contain spaces). <code>WRITEFILE</code> and <code>READFILE</code> are used exactly the same way for either &ndash; the file identifier, then the variable.</p>",
     example:
       pre("// save three scores\nOPENFILE \"Scores.txt\" FOR WRITE\nFOR Index ← 1 TO 3\n   INPUT Score\n   WRITEFILE \"Scores.txt\", Score\nNEXT Index\nCLOSEFILE \"Scores.txt\"\n\n// read the first score back\nOPENFILE \"Scores.txt\" FOR READ\nREADFILE \"Scores.txt\", FirstScore\nCLOSEFILE \"Scores.txt\"\nOUTPUT FirstScore") +
-      "<p>If the first score typed was 12, the program outputs <b>12</b>.</p>",
+      "<p>If the first score typed was 12, the program outputs <b>12</b>.</p>" +
+      "<p><b>A line of text</b>, not just a single number, is read and written the same way. This copies one line from <code>FileA.txt</code> into <code>FileB.txt</code>:</p>" +
+      pre("DECLARE LineOfText : STRING\nOPENFILE \"FileA.txt\" FOR READ\nOPENFILE \"FileB.txt\" FOR WRITE\nREADFILE \"FileA.txt\", LineOfText\nWRITEFILE \"FileB.txt\", LineOfText\nCLOSEFILE \"FileA.txt\"\nCLOSEFILE \"FileB.txt\""),
     checks:[
       mc("Which statement opens a file so that data can be saved to it?", "OPENFILE \"Data.txt\" FOR WRITE", ["OPENFILE \"Data.txt\" FOR READ","CLOSEFILE \"Data.txt\"","READFILE \"Data.txt\", Item"], "WRITE mode is used to put data into a file."),
       fill("Complete the program that <b>saves</b> three scores to a file.",
@@ -485,6 +488,13 @@
        [["READ", ["WRITE", "OUTPUT", "INPUT"]],
         ["READFILE", ["WRITEFILE", "INPUT", "OPENFILE"]]],
         "To read, open the file FOR READ, then use READFILE to copy a line into a variable, then close it."),
+      fill("Complete the program that copies <b>one line of text</b> (a name, which may contain spaces) from <code>Old.txt</code> to <code>New.txt</code>.",
+        "DECLARE LineOfText : {1}\nOPENFILE \"Old.txt\" FOR READ\nOPENFILE \"New.txt\" FOR {2}\n{3} \"Old.txt\", LineOfText\n{4} \"New.txt\", LineOfText\nCLOSEFILE \"Old.txt\"\nCLOSEFILE \"New.txt\"",
+       [["STRING", ["CHAR", "INTEGER", "REAL"]],
+        ["WRITE", ["READ", "APPEND", "OUTPUT"]],
+        ["READFILE", ["WRITEFILE", "INPUT", "OPENFILE"]],
+        ["WRITEFILE", ["READFILE", "OUTPUT", "CLOSEFILE"]]],
+        "A line of text (which can hold spaces) is declared as a STRING. READFILE copies the line out of Old.txt into the variable; WRITEFILE then sends that same variable into New.txt, which must be opened FOR WRITE."),
       mc("What is the purpose of CLOSEFILE?", "To finish using the file safely", ["To delete the file from the disk","To read the next item in the file","To open the file in write mode"], "A file should be closed when it is no longer needed.")
     ] }
 

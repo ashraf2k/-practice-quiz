@@ -44,6 +44,7 @@
   add("6.3.3a", "mlearn", "Supervised and unsupervised learning", 1); add("6.3.3b", "expert", "Ask an expert system", 1);
   // Topic 7: Algorithm design and problem solving
   add("7.1", "pdlc", "The four stages of the life cycle", 1);
+  add("7.2a", "decomp2", "Split the system into sub-systems", 1);
   add("7.2b", "flowsym", "The flowchart symbols", 0); add("7.2b", "flowrun", "Run a flowchart step by step", 1); add("7.2b", "flowfix", "Find the mistake in the flowchart", 1);
   add("7.4a", "flowrun", "The flowchart for totalling and counting", 1, { charts: ["total"] }); add("7.4b", "flowrun", "The flowchart for finding the largest", 1, { charts: ["max"] }); add("7.4c", "flowrun", "The flowchart for linear search", 1, { charts: ["lsearch"] });
   add("7.4a", "trace", "Dry run: totalling and counting", 1, { p: "count" }); add("7.4c", "lsearch", "Linear search", 1); add("7.4d", "sort", "Bubble sort animation", 1, { kind: "bubble" });
@@ -60,6 +61,7 @@
   // Topic 10: Boolean logic
   add("10.1", "gate", "Logic gates with switches", 1, { g: "AND" }); add("10.2a", "gate", "NOT, AND and OR", 1, { g: "AND" }); add("10.2b", "gate", "NAND, NOR and XOR", 1, { g: "NAND" });
   add("10.3a", "circ", "Build a circuit and flip the inputs", 1, { c: "c1" }); add("10.3b", "circ", "Complete a truth table", 1, { c: "c2" }); add("10.3c", "circ", "From circuit to expression", 1, { c: "c3" });
+  add("10.3d", "circ", "From a truth table back to a circuit", 1, { c: "c4" });
 })(typeof window !== "undefined" ? window : this);
 (function(root){
   "use strict";

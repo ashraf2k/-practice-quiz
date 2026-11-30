@@ -220,6 +220,32 @@
     box.appendChild(el("p", null, "Click each stage of the cycle.")); box.appendChild(view); draw();
   });
 
+  /* ---------- 7.2a decomposition: split a system into sub-systems, then split those again ---------- */
+  V.reg("decomp2", function(box){
+    var T = { n: "House points program", k: [
+      { n: "Record points", k: [{ n: "Read the student's name" }, { n: "Read the points earned" }, { n: "Add the points to that student's total" }] },
+      { n: "Show totals", k: [{ n: "Add up every student in a house" }, { n: "Repeat for each house" }, { n: "Display the four house totals" }] } ] };
+    var open = {}, host = el("div", "dcm"), info = el("div", "vlog");
+    function node(n, path, depth){
+      var d = el("div", "dcn"), isOpen = !!open[path], has = !!n.k;
+      var b = el("button", "dcb" + (has ? "" : " leaf") + (isOpen ? " open" : "")); b.type = "button";
+      b.innerHTML = esc(n.n) + (has ? (isOpen ? "  ▾" : "  ▸ split") : "");
+      b.addEventListener("click", function(){ if(!has) return; open[path] = !open[path]; draw(); count(); });
+      d.appendChild(b);
+      if(has && isOpen){ var kids = el("div", "dck"); n.k.forEach(function(c, i){ kids.appendChild(node(c, path + "." + i, depth + 1)); }); d.appendChild(kids); }
+      return d;
+    }
+    function count(){
+      var n = 0, leaves = 0; (function walk(x, p){ if(open[p] && x.k){ n++; x.k.forEach(function(c, i){ walk(c, p + "." + i); }); } })(T, "r");
+      (function lf(x, p){ if(x.k && open[p]) x.k.forEach(function(c, i){ lf(c, p + "." + i); }); else leaves++; })(T, "r");
+      info.innerHTML = n ? "<b>" + leaves + " smaller tasks</b> after " + n + " split" + (n === 1 ? "" : "s") + ". Each box at the bottom can become its own small algorithm (a procedure or function): easier to design, code and test on its own." : "Click a box to split it into smaller sub-systems. Click a split box again to split it further.";
+    }
+    function draw(){ host.innerHTML = ""; host.appendChild(node(T, "r", 0)); }
+    box.appendChild(el("p", null, "Every computer system is made up of sub-systems, which are themselves made up of further sub-systems. Click a box to split it; click the pieces again to split them further."));
+    box.appendChild(host); box.appendChild(row(btn("Split everything", function(){ (function all(x, p){ if(x.k){ open[p] = true; x.k.forEach(function(c, i){ all(c, p + "." + i); }); } })(T, "r"); draw(); count(); }), btn("Collapse", function(){ open = {}; draw(); count(); }))); box.appendChild(info);
+    open = {}; draw(); count();
+  });
+
   /* ---------- 7.4c linear search ---------- */
   V.reg("lsearch", function(box){
     var data = [5, 3, 9, 4, 8], inp = el("input", "vin mono"), view = el("div"), lg = el("div", "vlog"), pl;

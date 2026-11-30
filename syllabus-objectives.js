@@ -126,7 +126,8 @@
     "10.2": ["10 Boolean logic", "Define and understand the functions of logic gates (NOT, AND, OR, NAND, NOR, XOR (EOR)), including the binary output produced from all the possible binary inputs"],
     "10.3a": ["10 Boolean logic", "Use logic gates to create given logic circuits from a problem statement, logic expression or truth table (maximum of three inputs and one output)"],
     "10.3b": ["10 Boolean logic", "Complete a truth table from a problem statement, logic expression or logic circuit"],
-    "10.3c": ["10 Boolean logic", "Write a logic expression from a problem statement, logic circuit or truth table"]
+    "10.3c": ["10 Boolean logic", "Write a logic expression from a problem statement, logic circuit or truth table"],
+    "10.3d": ["10 Boolean logic", "Use logic gates to create given logic circuits from a problem statement, logic expression or truth table (maximum of three inputs and one output)"]
   };
   function parse(code){ return String(code).match(/^(\d+)/)[1]; }
   // Display form "8.1.4(c)" for codes that end in a letter.
