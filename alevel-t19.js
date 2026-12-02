@@ -116,6 +116,61 @@
   llAdd(LL, 18); var LL_AFTERADD = llTable(LL), LL_AFTERADD_BOX = llBoxes(LL, LL.start), LL_ORDER2 = llOrder(LL).join(", ");
   llDelete(LL, 36); var LL_AFTERDEL = llTable(LL), LL_AFTERDEL_BOX = llBoxes(LL), LL_ORDER3 = llOrder(LL).join(", ");
 
+  // Same box diagram, but overlays small numbered badges on each node a search pointer visits, in
+  // the order it visits them, so a reader can trace LinkedListAdd/Find/LinkedListDelete alongside
+  // their pseudocode. matchIdx (if given) is drawn in the "found" colour; leave it out/null to show
+  // the pointer running off the end of the list without a match.
+  function llBoxesTrace(L, visited, matchIdx){
+    var order = llChainIdx(L), n = order.length, bw = 72, bh = 42, gap = 50, x0 = 16, y0 = 54, H = 118, h = "";
+    var step = bw + gap, W = Math.max(600, x0 + (n - 1) * step + bw + 92);
+    h += '<text class="sm b" x="' + x0 + '" y="14">Start</text>';
+    h += '<line class="wr" x1="' + (x0 + 14) + '" y1="18" x2="' + (x0 + 14) + '" y2="' + (y0 - 2) + '"/>';
+    h += '<polygon points="' + (x0 + 8) + ',' + (y0 - 2) + ' ' + (x0 + 20) + ',' + (y0 - 2) + ' ' + (x0 + 14) + ',' + (y0 + 7) + '" fill="var(--muted)"/>';
+    var endX2, midY2;
+    order.forEach(function(idx, i){
+      var x = x0 + i * step, divX = x + 46, dotX = x + 59, midY = y0 + bh / 2, endX = (i < n - 1) ? (x + step) : (x + bw + 36);
+      h += '<rect class="' + (matchIdx === idx ? "ac" : "bx") + '" x="' + x + '" y="' + y0 + '" width="' + bw + '" height="' + bh + '"/>';
+      h += '<line class="wr" x1="' + divX + '" y1="' + y0 + '" x2="' + divX + '" y2="' + (y0 + bh) + '"/>';
+      h += '<text class="mid b" x="' + (x + 23) + '" y="' + (midY + 5) + '">' + pesc(L.d[idx]) + '</text>';
+      h += '<circle class="bx" cx="' + dotX + '" cy="' + midY + '" r="4"/>';
+      h += '<text class="sm mu mid" x="' + (x + bw / 2) + '" y="' + (y0 + bh + 15) + '">[' + idx + ']</text>';
+      h += '<line class="wr" x1="' + dotX + '" y1="' + midY + '" x2="' + (endX - 10) + '" y2="' + midY + '"/>';
+      h += '<polygon points="' + (endX - 10) + ',' + (midY - 5) + ' ' + endX + ',' + midY + ' ' + (endX - 10) + ',' + (midY + 5) + '" fill="var(--muted)"/>';
+      if(i === n - 1){ h += '<text class="sm mu" x="' + (endX + 6) + '" y="' + (midY + 4) + '">NULL</text>'; endX2 = endX; midY2 = midY; }
+      var vi = visited.indexOf(idx);
+      if(vi !== -1){
+        var bx2 = x + bw / 2, by = y0 - 22, bcls = (matchIdx === idx) ? "ok" : "bx";
+        h += '<circle class="' + bcls + '" cx="' + bx2 + '" cy="' + by + '" r="11"/>';
+        h += '<text class="mid b" x="' + bx2 + '" y="' + (by + 4) + '">' + (vi + 1) + '</text>';
+      }
+    });
+    if(matchIdx === null || matchIdx === undefined) h += '<text class="sm b" x="' + (endX2 + 6) + '" y="' + (midY2 - 10) + '" style="fill:var(--incorrect)">&times; not found</text>';
+    return "<div class='vsvg-wrap'><svg class='vsvg' viewBox='0 0 " + W + " " + H + "' role='img' xmlns='http://www.w3.org/2000/svg'>" + h + "</svg></div>";
+  }
+  // A small, separate 3-node list used to trace the three procedures right next to their pseudocode
+  // in the "idea" explanation (kept deliberately smaller than the worked-example list above).
+  var CL = makeLL(5);
+  llAdd(CL, 5); llAdd(CL, 9); // list is now: 9, 5
+  var CL_BEFORE_BOX = llBoxes(CL);
+  var CL_TEMP1 = CL.start, CL_HEAP1 = CL.heap; // values LinkedListAdd(7) will read as it starts
+  llAdd(CL, 7); // list is now: 7, 9, 5
+  var CL_AFTERADD_BOX = llBoxes(CL, CL.start), CL_NEWIDX = CL.start, CL_HEAP2 = CL.heap;
+  var CL_FINDOK_PATH = [], p1 = CL.start; while(p1 !== -1 && CL.d[p1] !== 9){ CL_FINDOK_PATH.push(p1); p1 = CL.p[p1]; } CL_FINDOK_PATH.push(p1);
+  var CL_FINDOK_BOX = llBoxesTrace(CL, CL_FINDOK_PATH, CL_FINDOK_PATH[CL_FINDOK_PATH.length - 1]);
+  var CL_FINDNO_PATH = [], p2 = CL.start; while(p2 !== -1){ CL_FINDNO_PATH.push(p2); p2 = CL.p[p2]; }
+  var CL_FINDNO_BOX = llBoxesTrace(CL, CL_FINDNO_PATH, null);
+  var CL_DELIDX = llFind(CL, 9); // node Index will reach when deleting 9
+  var CL_DELPATH = [], p3 = CL.start; while(p3 !== -1 && CL.d[p3] !== 9){ CL_DELPATH.push(p3); p3 = CL.p[p3]; } CL_DELPATH.push(p3);
+  var CL_DEL_SEARCH_BOX = llBoxesTrace(CL, CL_DELPATH, CL_DELPATH[CL_DELPATH.length - 1]);
+  llDelete(CL, 9); // list is now: 7, 5
+  var CL_AFTERDEL_BOX = llBoxes(CL);
+  // A second, even smaller pair showing the special case: deleting the first item (OldIndex stays
+  // the null pointer, so StartPointer itself is changed, exactly as the "Note" below explains).
+  var CL2 = makeLL(5); llAdd(CL2, 5); llAdd(CL2, 9); llAdd(CL2, 7); // list is now: 7, 9, 5
+  var CL2_BEFORE_BOX = llBoxes(CL2);
+  llDelete(CL2, 7);
+  var CL2_AFTERDEL_BOX = llBoxes(CL2);
+
   /* binary tree in arrays */
   function makeTree(n){ return { item: new Array(n).fill(""), l: new Array(n).fill(-1), r: new Array(n).fill(-1), root: -1, next: 0 }; }
   function treeAdd(T, x){
@@ -280,9 +335,26 @@
       "<p>A <b>linked list</b> is a list where each item holds a <b>pointer</b> to the next item, so the items can be stored anywhere and a new one can be added without shifting the others. When it is implemented with two arrays:</p>" +
       "<ul><li><code>MyLinkedList[i]</code> holds the data and <code>MyLinkedListPointers[i]</code> holds the index of the next item (-1 = null pointer, end of list).</li><li><code>StartPointer</code> gives the first item (-1 when the list is empty).</li><li>The unused locations form a second linked list, the <b>heap</b>, starting at <code>HeapStartPointer</code>.</li></ul>" +
       pre("// Add an item at the start of the list\nPROCEDURE LinkedListAdd(ItemAdd : INTEGER)\n    IF HeapStartPointer = NullPointer THEN\n        OUTPUT \"Linked list full\"\n    ELSE\n        TempPointer " + LEFT + " StartPointer\n        StartPointer " + LEFT + " HeapStartPointer\n        HeapStartPointer " + LEFT + " MyLinkedListPointers[HeapStartPointer]\n        MyLinkedList[StartPointer] " + LEFT + " ItemAdd\n        MyLinkedListPointers[StartPointer] " + LEFT + " TempPointer\n    ENDIF\nENDPROCEDURE") +
+      "<p><b>Trace of LinkedListAdd(7)</b>, starting from the list <b>9, 5</b> (StartPointer = " + CL_TEMP1 + ", HeapStartPointer = " + CL_HEAP1 + "):</p>" + CL_BEFORE_BOX +
+      "<ol style='margin:0 0 12px 20px;padding:0'>" +
+        "<li><code>TempPointer " + LEFT + " StartPointer</code> &rarr; TempPointer = <b>" + CL_TEMP1 + "</b> (remembers the old start).</li>" +
+        "<li><code>StartPointer " + LEFT + " HeapStartPointer</code> &rarr; StartPointer = <b>" + CL_NEWIDX + "</b> (the new node takes the first free location).</li>" +
+        "<li><code>HeapStartPointer " + LEFT + " MyLinkedListPointers[HeapStartPointer]</code> &rarr; HeapStartPointer = <b>" + CL_HEAP2 + "</b> (moves on to the next free location).</li>" +
+        "<li><code>MyLinkedList[StartPointer] " + LEFT + " ItemAdd</code> &rarr; location " + CL_NEWIDX + " now holds <b>7</b>.</li>" +
+        "<li><code>MyLinkedListPointers[StartPointer] " + LEFT + " TempPointer</code> &rarr; location " + CL_NEWIDX + "'s pointer is set to <b>" + CL_TEMP1 + "</b>, the old start, so the new node links to the rest of the list.</li>" +
+      "</ol>" +
+      "<p>After: list <b>7, 9, 5</b> (new node highlighted):</p>" + CL_AFTERADD_BOX +
       pre("FUNCTION Find(ItemSearch : INTEGER) RETURNS INTEGER\n    ItemPointer " + LEFT + " StartPointer\n    WHILE ItemPointer <> NullPointer AND MyLinkedList[ItemPointer] <> ItemSearch DO\n        ItemPointer " + LEFT + " MyLinkedListPointers[ItemPointer]\n    ENDWHILE\n    RETURN ItemPointer    // -1 if not found\nENDFUNCTION") +
+      "<p><b>Trace of Find(9)</b> on the list <b>7, 9, 5</b>: ItemPointer starts at StartPointer and follows the pointers, shown as numbered steps. It stops as soon as it finds a match:</p>" + CL_FINDOK_BOX +
+      "<p>Step 1: ItemPointer = " + CL_FINDOK_PATH[0] + " (data <b>7</b>) &ne; 9, so the loop continues. Step 2: ItemPointer = " + CL_FINDOK_PATH[1] + " (data <b>9</b>) = 9, so the loop stops and <b>" + CL_FINDOK_PATH[1] + "</b> is returned.</p>" +
+      "<p><b>Trace of Find(40)</b>, a value that is not in the list: ItemPointer visits every node, never matches, and finally becomes the null pointer:</p>" + CL_FINDNO_BOX +
+      "<p>Steps 1&ndash;3 check 7, 9 and 5 in turn &mdash; none match. Step 4: ItemPointer " + LEFT + " MyLinkedListPointers[" + CL_FINDNO_PATH[CL_FINDNO_PATH.length - 1] + "] = <b>&minus;1</b>, so the WHILE loop's <code>ItemPointer &lt;&gt; NullPointer</code> condition is now false, the loop ends, and <b>&minus;1</b> (not found) is returned.</p>" +
       pre("PROCEDURE LinkedListDelete(ItemDelete : INTEGER)\n    IF StartPointer = NullPointer THEN\n        OUTPUT \"Linked list empty\"\n    ELSE\n        Index " + LEFT + " StartPointer\n        OldIndex " + LEFT + " NullPointer\n        WHILE Index <> NullPointer AND MyLinkedList[Index] <> ItemDelete DO\n            OldIndex " + LEFT + " Index\n            Index " + LEFT + " MyLinkedListPointers[Index]\n        ENDWHILE\n        IF Index = NullPointer THEN\n            OUTPUT \"Item not found\"\n        ELSE\n            TempPointer " + LEFT + " MyLinkedListPointers[Index]\n            MyLinkedListPointers[Index] " + LEFT + " HeapStartPointer\n            HeapStartPointer " + LEFT + " Index\n            IF OldIndex = NullPointer THEN\n                StartPointer " + LEFT + " TempPointer\n            ELSE\n                MyLinkedListPointers[OldIndex] " + LEFT + " TempPointer\n            ENDIF\n        ENDIF\n    ENDIF\nENDPROCEDURE") +
-      "<p><b>Note:</b> the delete procedure handles the case where the item to delete is the <b>first</b> item (OldIndex is still the null pointer), by moving StartPointer. The textbook version does not handle this case.</p>",
+      "<p><b>Trace of LinkedListDelete(9)</b> on the list <b>7, 9, 5</b>. First the WHILE loop searches exactly as Find does, but this time it also keeps <b>OldIndex</b> one step behind <b>Index</b>:</p>" + CL_DEL_SEARCH_BOX +
+      "<p>Step 1: Index = " + CL_DELPATH[0] + " (<b>7</b>) &ne; 9, so OldIndex " + LEFT + " " + CL_DELPATH[0] + " and Index moves on. Step 2: Index = " + CL_DELPATH[1] + " (<b>9</b>) = 9, the loop stops with Index = <b>" + CL_DELPATH[1] + "</b> and OldIndex = <b>" + CL_DELPATH[0] + "</b>.</p>" +
+      "<p>Since OldIndex is not the null pointer, the item being deleted is not the first item: <code>MyLinkedListPointers[OldIndex] " + LEFT + " TempPointer</code> makes location " + CL_DELPATH[0] + "'s pointer skip straight over location " + CL_DELPATH[1] + " to what it used to point to. Location " + CL_DELPATH[1] + " itself is handed back to the heap. After:</p>" + CL_AFTERDEL_BOX +
+      "<p><b>Note:</b> the delete procedure handles the case where the item to delete is the <b>first</b> item (OldIndex is still the null pointer), by moving StartPointer. The textbook version does not handle this case. For example, deleting <b>7</b> (the first item) from the list <b>7, 9, 5</b>:</p>" + CL2_BEFORE_BOX +
+      "<p>Here the WHILE loop's condition is false immediately (<code>MyLinkedList[Index] = 7 = ItemDelete</code>), so the loop body never runs and OldIndex stays the null pointer. Because of this, <code>StartPointer " + LEFT + " TempPointer</code> runs instead, and StartPointer itself is updated to point straight to the old second node:</p>" + CL2_AFTERDEL_BOX,
     example:
       "<p>A list with 8 locations after adding 27, 19, 36, 42 and 16 in that order (each new item goes to the front):</p>" + LL_BEFORE +
       "<p>Reading from the start pointer: <b>" + LL_ORDER1 + "</b>. Drawn as a chain of <b>nodes</b> &mdash; a data cell and a pointer cell, joined by arrows &mdash; this is the same list in the order it is actually read, not the order it happens to sit in the array:</p>" + LL_BEFORE_BOX +
