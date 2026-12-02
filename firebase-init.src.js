@@ -386,6 +386,9 @@ function getMyProfile(uid){
     var role = d.role || "student";
     return { uid: uid, name: d.name, email: d.email, class: d.class, blocked: d.blocked === true, role: role,
              examSession: d.examSession || "", certificate: d.certificate || "", createdMs: cm, sub: subFrom(d),
+             // Admin-granted early access to specific iLearn topics (10BR, Topics 1-10),
+             // on top of the normal one-lesson-at-a-time unlock order. See setIlearnOpenTopics.
+             ilearnOpenTopics: Array.isArray(d.ilearnOpenTopics) ? d.ilearnOpenTopics.slice() : [],
              // Students who joined after the exam-session rule came in must pick their session once.
              needsSession: role === "student" && !d.examSession && cm >= SESSION_REQUIRED_FROM && !/^10AM/i.test(String(d["class"] || "")) };
   });
@@ -478,7 +481,7 @@ function recordAttempt(uid, examKey, record){
 function listAllUsers(){
   return getDocs(collection(db, "users")).then(function(snap){
     var out = [];
-    snap.forEach(function(d){ var x = d.data() || {}; out.push({ uid: d.id, name: x.name || "", email: x.email || "", className: x["class"] || "", blocked: x.blocked === true, role: x.role || "student", createdMs: x.createdAt && x.createdAt.toMillis ? x.createdAt.toMillis() : 0, sub: subFrom(x), examSession: x.examSession || "" }); });
+    snap.forEach(function(d){ var x = d.data() || {}; out.push({ uid: d.id, name: x.name || "", email: x.email || "", className: x["class"] || "", blocked: x.blocked === true, role: x.role || "student", createdMs: x.createdAt && x.createdAt.toMillis ? x.createdAt.toMillis() : 0, sub: subFrom(x), examSession: x.examSession || "", ilearnOpenTopics: Array.isArray(x.ilearnOpenTopics) ? x.ilearnOpenTopics.slice() : [] }); });
     return out;
   });
 }
@@ -907,6 +910,18 @@ function setStudentBlocked(uid, blocked){
   if(!uid) return Promise.reject(new Error("Missing student."));
   var p = blocked ? { blocked: true } : { blocked: deleteField() };
   return updateDoc(doc(db, "users", uid), p).then(function(){ return { uid: uid, blocked: !!blocked }; });
+}
+
+// Admin: grant a 10BR student early access to specific iLearn topics
+// (Topics 1-10), so those topics' lessons can be opened in any order
+// instead of the normal one-lesson-at-a-time unlock. Pass an empty array
+// (or none) to go back to the normal order for every topic.
+function setIlearnOpenTopics(uid, topics){
+  if(!uid) return Promise.reject(new Error("Missing student."));
+  var list = (topics || []).map(Number).filter(function(n){ return n >= 1 && n <= 10 && Math.floor(n) === n; });
+  list = list.filter(function(n, i){ return list.indexOf(n) === i; }).sort(function(a, b){ return a - b; });
+  var p = list.length ? { ilearnOpenTopics: list } : { ilearnOpenTopics: deleteField() };
+  return updateDoc(doc(db, "users", uid), p).then(function(){ return { uid: uid, topics: list }; });
 }
 
 // Admin: create a student account. Uses a SECOND, throw-away Firebase app so
@@ -1539,6 +1554,7 @@ window.PQFirebase = {
   deleteArchivedStudent: deleteArchivedStudent,
   adminRenameStudent: adminRenameStudent,
   setStudentBlocked: setStudentBlocked,
+  setIlearnOpenTopics: setIlearnOpenTopics,
   adminCreateStudent: adminCreateStudent,
   adminDeleteStudent: adminDeleteStudent,
   googleSignIn: googleSignIn,

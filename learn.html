@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-CSMlcJwo1uI47HmwacIdg9HHCTAETWnV/ZI2rSVMAFU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-fttHeQ5bVa8rauFIjNc1qZJ6acGiayaMUwpt3cm0j6g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <script src="framebust.js?v=20261019j"></script>
 <script src="theme.js?v=20261027a"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -332,7 +332,7 @@
 <script src="pp-index.js?v=20261114a"></script>
 <script src="learn-viz-map.js?v=20261027a"></script>
 <script src="firebase-config.js?v=20261103e"></script>
-<script type="module" src="firebase-init.js?v=20261129a"></script>
+<script type="module" src="firebase-init.js?v=20261202a"></script>
 <script src="sub-guard.js?v=2" defer></script>
 <script type="module">
 (function(){
@@ -383,7 +383,10 @@
   }
   // Topic 2 (Data transmission) is fully open: every lesson can be started straight away, in any order.
   var OPEN_TOPICS = { 2: true };
-  function isUnlocked(l){ if(preview || isDone(l.id) || OPEN_TOPICS[topicNum(l)]) return true; var c = nextInTopic(topicNum(l)); return !!c && c.id === l.id; }
+  // An admin can also open specific topics early for one student (user.ilearnOpenTopics,
+  // set via the "iLearn topics" action on their row in Manage students).
+  function adminOpenTopic(tn){ return !!(user && user.ilearnOpenTopics && user.ilearnOpenTopics.indexOf(tn) !== -1); }
+  function isUnlocked(l){ if(preview || isDone(l.id) || OPEN_TOPICS[topicNum(l)] || adminOpenTopic(topicNum(l))) return true; var c = nextInTopic(topicNum(l)); return !!c && c.id === l.id; }
   function codeCovered(code){ var ls = lessonsOf(code); return ls.length > 0 && ls.every(function(l){ return isDone(l.id); }); }
 
   // ---------- persistence ----------

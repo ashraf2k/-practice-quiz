@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-7LpCYXYSJE5lh2thJzE0uxInttoZw7UE2gNQpOw6uNI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-CUtFWDgpb2DKtXm7WFsRBMCg2fgRZfwuHuktFA6tscw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <script src="framebust.js?v=20261019j"></script>
 <script src="theme.js?v=20261027a"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -709,6 +709,16 @@
             <p class="admin-status" id="mg-e-status"></p>
           </form>
         </dialog>
+        <dialog id="mg-topics-dialog">
+          <form method="dialog">
+            <h3>iLearn topics — <span id="mg-topics-name"></span></h3>
+            <p class="admin-status">Lessons normally unlock one at a time within each topic. Tick a topic to open all of its lessons for this student right away, in any order.</p>
+            <div class="mg-topics-actions" style="margin:4px 0 8px"><button class="btn btn-secondary sm" type="button" id="mg-topics-all">Enable all</button> <button class="btn btn-secondary sm" type="button" id="mg-topics-none">Back to normal order</button></div>
+            <div id="mg-topics-list" style="max-height:320px;overflow:auto"></div>
+            <div class="mg-actions"><button class="btn btn-primary" id="mg-topics-save" type="button">Save</button><button class="btn btn-secondary" value="cancel">Cancel</button></div>
+            <p class="admin-status" id="mg-topics-status"></p>
+          </form>
+        </dialog>
       </div>
 
       <div class="admin-panel" id="panel-groups">
@@ -1271,7 +1281,7 @@
 <script src="live-slots.js?v=4"></script>
 <script src="exam-timetable-data.js?v=4"></script>
 <script src="firebase-config.js?v=20261103e"></script>
-<script type="module" src="firebase-init.js?v=20261129a"></script>
+<script type="module" src="firebase-init.js?v=20261202a"></script>
 <script type="module">
 (function(){
 
@@ -3885,7 +3895,10 @@
       var c3 = mk("td"); c3.appendChild(mk("span", "mg-chip " + (u.blocked ? "bad" : "ok"), u.blocked ? "Blocked" : "Active")); tr.appendChild(c3);
       tr.appendChild(mk("td", null, u.createdMs ? fmtDay(u.createdMs) : "-"));
       var c5 = mk("td"), act = mk("div", "mg-row-actions");
-      [["edit", "Edit", "btn btn-secondary"], ["block", u.blocked ? "Unblock" : "Block", "btn btn-secondary"], ["reset", "Reset password", "btn btn-secondary"], ["archive", "Archive", "btn btn-secondary"], ["delete", "Delete", "btn btn-danger"]].forEach(function(a){
+      var rowActs = [["edit", "Edit", "btn btn-secondary"]];
+      if(levelOf(u.className) === "10") rowActs.push(["topics", "iLearn topics" + (u.ilearnOpenTopics && u.ilearnOpenTopics.length ? " (" + u.ilearnOpenTopics.length + ")" : ""), "btn btn-secondary"]);
+      rowActs.push(["block", u.blocked ? "Unblock" : "Block", "btn btn-secondary"], ["reset", "Reset password", "btn btn-secondary"], ["archive", "Archive", "btn btn-secondary"], ["delete", "Delete", "btn btn-danger"]);
+      rowActs.forEach(function(a){
         var b = mk("button", a[2], a[1]); b.type = "button"; b.setAttribute("data-act", a[0]); b.setAttribute("data-uid", u.uid); act.appendChild(b);
       });
       c5.appendChild(act); tr.appendChild(c5); tb.appendChild(tr);
@@ -3922,6 +3935,7 @@
       return Promise.resolve();
     }
     if(act === "link"){ openLinkDialog(uid); return Promise.resolve(); }
+    if(act === "topics"){ openTopicsDialog(u); return Promise.resolve(); }
     if(act === "block"){
       if(!mgNeed("setStudentBlocked")) return Promise.resolve();
       var to = !u.blocked;
@@ -3970,6 +3984,44 @@
     if(cls && cls !== String(u.className || "").replace(/\s+/g, "")) jobs = jobs.then(function(){ return PQFirebase.changeStudentClass(uid, cls).then(function(){ u.className = cls; }); });
     jobs.then(function(){ dlg.close ? dlg.close() : dlg.removeAttribute("open"); mgStatus("Saved " + u.name + "."); renderAll(); renderManage(); })
       .catch(function(e){ st.textContent = mgErr(e, "save"); });
+  });
+
+  // iLearn topics dialog (10BR only): let an admin open specific topics,
+  // or all of them, for one student ahead of the normal unlock order.
+  function topicTitle(n){ return (window.SYLLABUS_OBJECTIVES && SYLLABUS_OBJECTIVES.TOPICS && SYLLABUS_OBJECTIVES.TOPICS[n]) || ("Topic " + n); }
+  function openTopicsDialog(u){
+    var dlg = document.getElementById("mg-topics-dialog");
+    dlg.setAttribute("data-uid", u.uid);
+    document.getElementById("mg-topics-name").textContent = u.name || "this student";
+    document.getElementById("mg-topics-status").textContent = "";
+    var open = (u.ilearnOpenTopics || []).slice();
+    var list = document.getElementById("mg-topics-list"); list.innerHTML = "";
+    for(var n = 1; n <= 10; n++){
+      var row = document.createElement("label"); row.className = "mg-topics-row"; row.style.cssText = "display:flex;align-items:center;gap:8px;padding:6px 2px";
+      var cb = document.createElement("input"); cb.type = "checkbox"; cb.value = String(n); cb.checked = open.indexOf(n) !== -1; cb.className = "mg-topics-cb";
+      var span = document.createElement("span"); span.textContent = "Topic " + n + " — " + topicTitle(n);
+      row.appendChild(cb); row.appendChild(span); list.appendChild(row);
+    }
+    if(dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+  }
+  document.getElementById("mg-topics-all").addEventListener("click", function(){
+    Array.prototype.forEach.call(document.querySelectorAll(".mg-topics-cb"), function(cb){ cb.checked = true; });
+  });
+  document.getElementById("mg-topics-none").addEventListener("click", function(){
+    Array.prototype.forEach.call(document.querySelectorAll(".mg-topics-cb"), function(cb){ cb.checked = false; });
+  });
+  document.getElementById("mg-topics-save").addEventListener("click", function(){
+    var dlg = document.getElementById("mg-topics-dialog"), uid = dlg.getAttribute("data-uid"), u = mgUser(uid), st = document.getElementById("mg-topics-status");
+    if(!u) return;
+    if(!mgNeed("setIlearnOpenTopics")) return;
+    var topics = Array.prototype.filter.call(document.querySelectorAll(".mg-topics-cb"), function(cb){ return cb.checked; }).map(function(cb){ return Number(cb.value); });
+    st.textContent = "Saving…";
+    PQFirebase.setIlearnOpenTopics(uid, topics).then(function(r){
+      u.ilearnOpenTopics = r.topics;
+      dlg.close ? dlg.close() : dlg.removeAttribute("open");
+      mgStatus(r.topics.length ? "Opened " + r.topics.length + " topic" + (r.topics.length === 1 ? "" : "s") + " for " + u.name + "." : "Back to the normal unlock order for " + u.name + ".");
+      renderManage();
+    }).catch(function(e){ st.textContent = mgErr(e, "save"); });
   });
 
   // add student
