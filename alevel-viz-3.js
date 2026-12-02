@@ -247,11 +247,37 @@
     inp.type = "number"; inp.value = n; inp.style.width = "80px";
     function reset(){ D = []; P = []; for(var i = 0; i < N; i++){ D.push(null); P.push(i + 1 < N ? i + 1 : -1); } start = -1; heap = 0; }
     function chain(s){ var out = [], p = s, g = 0; while(p !== -1 && g++ < 20){ out.push(p); p = P[p]; } return out; }
+    // Classic "node and pointer" box diagram: a rectangle per node (data cell + pointer cell), drawn in
+    // list order (not raw array order) and joined by arrows, so it can be traced alongside the array table.
+    function boxDiagram(order, hlIdx){
+      var n = order.length, bw = 72, bh = 42, gap = 50, x0 = 16, y0 = 34, H = 96, h = "";
+      if(!n) return V.svg(600, 60, '<text class="sm mu" x="10" y="34">StartPointer = &minus;1 (the list is empty)</text>');
+      var step = bw + gap, W = Math.max(600, x0 + (n - 1) * step + bw + 92);
+      h += '<text class="sm b" x="' + x0 + '" y="14">Start</text>';
+      h += '<line class="wr" x1="' + (x0 + 14) + '" y1="18" x2="' + (x0 + 14) + '" y2="' + (y0 - 2) + '"/>';
+      h += '<polygon points="' + (x0 + 8) + ',' + (y0 - 2) + ' ' + (x0 + 20) + ',' + (y0 - 2) + ' ' + (x0 + 14) + ',' + (y0 + 7) + '" fill="var(--muted)"/>';
+      order.forEach(function(idx, i){
+        var x = x0 + i * step, divX = x + 46, dotX = x + 59, midY = y0 + bh / 2, endX = (i < n - 1) ? (x + step) : (x + bw + 36);
+        h += '<rect class="' + (hlIdx === idx ? "ac" : "bx") + '" x="' + x + '" y="' + y0 + '" width="' + bw + '" height="' + bh + '"/>';
+        h += '<line class="wr" x1="' + divX + '" y1="' + y0 + '" x2="' + divX + '" y2="' + (y0 + bh) + '"/>';
+        h += '<text class="mid b" x="' + (x + 23) + '" y="' + (midY + 5) + '">' + esc(D[idx]) + '</text>';
+        h += '<circle class="bx" cx="' + dotX + '" cy="' + midY + '" r="4"/>';
+        h += '<text class="sm mu mid" x="' + (x + bw / 2) + '" y="' + (y0 + bh + 15) + '">[' + idx + ']</text>';
+        h += '<line class="wr" x1="' + dotX + '" y1="' + midY + '" x2="' + (endX - 10) + '" y2="' + midY + '"/>';
+        h += '<polygon points="' + (endX - 10) + ',' + (midY - 5) + ' ' + endX + ',' + midY + ' ' + (endX - 10) + ',' + (midY + 5) + '" fill="var(--muted)"/>';
+        if(i === n - 1) h += '<text class="sm mu" x="' + (endX + 6) + '" y="' + (midY + 4) + '">NULL</text>';
+      });
+      var s = V.svg(W, H, h); s.style.maxWidth = W + "px"; return s;
+    }
     function draw(msg, hl){
       var order = chain(start), hp = chain(heap), h = '<div class="vtwo"><div class="vscroll"><table class="vt"><tr><th>Index</th><th>Data</th><th>Pointer</th></tr>';
       for(var i = 0; i < N; i++) h += "<tr><td" + (hl === i ? ' class="hi"' : "") + ">" + i + "</td><td" + (hl === i ? ' class="hi"' : "") + ">" + (D[i] === null ? "" : D[i]) + "</td><td" + (hl === i ? ' class="hi"' : "") + ">" + P[i] + "</td></tr>";
       h += "</table></div><div><div class='vres'>StartPointer = <b>" + start + "</b><br>HeapStartPointer = <b>" + heap + "</b></div><div class='vres'><b>The list in order:</b><br>" + (order.length ? order.map(function(k){ return D[k] + " <small>[" + k + "]</small>"; }).join(" → ") + " → null" : "empty") + "</div><div class='vres'><b>Free locations (the heap):</b><br>" + (hp.length ? hp.join(" → ") + " → null" : "none: the list is full") + "</div></div></div>";
-      view.innerHTML = h; log.innerHTML = msg || "Pointers hold the index of the next item; −1 is the null pointer.";
+      view.innerHTML = h;
+      var diaWrap = el("div", null, "<p><b>The list drawn as nodes</b> (data | pointer), in the order it is actually read:</p>");
+      diaWrap.appendChild(boxDiagram(order, order.indexOf(hl) >= 0 ? hl : null));
+      view.appendChild(diaWrap);
+      log.innerHTML = msg || "Pointers hold the index of the next item; −1 is the null pointer.";
     }
     function addStart(){ if(heap === -1){ draw("<span class='vbad'>Linked list full</span>."); return; } var tmp = start; start = heap; heap = P[heap]; D[start] = inp.value; P[start] = tmp; var at = start; inp.value = +inp.value + 1; draw("Added <b>" + D[at] + "</b> at the <b>start</b>: it takes the first free location (" + at + "), points to the old start, and StartPointer moves to it.", at); }
     function addEnd(){ if(heap === -1){ draw("<span class='vbad'>Linked list full</span>."); return; } var nw = heap; heap = P[nw]; D[nw] = inp.value; P[nw] = -1; if(start === -1) start = nw; else { var last = chain(start).pop(); P[last] = nw; } inp.value = +inp.value + 1; draw("Added <b>" + D[nw] + "</b> at the <b>end</b>: follow the pointers to the last node, then make its pointer point to the new node (" + nw + ").", nw); }

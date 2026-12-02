@@ -87,11 +87,34 @@
     return tbl(["Index", "Data", "Pointer"], L.d.map(function(d, i){ return [i, d === "" ? "&nbsp;" : d, L.p[i]]; })) + "<p>startPointer = <b>" + L.start + "</b>, heapStartPointer = <b>" + L.heap + "</b></p>";
   }
   function llOrder(L){ var out = [], i = L.start; while(i !== -1){ out.push(L.d[i]); i = L.p[i]; } return out; }
+  function llChainIdx(L){ var out = [], i = L.start; while(i !== -1){ out.push(i); i = L.p[i]; } return out; }
+  // Classic "node and pointer" box diagram for the worked example: a rectangle per node, split into a
+  // data cell and a pointer cell, joined by arrows in list order (not raw array order), ending in NULL.
+  function llBoxes(L, hlIdx){
+    var order = llChainIdx(L), n = order.length, bw = 72, bh = 42, gap = 50, x0 = 16, y0 = 34, H = 96, h = "";
+    if(!n) return "<div class='ln-pre' style='text-align:center'>StartPointer = <b>&minus;1</b> (the list is empty)</div>";
+    var step = bw + gap, W = Math.max(600, x0 + (n - 1) * step + bw + 92);
+    h += '<text class="sm b" x="' + x0 + '" y="14">Start</text>';
+    h += '<line class="wr" x1="' + (x0 + 14) + '" y1="18" x2="' + (x0 + 14) + '" y2="' + (y0 - 2) + '"/>';
+    h += '<polygon points="' + (x0 + 8) + ',' + (y0 - 2) + ' ' + (x0 + 20) + ',' + (y0 - 2) + ' ' + (x0 + 14) + ',' + (y0 + 7) + '" fill="var(--muted)"/>';
+    order.forEach(function(idx, i){
+      var x = x0 + i * step, divX = x + 46, dotX = x + 59, midY = y0 + bh / 2, endX = (i < n - 1) ? (x + step) : (x + bw + 36);
+      h += '<rect class="' + (hlIdx === idx ? "ac" : "bx") + '" x="' + x + '" y="' + y0 + '" width="' + bw + '" height="' + bh + '"/>';
+      h += '<line class="wr" x1="' + divX + '" y1="' + y0 + '" x2="' + divX + '" y2="' + (y0 + bh) + '"/>';
+      h += '<text class="mid b" x="' + (x + 23) + '" y="' + (midY + 5) + '">' + pesc(L.d[idx]) + '</text>';
+      h += '<circle class="bx" cx="' + dotX + '" cy="' + midY + '" r="4"/>';
+      h += '<text class="sm mu mid" x="' + (x + bw / 2) + '" y="' + (y0 + bh + 15) + '">[' + idx + ']</text>';
+      h += '<line class="wr" x1="' + dotX + '" y1="' + midY + '" x2="' + (endX - 10) + '" y2="' + midY + '"/>';
+      h += '<polygon points="' + (endX - 10) + ',' + (midY - 5) + ' ' + endX + ',' + midY + ' ' + (endX - 10) + ',' + (midY + 5) + '" fill="var(--muted)"/>';
+      if(i === n - 1) h += '<text class="sm mu" x="' + (endX + 6) + '" y="' + (midY + 4) + '">NULL</text>';
+    });
+    return "<div class='vsvg-wrap'><svg class='vsvg' viewBox='0 0 " + W + " " + H + "' role='img' xmlns='http://www.w3.org/2000/svg'>" + h + "</svg></div>";
+  }
   var LL = makeLL(8);
   [27, 19, 36, 42, 16].forEach(function(x){ llAdd(LL, x); });
-  var LL_BEFORE = llTable(LL), LL_ORDER1 = llOrder(LL).join(", ");
-  llAdd(LL, 18); var LL_AFTERADD = llTable(LL), LL_ORDER2 = llOrder(LL).join(", ");
-  llDelete(LL, 36); var LL_AFTERDEL = llTable(LL), LL_ORDER3 = llOrder(LL).join(", ");
+  var LL_BEFORE = llTable(LL), LL_BEFORE_BOX = llBoxes(LL), LL_ORDER1 = llOrder(LL).join(", ");
+  llAdd(LL, 18); var LL_AFTERADD = llTable(LL), LL_AFTERADD_BOX = llBoxes(LL, LL.start), LL_ORDER2 = llOrder(LL).join(", ");
+  llDelete(LL, 36); var LL_AFTERDEL = llTable(LL), LL_AFTERDEL_BOX = llBoxes(LL), LL_ORDER3 = llOrder(LL).join(", ");
 
   /* binary tree in arrays */
   function makeTree(n){ return { item: new Array(n).fill(""), l: new Array(n).fill(-1), r: new Array(n).fill(-1), root: -1, next: 0 }; }
@@ -262,9 +285,9 @@
       "<p><b>Note:</b> the delete procedure handles the case where the item to delete is the <b>first</b> item (OldIndex is still the null pointer), by moving StartPointer. The textbook version does not handle this case.</p>",
     example:
       "<p>A list with 8 locations after adding 27, 19, 36, 42 and 16 in that order (each new item goes to the front):</p>" + LL_BEFORE +
-      "<p>Reading from the start pointer: <b>" + LL_ORDER1 + "</b>.</p>" +
-      "<p>After adding <b>18</b>:</p>" + LL_AFTERADD + "<p>List: <b>" + LL_ORDER2 + "</b>.</p>" +
-      "<p>After deleting <b>36</b>: its location is returned to the heap and the pointer of the item before it in the chain (42) is changed to skip it:</p>" + LL_AFTERDEL + "<p>List: <b>" + LL_ORDER3 + "</b>.</p>",
+      "<p>Reading from the start pointer: <b>" + LL_ORDER1 + "</b>. Drawn as a chain of <b>nodes</b> &mdash; a data cell and a pointer cell, joined by arrows &mdash; this is the same list in the order it is actually read, not the order it happens to sit in the array:</p>" + LL_BEFORE_BOX +
+      "<p>After adding <b>18</b>: it takes the next free location from the heap, points to the old start, and StartPointer moves to it (highlighted):</p>" + LL_AFTERADD + LL_AFTERADD_BOX + "<p>List: <b>" + LL_ORDER2 + "</b>.</p>" +
+      "<p>After deleting <b>36</b>: its location is returned to the heap and the pointer of the item before it in the chain (42) is changed to skip it:</p>" + LL_AFTERDEL + LL_AFTERDEL_BOX + "<p>List: <b>" + LL_ORDER3 + "</b>.</p>",
     checks:[
       mc("In a linked list held in two arrays, what does a pointer value of -1 mean?", "There is no next item (end of the list)", ["The item is deleted", "The list is full", "The item is the largest"], "-1 is used as the null pointer."),
       mc("What is the order of the list after adding 27, 19, 36, 42, 16 and then 18 (each added at the front)?", LL_ORDER2, [LL_ORDER1, "18, 27, 19, 36, 42, 16", "16, 18, 42, 36, 19, 27"], "Each new item becomes the start of the list."),
