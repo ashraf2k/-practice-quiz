@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-CUtFWDgpb2DKtXm7WFsRBMCg2fgRZfwuHuktFA6tscw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-esLjPBz+FT0tlNVNK9rWrurGN8yLGMqljNSl6gxDxWA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <script src="framebust.js?v=20261019j"></script>
 <script src="theme.js?v=20261027a"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -632,6 +632,10 @@
           <div class="gr-card"><h3>Students active each day <span class="h3-sub">last 14 days</span></h3><div class="db-chart" id="db-chart" aria-label="Students active each day"></div></div>
         </div>
         <div class="db-grid">
+          <div class="gr-card"><h3>At-risk students <span class="h3-sub">no iLearn/iSolve activity in 7+ days</span></h3><div id="db-risk"></div></div>
+          <div class="gr-card"><h3>Subscriptions <span class="h3-sub">snapshot</span></h3><div id="db-subs-snap"></div></div>
+        </div>
+        <div class="db-grid">
           <div class="gr-card"><h3>Students by class</h3><div id="db-classes"></div></div>
           <div class="gr-card"><h3>Latest activity</h3><div class="table-scroll"><table class="admin-table" id="db-recent"><thead><tr><th>Student</th><th>What</th><th>Result</th><th>When</th></tr></thead><tbody></tbody></table></div></div>
         </div>
@@ -680,6 +684,7 @@
           <button class="btn btn-secondary" data-bulk="move" type="button">Move</button>
           <button class="btn btn-secondary" data-bulk="block" type="button">Block</button>
           <button class="btn btn-secondary" data-bulk="unblock" type="button">Unblock</button>
+          <button class="btn btn-secondary" data-bulk="topics" type="button">iLearn topics (10BR)</button>
           <button class="btn btn-danger" data-bulk="archive" type="button">Archive</button>
           <button class="btn btn-secondary" data-bulk="clear" type="button">Clear</button>
         </div>
@@ -3991,7 +3996,7 @@
   function topicTitle(n){ return (window.SYLLABUS_OBJECTIVES && SYLLABUS_OBJECTIVES.TOPICS && SYLLABUS_OBJECTIVES.TOPICS[n]) || ("Topic " + n); }
   function openTopicsDialog(u){
     var dlg = document.getElementById("mg-topics-dialog");
-    dlg.setAttribute("data-uid", u.uid);
+    dlg.setAttribute("data-uid", u.uid); dlg.removeAttribute("data-bulk-uids");
     document.getElementById("mg-topics-name").textContent = u.name || "this student";
     document.getElementById("mg-topics-status").textContent = "";
     var open = (u.ilearnOpenTopics || []).slice();
@@ -4004,6 +4009,22 @@
     }
     if(dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
   }
+  // Same dialog, bulk mode: apply one topic set to several 10BR students at once
+  // (from the "iLearn topics (10BR)" button in the Manage students bulk bar).
+  function openTopicsDialogBulk(uids, skipped){
+    var dlg = document.getElementById("mg-topics-dialog");
+    dlg.removeAttribute("data-uid"); dlg.setAttribute("data-bulk-uids", JSON.stringify(uids));
+    document.getElementById("mg-topics-name").textContent = uids.length + " student" + (uids.length === 1 ? "" : "s") + (skipped ? " (" + skipped + " non-10BR skipped)" : "");
+    document.getElementById("mg-topics-status").textContent = "Starts with nothing ticked — the set you save replaces each student's own list.";
+    var list = document.getElementById("mg-topics-list"); list.innerHTML = "";
+    for(var n = 1; n <= 10; n++){
+      var row = document.createElement("label"); row.className = "mg-topics-row"; row.style.cssText = "display:flex;align-items:center;gap:8px;padding:6px 2px";
+      var cb = document.createElement("input"); cb.type = "checkbox"; cb.value = String(n); cb.checked = false; cb.className = "mg-topics-cb";
+      var span = document.createElement("span"); span.textContent = "Topic " + n + " — " + topicTitle(n);
+      row.appendChild(cb); row.appendChild(span); list.appendChild(row);
+    }
+    if(dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+  }
   document.getElementById("mg-topics-all").addEventListener("click", function(){
     Array.prototype.forEach.call(document.querySelectorAll(".mg-topics-cb"), function(cb){ cb.checked = true; });
   });
@@ -4011,10 +4032,31 @@
     Array.prototype.forEach.call(document.querySelectorAll(".mg-topics-cb"), function(cb){ cb.checked = false; });
   });
   document.getElementById("mg-topics-save").addEventListener("click", function(){
-    var dlg = document.getElementById("mg-topics-dialog"), uid = dlg.getAttribute("data-uid"), u = mgUser(uid), st = document.getElementById("mg-topics-status");
-    if(!u) return;
+    var dlg = document.getElementById("mg-topics-dialog"), st = document.getElementById("mg-topics-status");
     if(!mgNeed("setIlearnOpenTopics")) return;
     var topics = Array.prototype.filter.call(document.querySelectorAll(".mg-topics-cb"), function(cb){ return cb.checked; }).map(function(cb){ return Number(cb.value); });
+    var bulkJson = dlg.getAttribute("data-bulk-uids");
+    if(bulkJson){
+      var uids = JSON.parse(bulkJson), done = 0, failed = 0, last = "";
+      Array.prototype.forEach.call(document.querySelectorAll("#mg-topics-dialog button"), function(x){ x.disabled = true; });
+      uids.reduce(function(chain, uid){
+        return chain.then(function(){
+          st.textContent = "Saving… " + (done + failed + 1) + " of " + uids.length;
+          return PQFirebase.setIlearnOpenTopics(uid, topics).then(function(r){
+            var u = mgUser(uid); if(u) u.ilearnOpenTopics = r.topics;
+            done++;
+          }, function(err){ failed++; last = mgErr(err, "save"); });
+        });
+      }, Promise.resolve()).then(function(){
+        Array.prototype.forEach.call(document.querySelectorAll("#mg-topics-dialog button"), function(x){ x.disabled = false; });
+        dlg.close ? dlg.close() : dlg.removeAttribute("open");
+        mgStatus("Updated iLearn topics for " + done + " student(s)" + (failed ? "; " + failed + " failed (" + last + ")" : "") + ".", !!failed);
+        mgSel = {}; renderManage();
+      });
+      return;
+    }
+    var uid = dlg.getAttribute("data-uid"), u = mgUser(uid);
+    if(!u) return;
     st.textContent = "Saving…";
     PQFirebase.setIlearnOpenTopics(uid, topics).then(function(r){
       u.ilearnOpenTopics = r.topics;
@@ -4051,6 +4093,13 @@
     var kind = b.getAttribute("data-bulk"), uids = Object.keys(mgSel);
     if(kind === "clear"){ mgSel = {}; renderManage(); return; }
     if(!uids.length) return;
+    if(kind === "topics"){
+      var tenBr = uids.filter(function(uid){ var u = mgUser(uid); return u && levelOf(u.className) === "10"; }), skipped = uids.length - tenBr.length;
+      if(!tenBr.length){ mgStatus("None of the selected students are 10BR — iLearn topics only applies to 10BR.", true); return; }
+      if(!mgNeed("setIlearnOpenTopics")) return;
+      openTopicsDialogBulk(tenBr, skipped);
+      return;
+    }
     var cls = document.getElementById("mg-bulk-class").value;
     if(kind === "move" && !cls){ mgStatus("Choose a class to move to first.", true); return; }
     if(kind === "archive"){ if(!archiveSupported()){ window.alert("Hard refresh and try again."); return; } if(!window.confirm("Archive " + uids.length + " student(s)? You can restore them from the Archive tab.")) return; }
@@ -4398,6 +4447,74 @@
     var noClass = roster.filter(function(u){ return !/\d/.test(String(u.className || "")) || /^(IGCSE|AS|A2)$/i.test(String(u.className || "").trim()); }).length;
     row(noClass, " student" + (noClass === 1 ? " has" : "s have") + " not been placed in a class yet", "manage");
     row(blocked, " blocked account" + (blocked === 1 ? "" : "s"), "manage");
+
+    // ---- last activity per student, from quiz/exam attempts already loaded ----
+    var lastSeen = {};
+    function markSeen(a){ var k = a.uid || a.name; if(!k) return; var t = new Date(a.timestamp).getTime(); if(t && (!lastSeen[k] || t > lastSeen[k])) lastSeen[k] = t; }
+    (attempts || []).forEach(markSeen); (examAttempts || []).forEach(markSeen);
+    var DAYMS = 86400000, RISK_DAYS = 7, now2 = Date.now();
+
+    // ---- subscription status per student (mirrors admin-subs.js's statusOf: active/trial/soon/expired/suspended/none) ----
+    var SOON_MS = 7 * DAYMS;
+    function subStatus(u){
+      var s = u.sub;
+      if(!s || (!s.plan && !s.expiryMs)) return "none";
+      if(s.suspended) return "suspended";
+      if(s.expiryMs > now2) return s.isTrial ? "trial" : (s.expiryMs - now2 <= SOON_MS ? "soon" : "active");
+      return "expired";
+    }
+
+    // ---- at-risk list: active (non-blocked, subscribed) students with no recorded activity in RISK_DAYS+ ----
+    var risk = roster.filter(function(u){ return !u.blocked; }).map(function(u){
+      var seen = lastSeen[u.uid] || lastSeen[u.name] || 0;
+      var days = seen ? Math.floor((now2 - seen) / DAYMS) : (u.createdMs ? Math.floor((now2 - u.createdMs) / DAYMS) : 0);
+      return { u: u, seen: seen, days: days };
+    }).filter(function(r){ return r.days >= RISK_DAYS && subStatus(r.u) !== "none" && subStatus(r.u) !== "expired"; })
+      .sort(function(a, b){ return b.days - a.days; });
+
+    var kr = document.getElementById("kpi-row");
+    if(kr){
+      var activeWk = {}; (attempts || []).concat(examAttempts || []).forEach(function(a){ if(!GLV || levelOf(a.className) === GLV){ var t = new Date(a.timestamp).getTime(); if(t && now2 - t <= 7 * DAYMS){ activeWk[a.uid || a.name] = 1; } } });
+      var expSoon = roster.filter(function(u){ return subStatus(u) === "soon"; }).length;
+      var inboxUnread = (typeof msgUnread === "function" ? msgUnread() : 0) + (enqRows || []).filter(function(r){ return !r.isRead; }).length;
+      kr.innerHTML = "";
+      [["Active this week", Object.keys(activeWk).length, "distinct students with activity"],
+       ["Expiring ≤ 7 days", expSoon, "subscriptions"],
+       ["At-risk students", risk.length, "no activity 7+ days"],
+       ["Unread inbox", inboxUnread, "messages & enquiries"]].forEach(function(k){
+        var d = mk("div", "kpi"); d.appendChild(mk("div", "k-label", k[0])); d.appendChild(mk("div", "k-value", String(k[1]))); d.appendChild(mk("div", "k-sub", k[2])); kr.appendChild(d);
+      });
+    }
+
+    // ---- at-risk students card: named, ranked list ----
+    var rk = document.getElementById("db-risk");
+    if(rk){
+      rk.innerHTML = "";
+      if(!risk.length) rk.appendChild(mk("p", "admin-status", loaded ? "No at-risk students right now." : "Loading…"));
+      risk.slice(0, 6).forEach(function(r){
+        var row2 = mk("div", "db-todo-row"); var l = mk("span");
+        l.appendChild(mk("b", null, String(r.days)));
+        l.appendChild(document.createTextNode(" days inactive — " + (r.u.name || r.u.email || "(no name)") + " · " + String(r.u.className || "").replace(/\s+/g, "") + (r.seen ? "" : " · never active")));
+        row2.appendChild(l);
+        var b = mk("button", "btn btn-secondary", "Open"); b.type = "button";
+        b.addEventListener("click", function(){ showTab("manage"); var s = document.getElementById("mg-search"); if(s){ s.value = r.u.name || r.u.email || ""; s.dispatchEvent(new Event("input")); } });
+        row2.appendChild(b); rk.appendChild(row2);
+      });
+    }
+
+    // ---- subscriptions snapshot card ----
+    var ss = document.getElementById("db-subs-snap");
+    if(ss){
+      ss.innerHTML = "";
+      var counts = { active: 0, trial: 0, soon: 0, expired: 0, suspended: 0, none: 0 };
+      roster.forEach(function(u){ var st = subStatus(u); counts[st] = (counts[st] || 0) + 1; });
+      [["Active", counts.active], ["On trial", counts.trial], ["Expiring ≤ 7 days", counts.soon], ["Expired", counts.expired], ["Suspended", counts.suspended]].forEach(function(p){
+        var row3 = mk("div", "db-todo-row ok"); var l = mk("span"); l.appendChild(mk("b", null, String(p[1]))); l.appendChild(document.createTextNode(" " + p[0])); row3.appendChild(l); ss.appendChild(row3);
+      });
+      var open = mk("button", "btn btn-secondary", "Open Subscriptions →"); open.type = "button"; open.style.width = "100%"; open.style.marginTop = "6px";
+      open.addEventListener("click", function(){ showTab("subs"); }); ss.appendChild(open);
+    }
+
     // actions
     var ac = document.getElementById("db-actions"); ac.innerHTML = "";
     [["+ Add student", function(){ showTab("manage"); var b = document.getElementById("mg-add"); if(b.hidden) document.getElementById("mg-add-toggle").click(); }], ["+ New class", function(){ showTab("groups"); var b = document.getElementById("gr-new"); if(b.hidden) document.getElementById("gr-new-toggle").click(); }], ["Tuition", function(){ showTab("tuition"); }], ["View as student", function(){ showTab("viewas"); }]].forEach(function(a){
