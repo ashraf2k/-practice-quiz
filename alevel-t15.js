@@ -102,7 +102,7 @@
       "<p>The RISC program is longer, but each instruction is simple, fixed-length and quick to decode.</p>",
     checks:[
       mc("Which feature belongs to a <b>RISC</b> processor?", "Single-cycle instructions of fixed length", ["Instructions of variable length", "Many addressing modes", "Complex instructions that take several cycles"], "RISC uses simple, fixed-length, single-cycle instructions."),
-      mc("Which feature belongs to a <b>CISC</b> processor?", "A large number of instruction formats and addressing modes", ["Mostly single-cycle instructions", "Easy pipelining", "Fewer transistors"], "CISC has a large and complex instruction set."),
+      mc("Which feature belongs to a <b>CISC</b> processor?", "A large number of instruction formats and addressing modes", ["Mostly single-cycle simple instructions", "Easy pipelining of every instruction", "Fewer transistors needed overall"], "CISC has a large and complex instruction set."),
       tx("Describe two differences between RISC and CISC processors. [2]", [["fewer instructions","fewer instruction formats","reduced","simpler","simple","single cycle","single-cycle","one clock cycle"],["more instructions","complex","multi-cycle","multiple cycles","variable length","more addressing modes","many addressing"],["pipelin","fixed length","fixed-length","general purpose registers","fewer transistors"]], 2, "RISC has a smaller set of simple single-cycle fixed-length instructions and is easy to pipeline; CISC has a large set of complex instructions, some of variable length that take several cycles, with more addressing modes.")
     ] },
 
@@ -120,7 +120,7 @@
     checks:[
       mc("A processor uses a five-stage pipeline with one cycle per stage. How many clock cycles does it need to complete 8 instructions?", "12", ["40", "13", "8"], "k + (n − 1) = 5 + 7 = 12 cycles. Without pipelining it would take 5 × 8 = 40."),
       mc("How many clock cycles are needed for 8 instructions in a five-stage processor <b>without</b> pipelining?", "40", ["12", "13", "8"], "5 stages × 8 instructions = 40 cycles."),
-      mc("What is the main benefit of pipelining?", "Several instructions are processed at the same time, so more instructions are completed in a given time", ["Each instruction needs fewer stages", "The clock speed is reduced", "Less memory is needed"], "Different instructions are at different stages at the same moment."),
+      mc("What is the main benefit of pipelining?", "Several instructions are processed at the same time, so more instructions are completed in a given time", ["Each instruction needs to pass through fewer pipeline stages", "The overall processor clock speed is reduced", "Less main memory is needed to run programs"], "Different instructions are at different stages at the same moment."),
       tx("Compare the number of clock cycles for a program of 8 instructions on a pipelined processor with a five-stage pipeline and a sequential processor. [3]", [["12","5 + 7","5+7"],["40","5 × 8","5x8","5*8"],["fewer","less","pipelin","faster","smaller"]], 3, "The pipelined processor needs 5 + (8 − 1) = 12 clock cycles, but a sequential processor needs 5 × 8 = 40 clock cycles, so pipelining uses far fewer cycles.")
     ] },
 
@@ -134,8 +134,8 @@
       "<p>In a non-pipelined CISC processor the interrupt is handled when the current instruction finishes its fetch-execute cycle, so there is nothing to discard.</p>",
     checks:[
       mc("When does a non-pipelined processor normally check for an interrupt?", "At the end of the fetch-execute cycle", ["At the start of the program", "Only when the program counter is zero", "After 100 instructions"], "The check is made at the end of each fetch-execute cycle."),
-      mc("A pipelined RISC processor receives an interrupt. What is the usual way of dealing with the instructions already in the pipeline?", "Discard all except the instruction in the write-back stage", ["Complete all of them first", "Move them to the hard disk", "Double the clock speed"], "The pipeline is emptied apart from the last-stage instruction, then execution restarts after the ISR."),
-      mc("Why must the register contents be saved when an interrupt occurs?", "So the interrupted program can be restored to its previous state", ["To make the ISR run faster", "To clear the cache", "To free memory"], "The processor must carry on exactly where it left off.")
+      mc("A pipelined RISC processor receives an interrupt. What is the usual way of dealing with the instructions already in the pipeline?", "Discard all except the instruction in the write-back stage", ["Complete every one of them first before handling the interrupt", "Move the partially-processed instructions to the hard disk", "Double the processor's clock speed temporarily"], "The pipeline is emptied apart from the last-stage instruction, then execution restarts after the ISR."),
+      mc("Why must the register contents be saved when an interrupt occurs?", "So the interrupted program can be restored to its previous state", ["To make the interrupt service routine run faster", "To clear the processor's cache memory", "To free up unused main memory"], "The processor must carry on exactly where it left off.")
     ] },
 
   { id:"15.1d", code:"15.1.3", title:"SISD, SIMD, MISD and MIMD",
@@ -167,8 +167,8 @@
       "<p>A weather model splits the atmosphere into millions of small cells. Thousands of processors each calculate one region and pass boundary results to their neighbours across the interconnections. One ordinary computer would take far too long.</p>" +
       "<p><b>Exam link:</b> mark points for describing massively parallel computers include: many processors / computers linked to form a more powerful single machine; all processors work simultaneously on the same problem, each responsible for its own part; communication via interconnected data pathways or shared memory.</p>",
     checks:[
-      mc("What is a massively parallel computer?", "Thousands of processors linked to work on the same problem as one machine", ["One processor with a very fast clock", "A single computer with a huge hard disk", "A network of computers that never work together"], "Many processors share the problem, each doing its own part."),
-      mc("Which application is most suited to a massively parallel computer?", "Weather forecasting using a model of the whole atmosphere", ["Typing a letter in a word processor", "Compiling a short program", "Playing one song"], "Large problems that can be split into independent parts suit massively parallel processing."),
+      mc("What is a massively parallel computer?", "Thousands of processors linked to work on the same problem as one machine", ["A single processor with a very fast clock speed", "A single computer that has a huge hard disk", "A network of computers that never work together on anything"], "Many processors share the problem, each doing its own part."),
+      mc("Which application is most suited to a massively parallel computer?", "Weather forecasting using a model of the whole atmosphere", ["Typing a single letter in a word processor", "Compiling one short program on its own", "Playing back a single recorded song"], "Large problems that can be split into independent parts suit massively parallel processing."),
       tx("Describe the characteristics of a massively parallel computer. [3]", [["many processors","thousands","linked","multiple processors","several processors"],["single machine","one machine","more powerful","same problem","one problem"],["own part","each processor","simultaneously","same time"],["interconnected","pathways","communicat","shared memory","network"]], 3, "Many (thousands of) processors or computers are linked to form a more powerful single machine. All the processors work simultaneously on the same problem, each carrying out its own part, and they communicate over interconnected data pathways or shared memory.")
     ] },
 
@@ -184,9 +184,9 @@
       "<p>A school's IT technician runs Windows XP in a VM on a modern laptop so that an old science program still works. If the program crashes or a virus is run, only the VM is affected. The laptop's real operating system is unharmed.</p>" +
       "<p>Cloud servers run many customers' systems as VMs on shared physical hardware.</p>",
     checks:[
-      mc("What does a hypervisor do?", "Creates and runs virtual machines and allocates the host's resources to them", ["Translates a program into machine code", "Encrypts data sent over a network", "Stores backup copies of the host's files"], "The hypervisor sits between the host and the guest operating systems."),
+      mc("What does a hypervisor do?", "Creates and runs virtual machines and allocates the host's resources to them", ["Translates a high-level program into machine code", "Encrypts all data sent over a network", "Stores backup copies of all the host's files"], "The hypervisor sits between the host and the guest operating systems."),
       mc("Which is a <b>limitation</b> of using a virtual machine?", "It may run more slowly than a real machine", ["It cannot run more than one operating system", "A crash in the guest also crashes the host", "It needs extra hardware for each guest"], "A VM accesses hardware indirectly through the host, which reduces performance."),
-      mc("Which is a <b>benefit</b> of using a virtual machine?", "Suspicious software can be tested without risking the host", ["It always runs faster than the host", "It does not need an operating system", "It can emulate any hardware perfectly"], "Problems stay inside the VM."),
+      mc("Which is a <b>benefit</b> of using a virtual machine?", "Suspicious software can be tested without risking the host", ["It will always run faster than the host machine", "It does not need its own operating system installed", "It can perfectly emulate absolutely any hardware"], "Problems stay inside the VM."),
       tx("Describe what is meant by a virtual machine. [4]", [["emulate","simulat","another system","different system","software"],["standalone","environment","physical computer","host"],["guest","operating system","os"],["hypervisor","allocat","resources","hardware"]], 4, "A virtual machine is a standalone software environment running on a physical host computer that emulates the hardware and software of another system. The host provides the physical resources, and a hypervisor creates the VM and allocates resources to it. A guest operating system runs inside the VM, and several VMs can run on one host.")
     ] },
 
@@ -219,7 +219,7 @@
     checks:[
       mc("Which two gates make a half adder?", "XOR (sum) and AND (carry)", ["OR (sum) and NOT (carry)", "AND (sum) and OR (carry)", "NOR (sum) and NAND (carry)"], "S = A XOR B and C = A AND B."),
       mc("In a half adder, A = 1 and B = 1. What are the outputs?", "S = 0, C = 1", ["S = 1, C = 1", "S = 1, C = 0", "S = 0, C = 0"], "1 + 1 = 10 in binary: sum 0, carry 1."),
-      mc("Why can a half adder not be used on its own to add two 8-bit numbers?", "It has no input for the carry from the previous column", ["It cannot add 1 + 0", "It has only one output", "It works only in denary"], "Columns after the first need to add a carry in as well.")
+      mc("Why can a half adder not be used on its own to add two 8-bit numbers?", "It has no input for the carry from the previous column", ["It cannot add the values 1 and 0 together", "It has only a single output available", "It only ever works correctly in denary"], "Columns after the first need to add a carry in as well.")
     ] },
 
   { id:"15.2c", code:"15.2.1", title:"The full adder",
@@ -235,7 +235,7 @@
       mc("A full adder has inputs A = 1, B = 0 and Cin = 1. What are S and Cout?", "S = 0, Cout = 1", ["S = 1, Cout = 0", "S = 1, Cout = 1", "S = 0, Cout = 0"], "1 + 0 + 1 = 10 in binary: sum 0, carry 1."),
       mc("A full adder has inputs A = 1, B = 1 and Cin = 1. What are S and Cout?", "S = 1, Cout = 1", ["S = 0, Cout = 1", "S = 1, Cout = 0", "S = 0, Cout = 0"], "1 + 1 + 1 = 11 in binary: sum 1, carry 1."),
       mc("A full adder is built from ...", "two half adders and an OR gate", ["two AND gates and a NOT gate", "one half adder and two OR gates", "three XOR gates only"], "The OR gate combines the carries of the two half adders."),
-      mc("How many full adders are needed to add two 4-bit numbers, if the first column has no carry in (it can use a half adder)?", "Three full adders and one half adder (or four full adders)", ["One full adder", "Two full adders", "Eight half adders"], "Each of the four columns needs an adder. The lowest column has no carry in, so a half adder is enough there; chaining four full adders also works with Cin = 0.")
+      mc("How many full adders are needed to add two 4-bit numbers, if the first column has no carry in (it can use a half adder)?", "Three full adders and one half adder (or four full adders)", ["Just one single full adder", "Only two full adders together", "Eight separate half adders instead"], "Each of the four columns needs an adder. The lowest column has no carry in, so a half adder is enough there; chaining four full adders also works with Cin = 0.")
     ] },
 
   { id:"15.2d", code:"15.2.2", title:"SR flip-flops",
@@ -249,7 +249,7 @@
       "<p>Because a value can be remembered and also changed, SR flip-flops can be used for one-bit storage, e.g. in a RAM cell. <b>S = 1 and R = 1 must never happen</b> (the outputs would not be opposites, and when both inputs return to 0 together the result is unpredictable). The JK flip-flop removes this problem.</p>",
     checks:[
       mc("What is the output Q of an SR flip-flop made from NOR gates after S = 1 and R = 0?", "1", ["0", "Unchanged", "Invalid"], "S = 1, R = 0 is the set state: Q = 1."),
-      mc("An SR flip-flop has S = 0 and R = 0. What happens to Q?", "It stays at its previous value", ["It becomes 1", "It becomes 0", "It toggles"], "With both inputs 0, the flip-flop remembers the last state."),
+      mc("An SR flip-flop has S = 0 and R = 0. What happens to Q?", "It stays at its previous value", ["It immediately becomes 1", "It immediately becomes 0", "It simply toggles state"], "With both inputs 0, the flip-flop remembers the last state."),
       mc("Which input combination must <b>not</b> be allowed for an SR flip-flop?", "S = 1 and R = 1", ["S = 1 and R = 0", "S = 0 and R = 1", "S = 0 and R = 0"], "With both set and reset active, the two outputs are not opposites (both 0)."),
       tx("State the role of a flip-flop in a computer. [1]", [["store","storage","memory","remember","hold"]], 1, "A flip-flop stores (remembers) one bit of data, so it is used as a data storage element, e.g. in memory or registers.")
     ] },
@@ -322,7 +322,7 @@
       "<p><b>Example 3.</b> Simplify X = A . B . C + A . B . " + ov("C") + " + " + ov("A") + " . B . C.</p>" +
       "<p>The first two terms share A . B: A . B . (C + " + ov("C") + ") = A . B (distributive, inverse, identity). So X = A . B + " + ov("A") + " . B . C = B . (A + " + ov("A") + " . C) = B . (A + C) (since A + " + ov("A") + " . C = A + C) = <b>A . B + B . C</b>.</p>",
     checks:[
-      mc("Simplify <span style='text-decoration:overline'>A . B</span> . (A + B).", "A XOR B (NOT A . B + A . NOT B)", ["A . B", "0", "A + B"], "De Morgan gives (NOT A + NOT B) . (A + B). Multiply out: the A . NOT A and B . NOT B terms are 0, leaving NOT A . B + A . NOT B."),
+      mc("Simplify <span style='text-decoration:overline'>A . B</span> . (A + B).", "A XOR B (NOT A . B + A . NOT B)", ["A . B unchanged", "Always equals 0", "Simplifies to A + B"], "De Morgan gives (NOT A + NOT B) . (A + B). Multiply out: the A . NOT A and B . NOT B terms are 0, leaving NOT A . B + A . NOT B."),
       mc("Which law is used in the step A . B + A . <span style='text-decoration:overline'>B</span> = A . (B + <span style='text-decoration:overline'>B</span>)?", "Distributive law", ["De Morgan's law", "Absorption law", "Null law"], "A common factor A is taken out of both terms."),
       mc("Simplify A + <span style='text-decoration:overline'>A</span> . B.", "A + B", ["A", "B", "A . B"], "A + NOT A . B = A + B. If A is 0 the result depends on B; if A is 1 the result is 1."),
       tx("State the law used in the step <span style='text-decoration:overline'>(P + Q)</span> = <span style='text-decoration:overline'>P</span> . <span style='text-decoration:overline'>Q</span>. [1]", [["de morgan","demorgan","de-morgan"]], 1, "De Morgan's law.")
@@ -341,8 +341,8 @@
     checks:[
       mc("Why are the K-map headings written in Gray code (00, 01, 11, 10)?", "Only one bit changes between neighbouring cells", ["It makes the map smaller", "It is the order of binary counting", "It removes the need for 1s"], "Gray code makes neighbouring cells differ by one variable, so they can be grouped."),
       mc("Which size of group is NOT allowed on a K-map?", "3 cells", ["1 cell", "2 cells", "4 cells"], "Group sizes must be powers of two (1, 2, 4, 8, 16)."),
-      mc("In a K-map group, which variables appear in the term?", "Only the variables that stay the same throughout the group", ["All the variables", "Only the variables that change", "Only the first variable"], "A variable that changes within the group is eliminated."),
-      mc("Which is a benefit of using a K-map?", "It gives a simplified expression without long Boolean algebra", ["It adds extra gates", "It works only for two inputs", "It makes a truth table unnecessary"], "K-maps make simplification systematic and give an optimal solution.")
+      mc("In a K-map group, which variables appear in the term?", "Only the variables that stay the same throughout the group", ["Every single variable in the whole map", "Only the variables that actually change value", "Only ever the first variable listed"], "A variable that changes within the group is eliminated."),
+      mc("Which is a benefit of using a K-map?", "It gives a simplified expression without long Boolean algebra", ["It adds extra logic gates to the circuit", "It only ever works for exactly two inputs", "It makes drawing a truth table completely unnecessary"], "K-maps make simplification systematic and give an optimal solution.")
     ] },
 
   { id:"15.2j", code:"15.2.4", title:"Solving problems with a K-map (4 inputs)",
@@ -355,7 +355,7 @@
       "<p>Group <b>a</b> is the whole column AB = 11: A and B stay 1 while C and D change, so the term is <b>A . B</b>. Group <b>b</b> is the whole row CD = 11: C and D stay 1 while A and B change, so the term is <b>C . D</b>. The cell where they overlap is in both groups. So X = A . B + C . D.</p>" +
       "<p><b>Exam link:</b> past K-map questions ask you to (i) complete the map from a truth table, (ii) loop the groups, and (iii) write the simplified expression. One mark is given per correct loop and per correct term.</p>",
     checks:[
-      mc("In a 4-variable K-map the four corner cells are all 1. Which statement is true?", "They can be combined into one group because the map wraps around", ["They cannot be grouped", "They must be grouped in pairs only", "They form a group of 3"], "Left-right and top-bottom edges are neighbours, so the four corners form a group of four."),
+      mc("In a 4-variable K-map the four corner cells are all 1. Which statement is true?", "They can be combined into one group because the map wraps around", ["They can never be grouped together at all", "They must only ever be grouped in pairs", "They always form a group of exactly 3"], "Left-right and top-bottom edges are neighbours, so the four corners form a group of four."),
       mc("A K-map has a group of 8 cells in a 4 × 4 map. How many variables does its term contain?", "1", ["2", "3", "4"], "A group of 8 cells removes three of the four variables, leaving one."),
       mc("A group of 2 cells in a 4-variable map gives a term with how many variables?", "3", ["1", "2", "4"], "Combining two cells removes one variable, leaving three."),
       tx("State two benefits of using Karnaugh maps to simplify a logic expression. [2]", [["easier","simpler","simplify","less work","quick","avoid"],["boolean algebra","algebra"],["optimal","minimal","fewest","guarantee","best solution"]], 2, "Solving a logic expression with a K-map is easier than using Boolean algebra, and it is guaranteed to give an optimal (minimal) solution.")

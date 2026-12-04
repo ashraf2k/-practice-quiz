@@ -14,9 +14,9 @@
     example:
       "<p>A programmer discovers a bug in a medical-device program but her manager wants to ship it on time. The code of conduct says that the public's health and safety comes first: she must report the problem rather than hide it.</p>",
     checks:[
-      mc("Which is an example of acting ethically towards the public?", "Being honest about what the software can and cannot do", ["Copying a colleague's code without credit", "Selling users' personal data", "Hiding a safety bug"], "Public trust depends on honesty."),
+      mc("Which is an example of acting ethically towards the public?", "Being honest about what the software can and cannot do", ["Copying a colleague's code without credit", "Selling all of the users' personal data", "Deliberately hiding a known safety bug"], "Public trust depends on honesty."),
       mc("Which organisation is a professional body for computing?", "BCS", ["HTTP", "DNS", "IDE"], "BCS (British Computer Society); IEEE is another."),
-      mc("What is the purpose of a code of conduct?", "To make sure employees understand what behaviour is expected", ["To compress files", "To encrypt emails", "To speed up a network"], "It sets out the expected behaviour."),
+      mc("What is the purpose of a code of conduct?", "To make sure employees understand what behaviour is expected", ["To compress files more efficiently", "To encrypt emails automatically", "To speed up a slow network connection"], "It sets out the expected behaviour."),
       tx("Give one reason for joining a professional ethical body. [1]", [["guidelines","reputable","recogni","support","legal advice","training","standards","trust","qualification","skills"]], 1, "Ethical guidelines to follow; recognition as reputable; help and support; training."),
       ASA.pp("9618/13 October/November 2024 · Question 5(b)", "Three developed points: guidelines/standards, clients know you are reputable (recognition of skills), help and support, training to keep skills up to date.",
         [ ASA.text("(b)", 3, "Explain the reasons why it is important for the computer programmer to join a professional ethical body.",
@@ -37,7 +37,7 @@
     checks:[
       mc("Which licence lets users try the software before they buy, perhaps with limited features?", "Shareware", ["Commercial", "Open source", "Free software"], "Shareware = try before you buy."),
       mc("Which licence gives users access to the source code so they can alter the program?", "Open source", ["Commercial", "Shareware", "Copyright"], "Open source licences make the source code available."),
-      mc("What does copyright give the holder?", "The legal right of ownership of the intellectual property", ["The right to copy anyone's work", "Free internet access", "A faster computer"], "Copyright is legal ownership."),
+      mc("What does copyright give the holder?", "The legal right of ownership of the intellectual property", ["The right to copy anyone's work", "Free unlimited internet access", "A much faster computer overall"], "Copyright is legal ownership."),
       tx("Explain why a programmer should copyright their program. [2]", [["owner","author","ownership","recognition","identify"],["legal","consequence","steal","copy","compet","court","sue"]], 2, "To identify themselves as the owner; to allow legal consequences if anyone copies or steals it; to restrict competition."),
       ASA.pp("9618/13 October/November 2024 · Question 5(a)", "Match each description: fee + no source code + no trial = commercial; try first = shareware; free + source code can be altered = open source / free software.",
         [ ASA.fields("(a)", 3, "Complete the table by writing the type of software licence each statement describes.<br>(1) A fee is charged for the software. The source code cannot be accessed. Users do not get a free trial.<br>(2) Users can try the software before buying it. Users may not be able to access all features during the trial.<br>(3) Software is usually free of charge. Users can access the source code and alter the program to their needs.",

@@ -13,8 +13,8 @@
       "<p><b>Marking tip:</b> answers are marked <b>in pairs</b>: name the benefit (reduces redundancy) and then say <b>why</b> (because each item is stored only once). A bare name earns one mark.</p>",
     checks:[
       mc("Which limitation of a file-based approach is solved because linked tables store each item only once?", "Data redundancy", ["Slow processors", "Weak passwords", "Small screens"], "Redundancy = repeated data."),
-      mc("What does 'program-data independence' mean?", "Changing the data does not require programs to be rewritten", ["Programs run without data", "Data cannot be changed", "Programs and data are in one file"], "Data is separate from the program."),
-      mc("What do record locks allow in a relational database?", "Several users to access the data at once without overwriting each other", ["Faster internet", "Free storage", "Automatic compression"], "Locking supports concurrent access."),
+      mc("What does 'program-data independence' mean?", "Changing the data does not require programs to be rewritten", ["Programs can run completely without data", "Data can never be changed at all", "Programs and data are in one file"], "Data is separate from the program."),
+      mc("What do record locks allow in a relational database?", "Several users to access the data at once without overwriting each other", ["A much faster internet connection", "Completely free extra storage", "Fully automatic data compression"], "Locking supports concurrent access."),
       tx("Explain one benefit of a relational database compared with a file-based approach. [2]", [["redundan","inconsisten","integrity","independen","complex quer","views","concurrent","locking"],["once","only stored","linked","separate","update","automatic","rewritten","re-written","specific","same time","record lock"]], 2, "Reduced data redundancy because linked tables mean each item is stored only once."),
       ASA.pp("9618/12 October/November 2024 · Question 6(a)", "Pick three different benefits and give a reason for each (the scheme marks them 1 each to a maximum of 3): less redundancy, consistency/integrity, program-data independence, complex queries, views, concurrent access.",
         [ ASA.text("(a)", 3, "A company uses a relational database to store data about its customers, employees and repair jobs. Explain the benefits of using a relational database instead of a file-based approach.",
@@ -30,9 +30,9 @@
     example:
       "<p>CONTAINER(<u>ContainerID</u>, Type, Weight, OwnerName, <i>ShipID</i>) and SHIP(<u>ShipID</u>, Type, Capacity, ShipName). The relationship is <b>one-to-many</b> from SHIP to CONTAINER. ShipID is the primary key in SHIP and the foreign key in CONTAINER, so every container must belong to an existing ship (referential integrity).</p>",
     checks:[
-      mc("What is a tuple in a relational database?", "A row of data about one instance of an entity", ["A column", "A foreign key", "A query"], "A tuple is a record/row."),
-      mc("What is a foreign key?", "A field in one table linked to the primary key of another table", ["The first field in every table", "A password", "A field that cannot be changed"], "It links the tables."),
-      mc("How is a many-to-many relationship implemented?", "With a link table and two one-to-many relationships", ["With one table", "With a view only", "It is not possible"], "A link table such as JOB_EMPLOYEE."),
+      mc("What is a tuple in a relational database?", "A row of data about one instance of an entity", ["A single column of data", "A type of foreign key", "A saved database query"], "A tuple is a record/row."),
+      mc("What is a foreign key?", "A field in one table linked to the primary key of another table", ["The very first field in every single table", "A type of database password", "A field that can never be changed once set"], "It links the tables."),
+      mc("How is a many-to-many relationship implemented?", "With a link table and two one-to-many relationships", ["With just a single table", "With a view and nothing else", "It is simply not possible"], "A link table such as JOB_EMPLOYEE."),
       tx("State what is meant by a primary key. [1]", [["unique","uniquely"],["identif","record","tuple","each row"]], 2, "The unique attribute (or combination of attributes) used to identify a record."),
       ASA.pp("9618/12 October/November 2025 · Question 4(a)", "Name the relationship (one-to-many) AND say how it is implemented: the primary key of one table is the foreign key in the other.",
         [ ASA.text("(a)", 2, "A relational database, SHIPPING, has tables CONTAINER(ContainerID, Type, Weight, OwnerName, ShipID) and SHIP(ShipID, Type, Capacity, ShipName). Describe the relationship between the two tables. Refer to the primary and foreign keys in your answer.",
@@ -54,7 +54,7 @@
     checks:[
       mc("What does atomic mean for a field in 1NF?", "It holds only one value", ["It is the primary key", "It is a number", "It cannot be empty"], "Atomic = a single, indivisible value."),
       mc("A table has a composite key and an attribute that depends on only part of the key. Which normal form is broken?", "2NF", ["1NF", "3NF only", "None"], "That is a partial dependency."),
-      mc("What does 3NF remove?", "Dependencies of non-key attributes on other non-key attributes", ["The primary key", "All foreign keys", "All repeating rows"], "Transitive dependencies."),
+      mc("What does 3NF remove?", "Dependencies of non-key attributes on other non-key attributes", ["The table's entire primary key", "All of the foreign keys", "All of the repeating groups of rows"], "Transitive dependencies."),
       tx("Explain how to modify an unnormalised table to put it into 1NF. [3]", [["repeating group","repeating","multiple values","more than one"],["atomic","one value","split","separate"],["primary key","key"]], 3, "Identify the repeating groups of attributes and remove them; ensure each field is atomic (split names); identify the primary key."),
       ASA.pp("9618/12 October/November 2023 · Question 2(c)", "A table StudentName, DateOfBirth, TutorGroup, Subject (English, Maths, Computer Science), SubjectCode (EN, MA, CS). Think: repeating groups, atomic fields, primary key.",
         [ ASA.text("(c)", 4, "The following database table is not normalised: StudentName, DateOfBirth, TutorGroup, Subject (e.g. 'English, Maths, Computer Science'), SubjectCode (e.g. 'EN, MA, CS'). Explain how to modify the table to put it into First Normal Form (1NF).",
@@ -76,8 +76,8 @@
       "<p>A school database: teachers can <i>read and write</i> marks for their own classes (access rights), a parent portal shows each parent only their child's record (a view), the head of department's marks entry locks the record while it is edited (record locking), and a nightly back-up is copied off-site.</p>",
     checks:[
       mc("Which DBMS feature lets different users see different parts of the database?", "Views", ["Record locking", "Encryption", "Back-up"], "A view is a customised window on the data."),
-      mc("What is the purpose of record locking?", "To prevent two users overwriting each other's updates", ["To compress the data", "To back up the data", "To speed up the network"], "Locking prevents simultaneous updates."),
-      mc("What does a developer interface allow a user to do?", "Create tables, forms and reports and run queries", ["Only view the data", "Only delete the database", "Change the OS"], "It is the tool for building the database."),
+      mc("What is the purpose of record locking?", "To prevent two users overwriting each other's updates", ["To compress the stored data", "To automatically back up the data", "To speed up the whole network"], "Locking prevents simultaneous updates."),
+      mc("What does a developer interface allow a user to do?", "Create tables, forms and reports and run queries", ["Only ever view the data", "Only delete the database", "Change the operating system"], "It is the tool for building the database."),
       tx("Describe the purpose of a developer interface in a DBMS. [2]", [["create","modify","delete","design","build","set up","maintain"],["table","relationship","form","report","menu","query","sql","database"]], 2, "To allow the user to create / modify / delete tables and relationships, create forms and reports, add menus, and run SQL queries."),
       ASA.pp("9618/12 October/November 2023 · Question 2(b)", "Four marks and 'max 2 if no descriptions': for each method name it AND describe how it protects the data.",
         [ ASA.text("(b)", 4, "Authentication is one method a Database Management System (DBMS) can use to improve the security of a database. Describe other methods that a DBMS can use to improve the security of a database.",
@@ -119,7 +119,7 @@
     checks:[
       mc("Which aggregate function returns the number of records?", "COUNT", ["SUM", "AVG", "ORDER"], "COUNT counts."),
       mc("Which clause sorts the results?", "ORDER BY", ["GROUP BY", "WHERE", "FROM"], "ORDER BY sorts."),
-      mc("What is wrong with DELETE FROM STUDENT; ?", "It deletes every record because there is no WHERE", ["Nothing, it is perfect", "It adds records", "It only deletes the first record"], "Always add WHERE to limit the rows."),
+      mc("What is wrong with DELETE FROM STUDENT; ?", "It deletes every record because there is no WHERE", ["Nothing at all, it is perfect", "It adds new records instead", "It only deletes the first record"], "Always add WHERE to limit the rows."),
       tx("Write an SQL query to return the total of all the Amount values in the table INVOICE for invoices with Paid = \"Y\". [2]", [["select sum"],["from invoice"],["where paid"]], 3, "SELECT SUM(Amount) FROM INVOICE WHERE Paid = \"Y\";"),
       ASA.pp("9618/12 October/November 2025 · Question 4(c) and 9618/12 Oct/Nov 2024 · 6(b)(ii)", "Write the whole query: SELECT with the aggregate, FROM the right tables, join them (one method), and the WHERE condition.",
         [ ASA.text("(c)", 4, "A relational database, SHIPPING, has the tables CONTAINER(ContainerID, Type, Weight, OwnerName, ShipID) and SHIP(ShipID, Type, Capacity, ShipName). Write an SQL script to return the number of containers stored in the database for the ship with the name Caledonia.",

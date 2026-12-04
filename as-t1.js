@@ -35,7 +35,7 @@
       mc("Convert the binary number 0010 1101 to denary.", "45", ["35", "53", "43"], "32 + 8 + 4 + 1 = 45."),
       mc("Which hexadecimal number is the same as the binary 1111 0001?", "F1", ["1F", "E1", "F2"], "1111 = F and 0001 = 1."),
       mc("The two's complement binary integer 1111 1100 is what denary number?", "-4", ["252", "4", "-124"], "-128 + 64 + 32 + 16 + 8 + 4 = -4."),
-      mc("A question asks for 12-bit binary. Which answer has the correct form for the number 5?", "0000 0000 0101", ["101", "0101", "0000 0101"], "All 12 bits must be written: leading zeros are required."),
+      mc("A question asks for 12-bit binary. Which answer has the correct form for the number 5?", "0000 0000 0101", ["0000 0000 0011", "0101 0000 0000", "1111 1111 0101"], "All 12 bits must be written: leading zeros are required."),
       mc("What is the largest 8-bit two's complement integer, in binary?", "0111 1111", ["1111 1111", "1000 0000", "0111 1110"], "The left-hand bit must be 0 for a positive number, and the rest are all 1s (127)."),
       tx("Explain why hexadecimal is often used instead of binary. [2]", [["shorter","fewer digits","compact","easier to read","less error","fewer characters"],["4 bits","four bits","nibble","one digit","each hex digit","group of 4","groups of 4"]], 2, "Hexadecimal is shorter and easier for people to read and less likely to be mistyped, because each hexadecimal digit represents four bits (a nibble)."),
       { type:"pp", src:"9618/12 May/June 2025 · Question 2(a) and (b)", explain:"Write every bit asked for (leading zeros), give denary answers for denary questions and binary patterns for 'binary integer' questions; two's complement 8-bit range is -128 to 127.",
@@ -72,7 +72,7 @@
     checks:[
       mc("What is the BCD for the denary number 83?", "1000 0011", ["0101 0011", "1010 0011", "0000 1000 0011"], "8 = 1000 and 3 = 0011."),
       mc("The BCD 0111 0001 represents which denary number?", "71", ["113", "17", "49"], "0111 = 7 and 0001 = 1."),
-      mc("Why is BCD used in banking software?", "Decimal amounts can be stored exactly without rounding errors", ["It uses fewer bits than binary", "It makes the processor faster", "It encrypts the data"], "Binary cannot represent many decimal fractions exactly; BCD keeps each decimal digit exact."),
+      mc("Why is BCD used in banking software?", "Decimal amounts can be stored exactly without rounding errors", ["It uses fewer bits to store each decimal digit than binary does", "It makes arithmetic calculations run faster on the processor", "It automatically encrypts the data so it cannot be read by others"], "Binary cannot represent many decimal fractions exactly; BCD keeps each decimal digit exact."),
       mc("Which of these is NOT a valid group of 4 bits in BCD?", "1100", ["0110", "1001", "0000"], "Only 0000 to 1001 (0 to 9) are used."),
       { type:"pp", src:"9618/12 May/June 2025 · Question 2(c)", explain:"Name a real application of BCD and give a justification that matches it, for example money calculations need exact decimal places.",
         parts:[{ label:"(c)", marks:2, kind:"text", lines:4, q:"<p>Give <b>one</b> application where Binary Coded Decimal (BCD) is used and justify its use.</p><p>Application and justification:</p>",
@@ -234,7 +234,7 @@
       "<p><b>Describe the impact:</b> examiners want two ideas: <i>more pixels can be stored</i> and <i>the image is sharper</i>.</p>",
     checks:[
       mc("What happens to the file size of a bitmap if only the colour depth is increased?", "It increases", ["It decreases", "It stays the same", "It is compressed"], "More bits per pixel means more data."),
-      mc("An image is made half as wide and half as high. What happens to the number of pixels?", "It becomes one quarter", ["It becomes half", "It stays the same", "It is doubled"], "0.5 x 0.5 = 0.25."),
+      mc("An image is made half as wide and half as high. What happens to the number of pixels?", "It becomes one quarter", ["It becomes exactly half as many", "It stays exactly the same amount", "It is doubled in total number"], "0.5 x 0.5 = 0.25."),
       mc("Which change makes a bitmap image look more detailed and sharper?", "Increase the resolution", ["Decrease the colour depth", "Decrease the file size", "Remove the header"], "More pixels means more detail."),
       tx("Describe the impact of increasing the image resolution on the quality of a bitmap graphic. [2]", [["more pixels","greater number of pixels","more detail","more data","pixels can be stored","number of pixels increases"],["sharper","clearer","less pixelated","better quality","higher quality","more detailed","smoother"]], 2, "More pixels can be stored / are available, so the image is sharper / less pixelated."),
       ASA.pp("9618/13 October/November 2023 · Question 2", "Increasing resolution: more pixels, sharper image, bigger file. For the file size, multiply width x height x bit depth, divide by 8 for bytes, then by 1024 for kibibytes.",
@@ -261,9 +261,9 @@
       "<p>An image uses only red, white and blue: <b>three colours</b>. 1 bit gives only 2 colours, 2 bits give 4 colours, so the smallest bit depth is <b>2</b>.</p>" +
       "<p><b>Do not repeat the question:</b> if it says 'one item in the header <i>other than</i> resolution and colour depth' then 'resolution' or 'colour depth' gets no mark. Give a different item such as <i>file size, file type or dimensions</i>.</p>",
     checks:[
-      mc("Which is the correct definition of a pixel in a bitmap image?", "The smallest element of an image that can be one colour", ["A row of identical colours", "The binary code for a colour", "A colour in an image"], "A pixel is the smallest element that can be one colour."),
+      mc("Which is the correct definition of a pixel in a bitmap image?", "The smallest element of an image that can be one colour", ["A complete row of identical coloured pixels across the image", "The binary code used to represent a single colour value", "Any colour that appears somewhere in the image"], "A pixel is the smallest element that can be one colour."),
       mc("An image uses 5 different colours. What is the smallest bit depth that can be used?", "3", ["2", "4", "5"], "2 bits give 4 colours, 3 bits give 8 colours."),
-      mc("Which of these is the physical limit on how many pixels can be displayed?", "Screen resolution", ["Image resolution", "Colour depth", "File header"], "Screen resolution is fixed by the screen."),
+      mc("Which of these is the physical limit on how many pixels can be displayed?", "Screen resolution", ["The image's own resolution", "The colour depth setting", "Information in the file header"], "Screen resolution is fixed by the screen."),
       tx("Identify one item that is stored in the file header of a bitmap image (other than resolution or colour depth). [1]", [["file size","file type","dimensions","image size","compression","data offset","width","height"]], 1, "For example file size, file type, dimensions of the image, compression type or data offset."),
       ASA.pp("9618/12 May/June 2026 · Question 1(b) to (d)", "Use the exact vocabulary: image resolution is the pixels in the image, screen resolution is the pixels the screen can display. RLE stores a colour and the number of consecutive pixels with that colour, and you must refer to the image given.",
         [ ASA.text("(b)", 2, "Describe the difference between the terms image resolution and screen resolution.",
@@ -291,7 +291,7 @@
       "<p>A holiday <b>photograph</b> has millions of tiny colour changes. It cannot be described by a few shapes, so a bitmap is used.</p>",
     checks:[
       mc("Which type of image is stored as a drawing list?", "Vector graphic", ["Bitmap image", "Sound file", "Compressed text"], "Vector graphics are defined by lists of objects."),
-      mc("What happens when a vector graphic is enlarged?", "It stays sharp because the shapes are redrawn", ["It becomes pixelated", "Its file size grows enormously", "Its colours change"], "The objects are recalculated from equations."),
+      mc("What happens when a vector graphic is enlarged?", "It stays sharp because the shapes are redrawn", ["It becomes pixelated and noticeably blurry at the edges", "Its file size grows much larger than before", "Its colours change to a completely different palette"], "The objects are recalculated from equations."),
       mc("Which image is best stored as a vector graphic?", "A company logo", ["A photograph of a beach", "A scanned painting", "A frame of a film"], "Simple shapes that need to be resized suit vector graphics."),
       tx("Define the vector graphic term 'property'. [1]", [["attribute","aspect","appearance","data about a shape","data about an object","colour","line weight","fill","characteristic","detail about the shape","describes"]], 1, "An attribute of a drawing object (for example fill colour or line weight), defining one aspect of its appearance."),
       ASA.pp("9618/12 October/November 2024 · Question 7", "Colour depth = number of bits per colour; file header = metadata; resolution changes quality and file size in the same direction; a property is an attribute of an object; a drawing list stores all the objects and the commands to draw them.",
@@ -319,10 +319,10 @@
       "<p>An 8-bit recording of the same sound would be <b>half</b> the size, but with only 256 possible levels it is less accurate, so the sound is rougher.</p>" +
       "<p><b>'Must be clear which resolution is being described'</b>: when comparing 2 bytes with 8 bits, say which recording each point is about.</p>",
     checks:[
-      mc("What does a sampling rate of 8000 Hz mean?", "8000 samples are taken every second", ["Each sample uses 8000 bits", "The sound lasts 8000 seconds", "The sound is 8000 times louder"], "Sampling rate is samples per second."),
-      mc("What is sampling resolution?", "The number of bits used to store each sample", ["The number of samples per second", "The length of the recording", "The number of speakers"], "The more bits, the more exact each measurement."),
+      mc("What does a sampling rate of 8000 Hz mean?", "8000 samples are taken every second", ["Each individual sample uses 8000 bits of storage", "The recorded sound lasts exactly 8000 seconds", "The sound is played back 8000 times louder"], "Sampling rate is samples per second."),
+      mc("What is sampling resolution?", "The number of bits used to store each sample", ["The total number of samples taken every single second", "The total length of the whole recording", "The number of speakers used for playback"], "The more bits, the more exact each measurement."),
       mc("Which change makes a sound recording smaller in file size?", "Decrease the sampling resolution", ["Increase the sampling rate", "Increase the recording time", "Increase the number of bits per sample"], "Fewer bits per sample means less data."),
-      mc("A sound is recorded with 16-bit samples. How many different amplitude values can each sample have?", "65 536", ["16", "256", "1024"], "2^16 = 65 536."),
+      mc("A sound is recorded with 16-bit samples. How many different amplitude values can each sample have?", "65 536 different values", ["16 different values", "256 different values", "1024 different values"], "2^16 = 65 536."),
       tx("Describe what is meant by a sampling rate of 44.1 kHz. [1]", [["44100","44 100","44.1 thousand","44,100"],["times each second","per second","every second","a second"]], 2, "The sound wave is measured 44 100 times each second (44 100 samples are taken every second)."),
       ASA.pp("9618/12 May/June 2026 · Question 4", "Sampling rate = samples per second. Sampling resolution = bits per sample: more bits means a bigger file and a more accurate sound. When you compare two recordings, say which one each statement is about.",
         [ ASA.text("(a)", 1, "A sound file has a sampling rate of 44.1 kHz. Describe what is meant by a sampling rate of 44.1 kHz.",
@@ -381,7 +381,7 @@
     checks:[
       mc("Which lossless method stores a colour and the number of consecutive times it appears?", "Run-length encoding", ["Reducing the colour depth", "Reducing the sampling rate", "Deleting the file header"], "That is the definition of RLE."),
       mc("Reducing the sampling rate of a sound file is:", "Lossy compression", ["Lossless compression", "Encryption", "Run-length encoding"], "Data is permanently lost, so the original cannot be re-created."),
-      mc("A sound is stored as the first value followed by the change from each value to the next. This is:", "Lossless compression", ["Lossy compression", "Not compression", "Encryption"], "Every original value can be rebuilt exactly."),
+      mc("A sound is stored as the first value followed by the change from each value to the next. This is:", "Lossless compression", ["Lossy compression of the sound", "Not a form of compression at all", "A form of encryption, not compression"], "Every original value can be rebuilt exactly."),
       tx("Explain how lossless compression can be used for a bitmap image. [2]", [["rle","run length"],["consecutive","same colour","repeated","in a row"],["number of times","count","how many","occurrences"]], 2, "Use run-length encoding: store each colour and the number of times it appears consecutively."),
       ASA.pp("9618/13 May/June 2026 · Question 3(c)(i)", "Image: RLE (colour and how many times in a row). Sound: store the changes instead of every value, or reduce the sampling resolution to the range actually used. Answer both parts.",
         [ ASA.text("(c)(i)", 4, "An animation's sound and images are compressed independently before being transmitted. Explain the different ways that lossless compression can be used to compress the images and the sound file.",

@@ -41,7 +41,7 @@
       "<p>Notice: <code>RETURN</code> is <b>after</b> <code>NEXT</code>; if it were inside the loop the function would end after the first character.</p>",
     checks:[
       mc("Where must RETURN Count be placed in GetNum()?", "After the loop has finished", ["Inside the loop", "Before the declarations", "Outside the function"], "Return the final count once the loop is complete."),
-      mc("What does BYREF mean?", "The original variable can be changed by the procedure", ["A copy of the value is passed", "The parameter is constant", "The variable is a string"], "By reference passes the variable itself."),
+      mc("What does BYREF mean?", "The original variable can be changed by the procedure", ["A copy of the value is passed instead", "The parameter is always constant", "The variable must be a string"], "By reference passes the variable itself."),
       mc("A function has to return TRUE or FALSE. Its return type is&hellip;", "BOOLEAN", ["INTEGER", "STRING", "REAL"], "BOOLEAN holds TRUE/FALSE."),
       tx("State two things that must be in the first line (heading) of a function. [2]", [["function"],["name","parameter"],["returns","return type"]], 3, "The word FUNCTION, its name and parameters with types, and RETURNS followed by the return type."),
       ASA.pp("9618/22 May/June 2023 · Question 4", "Use the six-mark checklist: heading/ending/return type, declare Index and Count as INTEGER, set Count to 0, loop over LENGTH(ThisString), compare MID(...) with ThisChar and add 1, RETURN Count.",

@@ -265,7 +265,7 @@
       tbl(["Count", "Item inserted", "List after insertion"], INS.rows) +
       "<p>Items shifted in total: " + INS.moves + ". The bubble sort used " + BUB.swaps + " swaps on the same data. The insertion sort moves items about the same distance directly into place.</p>",
     checks:[
-      mc("What does an insertion sort do with each item in turn?", "Inserts it into the correct place in the sorted part of the list", ["Swaps it with its neighbour once only", "Discards the larger half of the list", "Moves it to the end of the list"], "Items to the left are shifted along to make room."),
+      mc("What does an insertion sort do with each item in turn?", "Inserts it into the correct place in the sorted part of the list", ["Swaps it with its neighbour exactly once only", "Discards the larger half of the remaining list", "Moves it straight to the end of the list"], "Items to the left are shifted along to make room."),
       mc("In the insertion sort pseudocode, what is stored in Temp?", "The item being inserted", ["The index of the last item", "The largest item", "The number of swaps"], "It holds the value while larger items are shifted right."),
       fill("Complete the inner loop of an insertion sort on MyList.", "WHILE Insert >= 0 {1} MyList[Insert] {2} Temp\n    MyList[Insert + 1] " + LEFT + " MyList[Insert]\n    Insert " + LEFT + " Insert {3} 1\nENDWHILE\nMyList[Insert + 1] " + LEFT + " Temp", [["AND", ["OR", "NOT", "THEN"]], [">", ["<", "=", "<>"]], ["-", ["+", "*", "DIV"]]], "Shift larger items right while still inside the array and the item to the left is bigger than Temp."),
       mc("After inserting the first 4 items, what is the sorted part of " + DATA.join(", ") + "?", INS.rows[2][2].slice(0, 4).join(", "), [DATA.slice(0, 4).join(", "), "19, 27, 36, 16", "16, 19, 27, 36"], "The first four items are sorted in order."),
@@ -325,7 +325,7 @@
     checks:[
       mc("Items 7, 32 and 5 are added to a queue and one item is removed. Which item is removed?", "7", ["5", "32", "All three"], "FIFO: first in, first out."),
       mc("In the trace above, what is the Rear pointer after enqueuing 4 (the last operation)?", String(Q.rear), ["4", "1", "5"], "The rear pointer wrapped from the last index (4) back to 0."),
-      mc("Why is a circular queue used?", "So that space freed at the front of the array can be reused", ["So that the queue can never be full", "So the items are sorted", "So the pointers are not needed"], "The pointers wrap round to index 0."),
+      mc("Why is a circular queue used?", "So that space freed at the front of the array can be reused", ["So that the queue can never become completely full", "So that the items are kept fully sorted", "So that the front and rear pointers are not needed"], "The pointers wrap round to index 0."),
       mc("What is the length of the queue in the trace after the last operation?", String(Q.len), ["3", "4", "6"], "Count the items: " + Q.q.join(", ") + "."),
       tx("Describe how an item is added to a circular queue in an array. [4]", [["full","check","length","count"],["rear pointer","rear","back"],["increment","add 1","+ 1","move","next","wrap","back to 0","reset","zero","0"],["store","place","write","put","add the item","insert"]], 4, "Check the queue is not full (length less than the array size). Move the rear pointer on by 1, wrapping round to 0 if it was at the end of the array. Store the item in the position given by the rear pointer and add 1 to the length.")
     ] },
@@ -361,7 +361,7 @@
       "<p>After adding <b>18</b>: it takes the next free location from the heap, points to the old start, and StartPointer moves to it (highlighted):</p>" + LL_AFTERADD + LL_AFTERADD_BOX + "<p>List: <b>" + LL_ORDER2 + "</b>.</p>" +
       "<p>After deleting <b>36</b>: its location is returned to the heap and the pointer of the item before it in the chain (42) is changed to skip it:</p>" + LL_AFTERDEL + LL_AFTERDEL_BOX + "<p>List: <b>" + LL_ORDER3 + "</b>.</p>",
     checks:[
-      mc("In a linked list held in two arrays, what does a pointer value of -1 mean?", "There is no next item (end of the list)", ["The item is deleted", "The list is full", "The item is the largest"], "-1 is used as the null pointer."),
+      mc("In a linked list held in two arrays, what does a pointer value of -1 mean?", "There is no next item (end of the list)", ["The item has been deleted", "The whole list is full", "The item is the largest value"], "-1 is used as the null pointer."),
       mc("What is the order of the list after adding 27, 19, 36, 42, 16 and then 18 (each added at the front)?", LL_ORDER2, [LL_ORDER1, "18, 27, 19, 36, 42, 16", "16, 18, 42, 36, 19, 27"], "Each new item becomes the start of the list."),
       mc("After adding the six items above, where is 18 stored (its index)?", String(llFind(LL, 18)), ["4", "6", "0"], "Locations are taken from the heap in order 0, 1, 2, ...; 18 is the sixth item added, so it is at index 5."),
       mc("What does the heap in a linked list hold?", "The unused locations, linked together", ["The deleted program files", "The sorted data", "The first item of the list"], "The free list starts at HeapStartPointer."),
@@ -408,7 +408,7 @@
       pre("# a dictionary in Python\nages = {\"Aisha\": 17, \"Omar\": 16}\nages[\"Sara\"] = 17          # add a pair\nprint(ages[\"Omar\"])         # 16: look up by key\ndel ages[\"Aisha\"]           # delete a pair"),
     checks:[
       mc("Which ADT stores pairs of a key and a value?", "Dictionary", ["Stack", "Queue", "Binary tree"], "The key is used to find the value."),
-      mc("Which data structure can be used to implement a stack?", "A one-dimensional array with a top pointer", ["A hash function only", "A compiler", "A page table"], "The top pointer marks the last item pushed."),
+      mc("Which data structure can be used to implement a stack?", "A one-dimensional array with a top pointer", ["Only ever a hash function", "A programming language compiler", "An operating system's page table"], "The top pointer marks the last item pushed."),
       mc("Which structure represents a graph in a program?", "An adjacency matrix", ["A circular queue", "A stack", "A text file"], "Row and column give the vertices; the entry gives the edge weight."),
       tx("Explain how a queue can be implemented using a linked list. [2]", [["add","enqueue","end","rear","back","new node","last"],["remove","dequeue","front","start","first","head"]], 2, "A new item is added at the end of the linked list (rear of the queue) and items are removed from the start of the list (front of the queue), moving the start pointer on to the next node.")
     ] },
@@ -431,7 +431,7 @@
       mc("Which algorithm is O(n²)?", "Bubble sort", ["Binary search", "Linear search", "Reading one array element"], "Nested loops over n items."),
       mc("Which algorithm is O(log n)?", "Binary search", ["Linear search", "Bubble sort", "Insertion sort"], "The search area is halved each time."),
       mc("A bubble sort takes 5 seconds for 1000 items. About how long would it take for 2000 items?", "20 seconds", ["10 seconds", "5 seconds", "40 seconds"], "O(n²): doubling n makes the time four times as long."),
-      mc("What does O(1) mean?", "The time taken does not depend on the number of items", ["The algorithm takes exactly one second", "The algorithm has one loop", "The algorithm uses one variable only"], "It is constant time."),
+      mc("What does O(1) mean?", "The time taken does not depend on the number of items", ["The algorithm always takes exactly one second", "The algorithm has only a single loop", "The algorithm uses only one variable"], "It is constant time."),
       tx("State the Big O notation of the linear search, and explain what it tells you. [2]", [[" o n "],["linear","in proportion","directly proportional","grows","number of items","increases"]], 2, "O(n): the time taken grows in direct proportion (linearly) to the number of items.")
     ] },
 
@@ -450,7 +450,7 @@
     checks:[
       mc("What is the purpose of the base case in a recursive function?", "It stops the recursion", ["It starts the recursion", "It stores the stack", "It repeats the general case"], "Without a base case the calls would never stop."),
       mc("What is the value of Factorial(5)?", String(fact(5)), ["60", "24", "720"], "5 × 4 × 3 × 2 × 1 × Factorial(0) = 120."),
-      mc("In Factorial, which line is the general case?", "RETURN Number * Factorial(Number - 1)", ["RETURN 1", "IF Number = 0 THEN", "ENDFUNCTION"], "The function calls itself with a smaller argument."),
+      mc("In Factorial, which line is the general case?", "RETURN Number * Factorial(Number - 1)", ["RETURN 1 (the base case)", "IF Number = 0 THEN (the check)", "ENDFUNCTION (the closing line)"], "The function calls itself with a smaller argument."),
       mc("What happens if a recursive function has no base case?", "It calls itself until the stack overflows", ["It returns 0", "It runs once", "It behaves as a loop that ends"], "Each call adds to the stack until memory is used up."),
       tx("Define the terms base case and general case in recursion. [2]", [["stops","terminates","ends","no further call","no recursive call","does not call","solution without"],["calls itself","recursive call","smaller","closer","own definition","in terms of itself"]], 2, "The base case is the solution that does not require a further recursive call and so ends the recursion; the general case defines the solution in terms of a call to itself with a smaller problem, moving towards the base case.")
     ] },
@@ -470,8 +470,8 @@
     checks:[
       mc("What is Fib(6) if Fib(0) = 0 and Fib(1) = 1?", String(fib(6)), ["5", "13", "21"], "0, 1, 1, 2, 3, 5, 8: Fib(6) = 8."),
       mc("A function Total(Years) returns Principal when Years = 0 and Total(Years − 1) × Rate otherwise. With Principal = 100, Rate = 2 and Years = 3, what is returned?", "800", ["600", "200", "400"], "100 × 2 × 2 × 2 = 800."),
-      mc("Which is a disadvantage of recursion?", "It uses more memory because every call is stored on the stack", ["It cannot be traced", "It can only work with numbers", "It cannot have a base case"], "Each call needs a stack frame."),
-      mc("When is recursion especially suitable?", "When a problem is defined in terms of a smaller version of itself, such as tree traversal", ["When simple counting is needed", "When no memory is available", "When the problem has no end condition"], "Trees and divide-and-conquer fit recursion naturally."),
+      mc("Which is a disadvantage of recursion?", "It uses more memory because every call is stored on the stack", ["It cannot be traced through while it runs", "It can only ever work with numbers", "It cannot be given a base case"], "Each call needs a stack frame."),
+      mc("When is recursion especially suitable?", "When a problem is defined in terms of a smaller version of itself, such as tree traversal", ["When only simple counting from 1 upward is needed", "When no extra memory is available at all", "When the problem has no defined end condition"], "Trees and divide-and-conquer fit recursion naturally."),
       fill("Complete the recursive function to add the numbers 1 to N.", "FUNCTION SumTo(N : INTEGER) RETURNS INTEGER\n    IF N = {1} THEN\n        RETURN 0\n    ELSE\n        RETURN N {2} SumTo(N {3} 1)\n    ENDIF\nENDFUNCTION", [["0", ["1", "N", "-1"]], ["+", ["*", "-", "DIV"]], ["-", ["+", "*", "/"]]], "The base case is N = 0 (sum 0); the general case is N plus the sum to N − 1."),
       tx("Explain why a recursive function needs a base case. [2]", [["stop","terminate","end","exit","finish"],["infinite","forever","never end","stack overflow","indefinitely","keeps calling","endless"]], 2, "The base case stops the recursion. Without it the function would keep calling itself indefinitely and the stack would overflow.")
     ] },
@@ -487,9 +487,9 @@
       "<p>Frames are popped in order Factorial(0), (1), (2), (3), giving 1, 1, 2, 6.</p>" +
       "<p>The compiler (or interpreter) must therefore generate code that <b>pushes</b> and <b>pops</b> return addresses, parameters and local variables on each call and return.</p>",
     checks:[
-      mc("What is stored on the stack each time a recursive subroutine is called?", "The return address, parameters and local variables", ["The source code", "The whole hard disk", "Only the final answer"], "These make up a stack frame."),
+      mc("What is stored on the stack each time a recursive subroutine is called?", "The return address, parameters and local variables", ["The subroutine's full source code", "The entire contents of the hard disk", "Only ever the final computed answer"], "These make up a stack frame."),
       mc("During unwinding, in which order are the stack frames removed?", "Most recent call first", ["Oldest call first", "Random order", "Largest value first"], "The stack is LIFO."),
-      mc("What is a stack overflow?", "The stack runs out of space because there are too many nested calls", ["The stack is empty", "A pop is made twice", "A queue is full"], "Too deep or infinite recursion fills the stack."),
+      mc("What is a stack overflow?", "The stack runs out of space because there are too many nested calls", ["The stack is completely empty", "A pop operation is made twice in a row", "A separate queue becomes full"], "Too deep or infinite recursion fills the stack."),
       tx("Describe how a compiler uses a stack to implement recursion. [3]", [["stack frame","stack","push","pushed"],["return address","parameters","local variables","values"],["pop","popped","unwind","unwinding","return","last in first out","lifo"]], 3, "Each recursive call pushes a stack frame containing the return address, parameters and local variables onto the stack. When the base case is reached the frames are popped one at a time (unwinding), most recent first, and each popped call uses the returned value and returns to its stored return address.")
     ] }
 

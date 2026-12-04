@@ -208,7 +208,7 @@
     checks:[
       mc("In the program above, what value is held at address 700 when the program ends?", String(RUN_B.mem[700]), ["13", "4", "0"], "The loop adds 4, 9 and 2."),
       mc("What is the final value of IX at the end of the sum program above (END reached)?", String(RUN_B.ix), ["0", "4", "2"], "IX is increased once for each non-zero item; it points at the 0 marker."),
-      mc("What is the purpose of INC IX in the loop?", "It moves on to the next item in the list", ["It adds 1 to the total", "It ends the program", "It clears the accumulator"], "Indexed addressing then reads the next address."),
+      mc("What is the purpose of INC IX in the loop?", "It moves on to the next item in the list", ["It adds exactly 1 to the running total", "It ends the whole program immediately", "It clears the current accumulator value"], "Indexed addressing then reads the next address."),
       mc("In the textbook program (previous lesson), what are ACC and IX when the program stops at 509?", "ACC = " + RUN_A.acc + ", IX = " + RUN_A.ix, ["ACC = 5, IX = 1", "ACC = 0, IX = 0", "ACC = 11, IX = 4"], "The loop stops when LDX finds 0 at address 235, which is when IX = 5."),
       mc("Which instruction jumps only if the last comparison was true?", "JPE", ["JPN", "JMP", "INC"], "JPE = jump if equal (compare true); JPN = jump if not equal."),
       tx("State the purpose of the compare and jump instructions in a loop. [2]", [["compare","cmp","check","test","end marker","value"],["jump","exit","leave the loop","repeat","branch","loop back"]], 2, "The compare instruction tests the value in the accumulator (for example for the end marker); the conditional jump then either leaves the loop or lets it repeat.")
@@ -225,7 +225,7 @@
     checks:[
       mc("What is the difference between a procedure and a function?", "A function returns a value; a procedure does not", ["A procedure returns a value; a function does not", "A function cannot have parameters", "There is no difference"], "A function is used in an expression because it returns a value."),
       mc("A parameter is passed by value. What happens to the original variable if the subroutine changes the parameter?", "The original is unchanged", ["The original is changed", "The program stops", "The original is deleted"], "The subroutine works on a copy."),
-      mc("What is a local variable?", "A variable that exists only inside the subroutine in which it is declared", ["A variable available to the whole program", "A variable stored on the hard disk", "A constant"], "Its scope is the subroutine."),
+      mc("What is a local variable?", "A variable that exists only inside the subroutine in which it is declared", ["A variable that is available to the whole program", "A variable that is stored on the hard disk", "A constant value that never changes"], "Its scope is the subroutine."),
       mc("Which is a reason for using procedures and functions?", "Code can be reused and tested separately", ["The program runs without any memory", "Variables become global", "Loops are not needed"], "Modular programs are easier to maintain."),
       tx("Describe the imperative programming paradigm. [2]", [["steps","statements","instructions","sequence","order","list"],["order","carried out","executed","procedure","function","procedural","structured"]], 2, "In imperative programming the steps needed to solve the problem are written as statements in the order in which they are carried out; structured/procedural programming adds procedures and functions with local and global variables.")
     ] },
@@ -247,9 +247,9 @@
       "<p><b>Mark scheme points for such a question:</b> CLASS ... ENDCLASS; the attributes declared (PRIVATE) before the constructor with the right data types; the constructor written as PUBLIC PROCEDURE NEW ... ENDPROCEDURE with parameters; each parameter assigned to its attribute.</p>" +
       "<p>The beginning of the Python version is on the next pages (see the Pet class in the Paper 4 practice lesson).</p>",
     checks:[
-      mc("What is a class?", "A template that defines the attributes and methods for objects of one type", ["A single object created at run time", "A procedure that returns a value", "A file that stores objects"], "Objects are created from a class."),
-      mc("What is an instance of a class?", "An object created from the class while the program runs", ["A method that sets a value", "A private attribute", "A superclass"], "MyPet is an instance of Pet."),
-      mc("Why are attributes usually declared PRIVATE?", "So they can be accessed or changed only through the class's methods", ["So they take less memory", "So they can be inherited more quickly", "So the class cannot be used"], "This is encapsulation / data hiding."),
+      mc("What is a class?", "A template that defines the attributes and methods for objects of one type", ["A single object that is created while the program runs", "A procedure that simply returns a value", "A file used to store objects permanently"], "Objects are created from a class."),
+      mc("What is an instance of a class?", "An object created from the class while the program runs", ["Simply a method that sets a value", "Just a single private attribute", "The class's own superclass"], "MyPet is an instance of Pet."),
+      mc("Why are attributes usually declared PRIVATE?", "So they can be accessed or changed only through the class's methods", ["So that they take up less memory overall", "So that they can be inherited more quickly", "So that the class can never be used"], "This is encapsulation / data hiding."),
       fill("Complete the constructor of the class Node.", "CLASS Node\n    PRIVATE Content : STRING\n    PRIVATE Pointer : INTEGER\n    PUBLIC PROCEDURE {1}(NewContent : STRING, NewPointer : INTEGER)\n        Content " + LEFT + " NewContent\n        Pointer " + LEFT + " NewPointer\n    {2}\n{3}", [["NEW", ["CREATE", "INIT", "CONSTRUCT"]], ["ENDPROCEDURE", ["ENDFUNCTION", "ENDIF", "END"]], ["ENDCLASS", ["ENDTYPE", "ENDPROCEDURE", "END CLASS"]]], "The constructor is a PUBLIC PROCEDURE NEW; the class ends with ENDCLASS."),
       tx("Explain what is meant by encapsulation. [2]", [["data and methods","attributes and methods","properties and methods","data and procedures"],["together","single unit","one unit","class","combined","inside"],["private","hidden","access","only through","protected","hiding"]], 2, "Encapsulation is putting the data (attributes) and the methods that use it together in a single unit, the class, with the attributes private so that they can only be accessed through the class's public methods.")
     ] },
@@ -264,10 +264,10 @@
       pre("class Pet:\n    def __init__(self, name, age):\n        self.__name = name\n        self.__age = age\n    def get_age(self):\n        return self.__age\n    def set_age(self, new_age):\n        if new_age >= 0:\n            self.__age = new_age") +
       "<p><b>Exam link (June 2026 Paper 3):</b> match the OOP terms to their descriptions: <i>setter</i> - a method used to change values in private attributes; <i>instance</i> - an occurrence of a class during execution; <i>aggregation</i> - one class contains another; <i>inheritance</i> - deriving new classes from existing classes.</p>",
     checks:[
-      mc("What is the purpose of a setter?", "To change the value of a private attribute, with checks if needed", ["To create the object", "To read an attribute", "To destroy the object"], "Setters control how the attribute is changed."),
-      mc("What is the purpose of a getter?", "To return the value of a private attribute", ["To change it", "To delete it", "To inherit it"], "Getters give read access."),
-      mc("What is the purpose of a constructor?", "To create and initialise a new object", ["To destroy an object", "To print the object", "To return a value"], "The constructor runs when an object is created."),
-      mc("Why might a setter be better than allowing direct access to the attribute?", "It can check the new value before it is stored", ["It is faster", "It makes the attribute public", "It removes the need for a class"], "Validation keeps the data correct."),
+      mc("What is the purpose of a setter?", "To change the value of a private attribute, with checks if needed", ["To create the object in the first place", "To simply read a private attribute", "To destroy the object once finished"], "Setters control how the attribute is changed."),
+      mc("What is the purpose of a getter?", "To return the value of a private attribute", ["To change its stored value", "To delete it from memory", "To inherit it from elsewhere"], "Getters give read access."),
+      mc("What is the purpose of a constructor?", "To create and initialise a new object", ["To destroy an existing object", "To simply print the object", "To just return a value"], "The constructor runs when an object is created."),
+      mc("Why might a setter be better than allowing direct access to the attribute?", "It can check the new value before it is stored", ["It is simply much faster to run", "It makes the attribute fully public", "It removes the need for a class entirely"], "Validation keeps the data correct."),
       tx("Give the OOP term for each description: (a) a method used to change values in private attributes; (b) an occurrence of a class during the execution of a program. [2]", [["setter","mutator"],["instance","object"]], 2, "(a) setter; (b) instance (object).")
     ] },
 
@@ -316,7 +316,7 @@
       "<p><b>Query:</b> <code>language(japan,french).</code> → <b>" + (ask(KB1, "language(japan,french)").length ? "true" : "false") + "</b></p>" +
       "<p>(These results were produced by running the queries against the facts above.)</p>",
     checks:[
-      mc("What is a fact in Prolog?", "A statement of something that is known, e.g. country(france).", ["A calculation to be repeated", "A loop", "A rule with a condition"], "Facts are written in lower case and end with a full stop."),
+      mc("What is a fact in Prolog?", "A statement of something that is known, e.g. country(france).", ["A calculation that is repeated many times", "Simply a loop structure", "A rule that has a condition attached"], "Facts are written in lower case and end with a full stop."),
       mc("Which of these is a Prolog variable?", "Country", ["country", "france", "'french'"], "Variables begin with an upper-case letter."),
       mc("Using the knowledge base above, what does the query language(Country,english). return?", R_ENG.join(" and "), [R_SWISS.join(" and "), "france", "false"], "The countries that have a language fact with english."),
       mc("Using the knowledge base above, which languages does the query language(switzerland,Language). return?", R_SWISS.join(", "), ["french only", "english, german", "false"], "Three facts match."),
@@ -366,7 +366,7 @@
     checks:[
       mc("Which file mode adds new records to the end of an existing file?", "Append", ["Write", "Read", "Random"], "Write would overwrite the file."),
       mc("What happens if an existing file is opened for writing?", "Its existing contents are replaced", ["New data is added to the end", "The file is read", "Nothing happens"], "Use append to keep the data."),
-      mc("Why should a file be closed when the program has finished with it?", "So that all data is saved and the file is released", ["To make the file larger", "To sort the file", "To delete the file"], "An unclosed file can lose data and may stay locked."),
+      mc("Why should a file be closed when the program has finished with it?", "So that all data is saved and the file is released", ["To simply make the file larger", "To sort the file's records", "To delete the whole file"], "An unclosed file can lose data and may stay locked."),
       mc("In a serial file, in what order are records stored?", "The order they were added", ["Sorted on a key field", "At an address worked out by hashing", "Random order chosen by the OS"], "Serial = chronological order."),
       tx("Describe the steps to add a record to the end of a serial file. [3]", [["open","opens","opened"],["append","end of the file","end"],["write","writes","record","add"],["close","closes","closed"]], 3, "Open the file in append mode, write the new record (it is added to the end of the file), then close the file.")
     ] },
@@ -383,7 +383,7 @@
     checks:[
       mc("What does a sequential file use to decide the order of its records?", "A key field", ["The time of day", "A hash function", "The size of the record"], "Records are in key order."),
       mc("A sequential file has keys 101, 205 and 340. A record with key 250 is added. Which position will it be in?", "Between 205 and 340", ["First", "Last", "Between 101 and 205"], "It has to stay in key order."),
-      mc("Why is a new file created when a record is inserted into a sequential file?", "A record cannot be inserted into the middle of a file, so all records are copied in order to a new file", ["Because the old file is full", "Because text files cannot be read", "To make the file random"], "The old file is then deleted and the new one renamed."),
+      mc("Why is a new file created when a record is inserted into a sequential file?", "A record cannot be inserted into the middle of a file, so all records are copied in order to a new file", ["Because the old file has simply become full", "Because text files cannot ever be read", "To make the file a random-access file"], "The old file is then deleted and the new one renamed."),
       tx("Describe how a record is found in a sequential file using its key. [3]", [["start","beginning","first"],["read","reads","reading","check","compare"],["key","key field"],["end of file","larger","greater","not found","until found","found"]], 3, "Open the file and read the records one at a time from the start, comparing each record's key with the key being searched for. Stop when the key is found, or when a larger key or the end of the file is reached (not found), then close the file.")
     ] },
 

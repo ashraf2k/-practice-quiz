@@ -36,8 +36,8 @@
     example:
       "<p>A student's laptop runs slowly when many programs are open. Upgrading the RAM from 4 GB to 16 GB is a good answer: <i>'Increase the RAM capacity (description) &mdash; this allows more applications to be held in memory at the same time, saving disk access time (explanation)'</i>. Writing only 'get more RAM' scores one mark at most.</p>",
     checks:[
-      mc("Increasing the clock speed improves performance because&hellip;", "More fetch-decode-execute cycles can run each second", ["More data can be stored in the cache", "The programs are shorter", "The OS uses less memory"], "Clock speed = cycles per second."),
-      mc("How does adding processor cores help?", "Each core can process instructions at the same time", ["It makes the RAM non-volatile", "It removes the need for an OS", "It increases the screen size"], "More cores means more parallel processing."),
+      mc("Increasing the clock speed improves performance because&hellip;", "More fetch-decode-execute cycles can run each second", ["More data can be stored in the cache", "The programs become much shorter", "The OS starts to use less memory"], "Clock speed = cycles per second."),
+      mc("How does adding processor cores help?", "Each core can process instructions at the same time", ["It makes the computer's RAM completely non-volatile", "It removes the need for any operating system at all", "It increases the size of the screen display"], "More cores means more parallel processing."),
       mc("How does USB transfer data?", "One bit at a time", ["Eight bits at once on parallel wires", "As analogue sound", "Only in one direction"], "USB is a serial interface."),
       tx("Identify one other port (not USB) that can connect a monitor. [1]", [["hdmi","displayport","display port","vga","dvi"]], 1, "HDMI or DisplayPort."),
       ASA.pp("9618/12 May/June 2023 · Question 5(b) and (c)", "Each upgrade = one mark for the description AND one for the explanation of how it improves performance. USB sends 1 bit at a time.",
@@ -61,7 +61,7 @@
       "<p>PC holds 200. Step 1: MAR becomes 200. Step 2: PC becomes 201 (ready for the next instruction). Step 3: the contents of address 200 (say LDD 50) are copied into MDR. Step 4: CIR now holds LDD 50. The CU decodes it and the data at address 50 is loaded to the ACC.</p>" +
       "<p><b>Remember:</b> the PC is incremented <i>during</i> the fetch stage, before the instruction is executed.</p>",
     checks:[
-      mc("What does MAR &larr; [PC] mean?", "The contents of the PC are copied to the MAR", ["The MAR is copied to the PC", "PC is incremented", "The data at address PC is loaded"], "Square brackets mean 'the contents of'."),
+      mc("What does MAR &larr; [PC] mean?", "The contents of the PC are copied to the MAR", ["The contents of the MAR are copied to the PC", "The PC is incremented by one", "The data at address PC is loaded"], "Square brackets mean 'the contents of'."),
       mc("What is the first step of the fetch stage?", "MAR &larr; [PC]", ["CIR &larr; [MDR]", "PC &larr; [PC] + 1", "MDR &larr; [[MAR]]"], "The address of the next instruction is copied to the MAR first."),
       mc("Which register holds the instruction currently being decoded?", "CIR", ["PC", "MAR", "ACC"], "Current instruction register."),
       tx("Write, in register transfer notation, the step that increments the program counter. [1]", [["pc"],["+ 1","+1","[pc]"]], 2, "PC <- [PC] + 1"),

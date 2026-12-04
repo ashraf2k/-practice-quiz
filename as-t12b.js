@@ -43,9 +43,9 @@
       "<p>Module <code>Update</code> has a diamond above Sub-A, Sub-B and Sub-C. It means that Update calls <b>either</b> Sub-A <b>or</b> Sub-B <b>or</b> Sub-C, depending on a condition. Compare this with a loop symbol, where it would call them repeatedly.</p>" +
       "<p>State table row <code>S1, A1, X1, S2</code>: draw an arrow from S1 to S2 labelled <code>A1 | X1</code>.</p>",
     checks:[
-      mc("What does a diamond on a structure chart mean?", "Selection: one of the lower modules is called", ["Iteration", "Sequence of all modules", "Input"], "Selection: either module X, Y or Z."),
-      mc("In a state-transition diagram, what does an arrow labelled A1 | X1 mean?", "Input A1 causes output X1 and a change of state", ["Output A1, then input X1", "A1 and X1 are states", "The program ends"], "Input | output."),
-      mc("What does a structure chart show?", "How modules are linked and what data passes between them", ["The order of statements in a loop", "The values in a table", "The hardware layout"], "It shows the module hierarchy and parameters."),
+      mc("What does a diamond on a structure chart mean?", "Selection: one of the lower modules is called", ["Iteration of a loop", "Sequence of all modules", "Input of data only"], "Selection: either module X, Y or Z."),
+      mc("In a state-transition diagram, what does an arrow labelled A1 | X1 mean?", "Input A1 causes output X1 and a change of state", ["Output A1, then input X1", "A1 and X1 are both states", "The program simply ends"], "Input | output."),
+      mc("What does a structure chart show?", "How modules are linked and what data passes between them", ["The order of statements in a loop", "The values stored in a table", "The computer's hardware layout"], "It shows the module hierarchy and parameters."),
       tx("Explain the meaning of the diamond symbol in a structure chart. [2]", [["selection","decision","if","either","one of"],["call","module","procedure","function","depending","run time","condition"]], 2, "The module calls either one of the modules below it; which one is decided at run time (selection)."),
       ASA.pp("9618/21 May/June 2024 · Question 7(b)(i) and 9618/22 Oct/Nov 2023 · Question 7(b)", "Two points: reference to selection / a decision, and naming all the lower modules (Sub-A, Sub-B, Sub-C).",
         [ ASA.text("(b)(i)", 2, "A structure chart shows the module Update with a diamond symbol beneath it, joined to the three modules Sub-A, Sub-B and Sub-C. Explain the meaning of the diamond symbol in the chart.",

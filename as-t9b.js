@@ -12,7 +12,7 @@
       "<p>A fitness club stores name, address, email, mobile number, date of birth and interests for every member. A new module only sends personalised text messages about a class. It needs: <b>mobile number</b> (to send the text), <b>name</b> (to personalise it), and <b>exercise interest</b> (to know who to text). It does <b>not</b> need the address, email or date of birth &mdash; abstraction leaves them out.</p>" +
       "<p><b>Always justify:</b> in the exam each item needs its reason, linked to the scenario.</p>",
     checks:[
-      mc("What is abstraction?", "Removing unnecessary detail to keep only what is needed", ["Breaking a problem into modules", "Testing a program", "Converting code to machine code"], "Abstraction filters out unnecessary information."),
+      mc("What is abstraction?", "Removing unnecessary detail to keep only what is needed", ["Breaking a problem into modules", "Thoroughly testing a finished program", "Converting code to machine code"], "Abstraction filters out unnecessary information."),
       mc("Which is an advantage of abstraction?", "It makes the problem easier to solve", ["It makes programs run on any computer", "It removes the need for testing", "It encrypts the data"], "Less detail means a simpler problem."),
       mc("A map of a bus network shows stops and routes but not building heights. This is an example of&hellip;", "Abstraction", ["Decomposition", "Iteration", "Validation"], "Unneeded detail is left out."),
       tx("State one advantage of applying abstraction to a problem. [1]", [["easier","simpler","simplif","less complex","reduce"]], 1, "It makes the problem easier to design, implement or solve."),
@@ -37,7 +37,7 @@
       "<p>Task: 'Total the numbers between 30 and 70 inclusive out of 100 numbers.' Refinement: (1) set the total to zero; (2) input a number; (3) check whether the number is greater than 29 and less than 71; (4) if so, add it to the total; (5) repeat from step 2 for 100 numbers; (6) output the total.</p>" +
       "<p>The constructs needed: <b>iteration</b> (count-controlled loop) and <b>selection</b> (IF statement).</p>",
     checks:[
-      mc("In stepwise refinement, the steps should be written&hellip;", "In words that describe each action, not in pseudocode statements", ["As machine code", "As flowcharts only", "In the shortest possible form"], "The question says do not use pseudocode."),
+      mc("In stepwise refinement, the steps should be written&hellip;", "In words that describe each action, not in pseudocode statements", ["Written entirely as machine code", "As flowcharts only, never in words", "In the shortest possible form"], "The question says do not use pseudocode."),
       mc("Which two constructs, besides sequence, are needed to total only values between 30 and 70 from 100 inputs?", "Iteration and selection", ["Recursion and arrays", "Selection only", "Files and records"], "A loop for 100 inputs and an IF for the range."),
       mc("Which condition tests that N is between 30 and 70 inclusive?", "N &gt; 29 AND N &lt; 71", ["N &gt; 30 AND N &lt; 70", "N &lt; 29 OR N &gt; 71", "N = 30 OR N = 70"], "Inclusive integers: greater than 29 and less than 71."),
       tx("Write the first two steps of a refined algorithm to total 100 numbers (do not use pseudocode). [2]", [["total","sum"],["zero","0","initial","set"],["input","enter","read"]], 3, "Step 1: set the total to zero. Step 2: input a number."),

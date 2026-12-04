@@ -17,7 +17,7 @@
     checks:[
       mc("Which data type is best for the result of INT(ItemCost) / 3?", "REAL", ["BOOLEAN", "CHAR", "DATE"], "Division can give a fractional result."),
       mc("What is 17 MOD 5?", "2", ["3", "3.4", "12"], "17 = 3 x 5 + 2."),
-      mc("What does Batch[ThisIndex].Weight refer to?", "The Weight field of the record at position ThisIndex", ["The whole array", "The index only", "A function call"], "Dot notation reads a field of a record."),
+      mc("What does Batch[ThisIndex].Weight refer to?", "The Weight field of the record at position ThisIndex", ["The whole of the array", "Just the index value only", "A call to a function"], "Dot notation reads a field of a record."),
       tx("State why the variable names A, B, C and D are not suitable. [1]", [["meaning","indicate","reflect","purpose","describe","understand"]], 1, "The names do not reflect / indicate the purpose of the variable."),
       ASA.pp("9618/21 May/June 2024 · Question 1(a) and (b)", "Decide the type of each result: LEFT gives a character/string; integer arithmetic gives INTEGER; dividing gives REAL; text in quotes is STRING.",
         [ ASA.fields("(a)", 4, "Give an appropriate data type to declare each of the variables A, B, C and D.<br>A &larr; LEFT(MyName, 1) &nbsp;&nbsp; B &larr; Total * 2 &nbsp;&nbsp; C &larr; INT(ItemCost) / 3 &nbsp;&nbsp; D &larr; \"Odd OR Even\"",
@@ -58,7 +58,7 @@
     example:
       "<p>A procedure <code>FileToQueue()</code> must add each line of a file to a queue until all lines are added <b>or the queue is full</b>. In words: open the file in read mode; loop while not at the end of the file; read a line; pass it to <code>AddToQueue()</code>; stop looping when that function returns FALSE (queue full); close the file.</p>",
     checks:[
-      mc("Why are files needed?", "To store data permanently when the program is not running", ["To make the CPU faster", "To compress arrays", "To avoid using variables"], "Memory is volatile."),
+      mc("Why are files needed?", "To store data permanently when the program is not running", ["To make the CPU run much faster", "To compress arrays in memory", "To avoid using variables"], "Memory is volatile."),
       mc("Which file mode adds data to the end of an existing file?", "APPEND", ["READ", "WRITE", "EOF"], "WRITE replaces the contents."),
       mc("What does EOF return when there is no more data to read?", "TRUE", ["FALSE", "0", "An empty line"], "EOF = end of file."),
       tx("State one reason why a program stores data in a text file. [1]", [["permanent","saved","keep","after the program","power","reuse","re-use","backup","share"]], 1, "Data is kept permanently so it is available after the program ends."),
