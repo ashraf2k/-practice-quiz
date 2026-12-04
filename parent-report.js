@@ -19,6 +19,7 @@
     t.appendChild(tb); return t;
   }
   function pctTxt(p){ return p == null ? "-" : Math.round(p) + "%"; }
+  function ppTxt(t){ return t.ppM ? (t.ppA + " / " + t.ppM + " (" + t.pp + "%)") : "-"; }
   function list(items, empty){ var ul = mk("ul", "pr-list"); if(!items.length){ ul.appendChild(mk("li", null, empty)); } items.forEach(function(t){ ul.appendChild(mk("li", null, t)); }); return ul; }
 
   function analyse(d){
@@ -72,7 +73,7 @@
     s1.appendChild(mk("p", null, done.length ? "Completed topics (" + done.length + " of " + il.topics.length + "): " + done.map(function(t){ return t.name; }).join("; ") + "." : "No topic has been fully completed yet."));
     s1.appendChild(table(["Topic", "Lessons done", "Progress", "Past-paper marks", "Topic exam", "Status"], il.topics.map(function(t){
       var st = t.done === 0 ? "Not started" : t.done === t.total ? "Completed" : "In progress";
-      return [t.num + ". " + t.name, t.done + " / " + t.total, bar(t.total ? Math.round(100 * t.done / t.total) : 0, true), pctTxt(t.pp), pctTxt(t.examPct), st];
+      return [t.num + ". " + t.name, t.done + " / " + t.total, bar(t.total ? Math.round(100 * t.done / t.total) : 0, true), ppTxt(t), pctTxt(t.examPct), st];
     })));
     root_.appendChild(s1);
 
