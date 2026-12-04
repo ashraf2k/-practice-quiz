@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-wjhJAFpvcD4gVBrAjOuYQ6iHHuIe010XXxqvB18CpbE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-E/FTQ+gU/SusCt5+C7DAhgf2QtzzLWEM62lqyiA/pww='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <script src="framebust.js?v=20261019j"></script>
 <script src="theme.js?v=20261027a"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -387,7 +387,7 @@
 <script src="as-viz.js?v=20261021a"></script>
 <script src="as-viz-map.js?v=20261021a"></script>
 <script src="firebase-config.js?v=20261103e"></script>
-<script type="module" src="firebase-init.js?v=20261202a"></script>
+<script type="module" src="firebase-init.js?v=20261204a"></script>
 <script src="sub-guard.js?v=2" defer></script>
 <script type="module">
 (function(){
@@ -635,7 +635,7 @@
           }
           if(window.HOMEWORK && HOMEWORK["11BR"] && HOMEWORK["11BR"][u.code]){
             var hw = HOMEWORK["11BR"][u.code];
-            h += '<div class="ln-pp"><div><b>\uD83D\uDCC4 Homework: ' + esc(hw.title) + '</b> <small>(' + hw.marks + ' marks, ' + hw.mins + ' min, ' + hw.pages + ' pages)</small><br><span>A downloadable worksheet of real Cambridge 9618 past-paper questions on this section (max 6 questions). Solve it on paper, then hand it in.</span></div><a class="btn btn-primary sm" style="text-decoration:none" href="homework/' + hw.f + '" download target="_blank" rel="noopener">Download PDF</a></div>';
+            h += '<div class="ln-pp"><div><b>\uD83D\uDCC4 Homework: ' + esc(hw.title) + '</b> <small>(' + hw.marks + ' marks, ' + hw.mins + ' min, ' + hw.pages + ' pages)</small><br><span>A downloadable worksheet of real Cambridge 9618 past-paper questions on this section (max 6 questions). Solve it on paper, then hand it in.</span></div><a class="btn btn-primary sm" style="text-decoration:none" href="homework/' + hw.f + '" download target="_blank" rel="noopener" data-hw-dl="' + esc(u.code) + '" data-hw-file="' + esc(hw.f) + '">Download PDF</a></div>';
             if(preview && window.HOMEWORK_MS && HOMEWORK_MS["11BR"] && HOMEWORK_MS["11BR"][u.code]){
               h += '<div class="ln-pp" style="border-style:dashed"><div><b>\uD83D\uDD12 Homework mark scheme (teacher only)</b><br><span>Official Cambridge mark scheme for the homework above, with matching question numbers. Visible to admins only.</span></div><a class="btn btn-secondary sm" style="text-decoration:none" href="homework-ms/' + HOMEWORK_MS["11BR"][u.code] + '" target="_blank" rel="noopener">Open mark scheme PDF</a></div>';
             }
@@ -667,6 +667,12 @@
     Array.prototype.forEach.call($("topics").querySelectorAll("[data-pre]"), function(b){ b.addEventListener("click", function(){ startTopicTest(Number(b.getAttribute("data-pre")), true); }); });
     Array.prototype.forEach.call($("topics").querySelectorAll("[data-test]"), function(b){ b.addEventListener("click", function(){ startTopicTest(Number(b.getAttribute("data-test")), false); }); });
     Array.prototype.forEach.call($("topics").querySelectorAll("[data-notes]"), function(b){ b.addEventListener("click", function(){ openNotes(Number(b.getAttribute("data-notes"))); }); });
+    Array.prototype.forEach.call($("topics").querySelectorAll("[data-hw-dl]"), function(a){
+      a.addEventListener("click", function(){
+        if(preview || !user) return;
+        if(window.PQFirebase && PQFirebase.recordHomeworkDownload) PQFirebase.recordHomeworkDownload(user.uid, "11BR", a.getAttribute("data-hw-dl"), a.getAttribute("data-hw-file"));
+      });
+    });
     show("view-journey");
   }
   $("btn-continue").addEventListener("click", function(){ var c = currentLesson(); if(c){ activeTab = paperOf(c); openLesson(c.id); } });

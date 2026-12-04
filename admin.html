@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-esLjPBz+FT0tlNVNK9rWrurGN8yLGMqljNSl6gxDxWA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-NG1UH6lHQfqMB3p3doX5P76I87uRnmUSkHFoSKL9UrM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <script src="framebust.js?v=20261019j"></script>
 <script src="theme.js?v=20261027a"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -921,7 +921,7 @@
         <p class="admin-status" id="ilearnAS-status">Shows each 11BR student's progress through the AS Level (9618) iLearn journey, topics 1 to 12, ranked by topics completed, then by performance (share of lessons mastered first time). Only students who have started are listed. Click "Load AS Level iLearn progress" to fetch it. The preview opens in this same tab, using your admin sign-in, so you do not need a student account; try every lesson and nothing is saved online.</p>
         <div id="ilearnAS-summary"></div>
         <div class="table-scroll"><table class="admin-table" id="ilearnAS-table" style="display:none">
-          <thead><tr><th>#</th><th>Student</th><th>Class</th><th>Lessons done</th><th>Topics completed</th><th>Mastered first time</th><th>Past-paper marks</th><th>XP</th><th>Topic tests</th><th>Last active</th><th></th></tr></thead>
+          <thead><tr><th>#</th><th>Student</th><th>Class</th><th>Lessons done</th><th>Topics completed</th><th>Mastered first time</th><th>Past-paper marks</th><th>XP</th><th>Topic tests</th><th>Homework downloaded</th><th>Last active</th><th></th></tr></thead>
           <tbody></tbody></table></div>
         <h3 id="ilearnAS-hard-h" style="display:none;margin-top:20px">Lessons students found hardest</h3>
         <div class="table-scroll"><table class="admin-table" id="ilearnAS-hard" style="display:none">
@@ -1260,6 +1260,7 @@
 <script src="pp-as-t6.js?v=20261031a"></script>
 <script src="pp-as-t8.js?v=20261031a"></script>
 <script src="syllabus-objectives.js?v=20261019j"></script>
+<script src="homework/index.js?v=20261203c"></script>
 <script src="learn-helpers.js?v=20261019j"></script>
 <script src="learn-data.js?v=20261019j"></script>
 <script src="learn-t1.js?v=20261019j"></script>
@@ -1286,7 +1287,7 @@
 <script src="live-slots.js?v=4"></script>
 <script src="exam-timetable-data.js?v=4"></script>
 <script src="firebase-config.js?v=20261103e"></script>
-<script type="module" src="firebase-init.js?v=20261202a"></script>
+<script type="module" src="firebase-init.js?v=20261204a"></script>
 <script type="module">
 (function(){
 
@@ -2309,6 +2310,10 @@
   // Same layout as the 10BR report: ranked list, then one student's full journey.
   // ------------------------------------------------------------
   var rowsAS = [];
+  var hwDLByUid = {};   // uid -> { code -> {uid,course,code,file,count,firstAt,lastAt} }, from homeworkDownloads
+  function hwCodesAS(){ return Object.keys((window.HOMEWORK && HOMEWORK["11BR"]) || {}); }
+  function hwDoneAS(uid){ var have = hwDLByUid[uid] || {}; return hwCodesAS().filter(function(c){ return have[c]; }).length; }
+  function tsOf(v){ if(!v) return 0; if(typeof v.toMillis === "function") return v.toMillis(); if(typeof v.seconds === "number") return v.seconds * 1000; return 0; }
   function idxAS(){ return window.ILEARNAS_INDEX || []; }
   function rosterAS(){
     // Built straight from the registered-student list. (SyllabusData.analyse only covers 10BR quiz/exam students, so it never returned 11BR.)
@@ -2364,7 +2369,9 @@
       var doneTd = mk("td", null, c.done + " / " + total + " (" + pct + "%)"); var mp = mk("span", "miniprog"), mi = document.createElement("i"); mi.style.width = pct + "%"; mp.appendChild(mi); doneTd.appendChild(mp);
       tr.appendChild(nameTd); tr.appendChild(mk("td", null, r.s.className || "")); tr.appendChild(doneTd);
       tr.appendChild(mk("td", null, c.topicsDone + " / " + c.topicsTotal)); tr.appendChild(mk("td", null, c.mastered + " (" + Math.round(100 * c.perf) + "%)"));
-      tr.appendChild(mk("td", null, c.ppN ? c.ppPct + "% (" + c.ppA + "/" + c.ppM + ")" : "-")); tr.appendChild(mk("td", null, String(rec.xp || 0))); tr.appendChild(mk("td", null, tests)); tr.appendChild(mk("td", null, ilearnDate(r.lastActive)));
+      tr.appendChild(mk("td", null, c.ppN ? c.ppPct + "% (" + c.ppA + "/" + c.ppM + ")" : "-")); tr.appendChild(mk("td", null, String(rec.xp || 0))); tr.appendChild(mk("td", null, tests));
+      var hwTotal = hwCodesAS().length; tr.appendChild(mk("td", null, hwTotal ? (hwDoneAS(r.s.uid) + " / " + hwTotal) : "-"));
+      tr.appendChild(mk("td", null, ilearnDate(r.lastActive)));
       var tdv = mk("td"); tdv.appendChild(mk("span", "view-link", "View journey ›")); tr.appendChild(tdv);
       tr.addEventListener("click", function(){ openILearnASDetail(r); });
       tb.appendChild(tr);
@@ -2450,6 +2457,25 @@
       tk.forEach(function(k){ var t = rec.tests[k]; ul.appendChild(mk("li", "", "Topic " + k + ": " + t.s + " / " + t.t + " (" + Math.round(100 * t.s / t.t) + "%)")); });
       tbx.appendChild(ul); body.appendChild(tbx);
     }
+    var hwCodes = hwCodesAS();
+    if(hwCodes.length){
+      var hwBoxEl = box("Homework downloads", "Whether this student has clicked \"Download PDF\" for each AS Level homework worksheet. A click is recorded the moment they download it - it does not confirm they solved or handed it in.");
+      var hwTable = mk("table", "admin-table"), hwTh = mk("thead"), hwHtr = mk("tr");
+      ["Homework", "Downloaded?", "Times", "Last downloaded"].forEach(function(h){ hwHtr.appendChild(mk("th", null, h)); });
+      hwTh.appendChild(hwHtr); hwTable.appendChild(hwTh);
+      var hwTb = mk("tbody"), have = hwDLByUid[r.s.uid] || {};
+      hwCodes.sort(function(a, b){ return a.localeCompare(b, undefined, { numeric: true }); }).forEach(function(code){
+        var hw = HOMEWORK["11BR"][code] || {}, d = have[code], tr2 = mk("tr"); tr2.style.cursor = "default";
+        tr2.appendChild(mk("td", null, code + "  " + (hw.title || "")));
+        tr2.appendChild(mk("td", null, d ? "✓ yes" : "— not yet"));
+        tr2.appendChild(mk("td", null, d ? String(d.count || 1) : "-"));
+        tr2.appendChild(mk("td", null, d && d.lastAt ? fmtDT(tsOf(d.lastAt)) : "-"));
+        hwTb.appendChild(tr2);
+      });
+      hwTable.appendChild(hwTb);
+      var hwWrap = mk("div", "table-scroll"); hwWrap.appendChild(hwTable); hwBoxEl.appendChild(hwWrap);
+      body.appendChild(hwBoxEl);
+    }
     showTab("ilearnASDetail");
     window.scrollTo(0, 0);
   }
@@ -2463,13 +2489,17 @@
     if(!roster.length){ status.textContent = "No 11BR students found yet."; rowsAS = []; renderILearnAS(); return; }
     status.textContent = "Loading " + roster.length + " students…";
     var readErrsAS = 0;
-    Promise.all(roster.map(function(s){
+    var progressAllAS = Promise.all(roster.map(function(s){
       return PQFirebase.getMyProgress(s.uid, "ilearnAS").catch(function(){ readErrsAS++; return null; }).then(function(rec){
         rec = rec || {}; return { s: s, rec: rec, c: calcAS(rec), lastActive: rec.lastActive || null };
       });
-    })).then(function(rows){
-      rowsAS = rows;
-      status.textContent = "Loaded " + rows.length + " 11BR students." + (readErrsAS ? " WARNING: progress could not be read for " + readErrsAS + " of them (Firestore denied the request). Publish the latest firestore.rules in the Firebase console, then press Load again." : "");
+    }));
+    var hwAllAS = (typeof PQFirebase.listHomeworkDownloads === "function" ? PQFirebase.listHomeworkDownloads("11BR") : Promise.resolve([])).catch(function(){ return []; });
+    Promise.all([progressAllAS, hwAllAS]).then(function(res){
+      rowsAS = res[0];
+      hwDLByUid = {};
+      (res[1] || []).forEach(function(d){ (hwDLByUid[d.uid] = hwDLByUid[d.uid] || {})[d.code] = d; });
+      status.textContent = "Loaded " + rowsAS.length + " 11BR students." + (readErrsAS ? " WARNING: progress could not be read for " + readErrsAS + " of them (Firestore denied the request). Publish the latest firestore.rules in the Firebase console, then press Load again." : "");
       renderILearnAS();
     });
   });

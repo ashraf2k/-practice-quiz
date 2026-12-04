@@ -467,6 +467,18 @@ service cloud.firestore {
       allow create, update, delete: if canWrite();
     }
 
+    // ---------- homework PDF download tracking ----------
+    // docId = "<uid>_<course>_<code>". A student may only create/update
+    // their OWN doc (and never read it back, or anyone else's); staff
+    // may read every doc (list, for the per-student admin column) and
+    // fix/clear entries.
+    match /homeworkDownloads/{dlId} {
+      allow get, list: if canRead();
+      allow create, update: if signedIn() && dlId.split('_')[0] == request.auth.uid
+                    && request.resource.data.uid == request.auth.uid;
+      allow create, update, delete: if canWrite();
+    }
+
     // ---------- course enquiries from the chat assistant ----------
     // Anyone (even not signed in) may create ONE record with exactly these fields; nobody but staff can read or change it.
     function validEnquiry(id) {

@@ -42,7 +42,8 @@ import {
   updateDoc,
   deleteField,
   onSnapshot,
-  serverTimestamp
+  serverTimestamp,
+  increment
 } from "firebase/firestore";
 
 // Filled in by firebase-config.js, which must load BEFORE this script
@@ -783,6 +784,44 @@ function deleteExamProgress(uid, paperKey){
   return deleteDoc(doc(db, "examProgress", examProgressId(uid, paperKey)))
     .then(function(){ return { ok: true }; })
     .catch(function(){ return { ok: false }; });
+}
+
+// ---------- Homework PDF download tracking ----------
+// One doc per student + course + homework unit code, e.g. "uid_11BR_1.1.5".
+// The student's own client writes to their own doc every time they click
+// a homework "Download PDF" link (best-effort: a failed write never
+// blocks or delays the actual download). `count` is how many times
+// they've clicked it, `firstAt` is set once and never overwritten,
+// `lastAt` always moves forward. Admin/teacher reads every doc for a
+// course to show a per-student "downloaded / not yet" column next to
+// each homework item -- see firestore.rules for the matching read/write
+// split (own doc only for students, any doc for staff).
+function homeworkDownloadId(uid, course, code){ return uid + "_" + course + "_" + code; }
+
+function recordHomeworkDownload(uid, course, code, file){
+  var ref = doc(db, "homeworkDownloads", homeworkDownloadId(uid, course, code));
+  var payload = {
+    uid: uid, course: course, code: code, file: file || "",
+    count: increment(1), lastAt: serverTimestamp()
+  };
+  return getDoc(ref).then(function(snap){
+    if(!snap.exists()) payload.firstAt = serverTimestamp();
+    return setDoc(ref, payload, { merge: true });
+  }).then(function(){ return { ok: true }; }).catch(function(err){
+    return { ok: false, error: (err && err.message) || "Could not record download." };
+  });
+}
+
+// Admin-only (enforced by security rules, not just this check): every
+// homework-download record for one course, so the teacher can match
+// each row to the roster and show who has/hasn't downloaded each item.
+function listHomeworkDownloads(course){
+  var q = query(collection(db, "homeworkDownloads"), where("course", "==", String(course || "")));
+  return getDocs(q).then(function(snap){
+    var out = [];
+    snap.forEach(function(d){ out.push(d.data()); });
+    return out;
+  });
 }
 
 // ---------- Archive (admin "archive a student") ----------
@@ -1547,6 +1586,8 @@ window.PQFirebase = {
   getMyExamProgress: getMyExamProgress,
   saveExamProgress: saveExamProgress,
   deleteExamProgress: deleteExamProgress,
+  recordHomeworkDownload: recordHomeworkDownload,
+  listHomeworkDownloads: listHomeworkDownloads,
   changeStudentClass: changeStudentClass,
   archiveStudent: archiveStudent,
   listArchivedStudents: listArchivedStudents,
