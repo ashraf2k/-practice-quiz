@@ -13,11 +13,12 @@ function make(cfg){
     return /^10AM/i.test(c);
   }
   function stats(rec){
-    var out = { done: 0, total: 0, right: 0, answered: 0, written: 0, byLang: {}, last: 0 };
+    var out = { done: 0, total: 0, right: 0, answered: 0, written: 0, byLang: {}, last: 0, maxMarks: 0 };
     LANGS().forEach(function(L){
       var n = 0; out.byLang[L.id] = { done: 0, total: L.topics.length };
       L.topics.forEach(function(t){
         out.total++;
+        out.maxMarks += (t.mcq && t.mcq.length) || 0;
         var p = rec && rec.topics && rec.topics[t.id]; if(!p) return;
         var m = p.mcq || {}, k = Object.keys(m);
         k.forEach(function(q){ out.answered++; if(m[q] && m[q].ok) out.right++; });
@@ -28,6 +29,11 @@ function make(cfg){
     });
     return out;
   }
+  // "Mark" here = count of correctly-answered MCQs. out.maxMarks is the full possible mark across every
+  // topic in the unit (sum of each topic's own question count, so it stays correct if that ever changes),
+  // and out.right is the student's mark so far towards it - this is distinct from the "Quiz score" column,
+  // which is accuracy on the questions the student has actually attempted.
+  function pctOf(a, b){ return b ? Math.round(100 * a / b) : 0; }
   function css(){
     if(document.getElementById("wt-css")) return;
     var s = el("style"); s.id = "wt-css";
@@ -102,16 +108,18 @@ function make(cfg){
     });
     body.appendChild(tiles);
     var wrap = el("div", "table-scroll"), t = el("table", "admin-table"), th = el("thead"), hr = el("tr");
-    var heads = ["Student", "Class", "Topics done"]; LANGS().forEach(function(L){ heads.push(L.title); }); heads = heads.concat(["Quiz score", "Rating", "Written answers", "Last active", ""]);
+    var heads = ["Student", "Class", "Topics done", "Completion"]; LANGS().forEach(function(L){ heads.push(L.title); }); heads = heads.concat(["Quiz score", "Total mark", "Rating", "Written answers", "Last active", ""]);
     heads.forEach(function(h){ hr.appendChild(el("th", null, h)); }); th.appendChild(hr); t.appendChild(th);
     var tbd = el("tbody");
     list.forEach(function(r){
       var tr = el("tr"); var s = r.st;
       var tn = el("td"); tn.appendChild(el("div", null, r.u.name || "(no name)")); var em = el("div", null, r.u.email); em.style.cssText = "font-size:11.5px;color:var(--muted)"; tn.appendChild(em); tr.appendChild(tn);
       tr.appendChild(el("td", null, r.u.className));
-      var td = el("td"); td.appendChild(el("div", null, s.done + " / " + s.total)); var bar = el("div", "wt-bar"), i = el("i"); i.style.width = (s.total ? Math.round(100 * s.done / s.total) : 0) + "%"; bar.appendChild(i); td.appendChild(bar); tr.appendChild(td);
+      var td = el("td"); td.appendChild(el("div", null, s.done + " / " + s.total)); var bar = el("div", "wt-bar"), i = el("i"); i.style.width = pctOf(s.done, s.total) + "%"; bar.appendChild(i); td.appendChild(bar); tr.appendChild(td);
+      tr.appendChild(el("td", null, pctOf(s.done, s.total) + "%"));
       LANGS().forEach(function(L){ var x = s.byLang[L.id]; tr.appendChild(el("td", null, x.done + " / " + x.total)); });
-      tr.appendChild(el("td", null, s.answered ? s.right + " / " + s.answered + " (" + Math.round(100 * s.right / s.answered) + "%)" : "-"));
+      tr.appendChild(el("td", null, s.answered ? s.right + " / " + s.answered + " (" + pctOf(s.right, s.answered) + "%)" : "-"));
+      tr.appendChild(el("td", null, s.maxMarks ? s.right + " / " + s.maxMarks + " (" + pctOf(s.right, s.maxMarks) + "%)" : "-"));
       var rt = el("td"), pc = s.answered ? Math.round(100 * s.right / s.answered) : null, rl = pc == null ? "Not started" : pc >= 90 ? "Excellent" : pc >= 80 ? "Secure" : pc >= 70 ? "Improving" : pc >= 50 ? "Developing" : "Struggling";
       var chip = el("span", null, rl); chip.style.cssText = "display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;background:" + ({ Excellent: "#0f766e", Secure: "#16a34a", Improving: "#0ea5e9", Developing: "#f59e0b", Struggling: "#dc2626" }[rl] || "#94a3b8"); rt.appendChild(chip); tr.appendChild(rt);
       tr.appendChild(el("td", null, s.written + " / " + s.total));
@@ -129,7 +137,7 @@ function make(cfg){
     var top = el("div", "wt-top"), h = el("div"); h.appendChild(el("h3", null, r.u.name)); h.appendChild(el("div", "admin-status", r.u.email + " - " + r.u.className + " - last active " + fmt(r.st.last)));
     var close = el("button", "btn btn-secondary", "Close"); close.type = "button"; close.addEventListener("click", function(){ dlg.remove(); });
     top.appendChild(h); top.appendChild(close); box.appendChild(top);
-    box.appendChild(el("p", null, r.st.done + " of " + r.st.total + " topics done. Quiz: " + r.st.right + " / " + r.st.answered + " correct."));
+    box.appendChild(el("p", null, r.st.done + " of " + r.st.total + " topics done (" + pctOf(r.st.done, r.st.total) + "%). Quiz: " + r.st.right + " / " + r.st.answered + " correct. Total mark: " + r.st.right + " / " + r.st.maxMarks + " (" + pctOf(r.st.right, r.st.maxMarks) + "%)."));
     LANGS().forEach(function(L){
       box.appendChild(el("h4", null, L.title));
       L.topics.forEach(function(t){
@@ -155,13 +163,13 @@ function make(cfg){
     document.body.appendChild(dlg);
   }
   function csv(){
-    var head = ["Name", "Email", "Class", "Topics done", "Topics total"];
-    LANGS().forEach(function(L){ head.push(L.title + " done"); }); head = head.concat(["Quiz correct", "Quiz answered", "Quiz %", "Written answers", "Last active (Riyadh)"]);
+    var head = ["Name", "Email", "Class", "Topics done", "Topics total", "Completion %"];
+    LANGS().forEach(function(L){ head.push(L.title + " done"); }); head = head.concat(["Quiz correct", "Quiz answered", "Quiz %", "Total mark", "Full mark", "Total mark %", "Written answers", "Last active (Riyadh)"]);
     var lines = [head];
     visible().forEach(function(r){
-      var s = r.st, line = [r.u.name, r.u.email, r.u.className, s.done, s.total];
+      var s = r.st, line = [r.u.name, r.u.email, r.u.className, s.done, s.total, pctOf(s.done, s.total)];
       LANGS().forEach(function(L){ line.push(s.byLang[L.id].done); });
-      line = line.concat([s.right, s.answered, s.answered ? Math.round(100 * s.right / s.answered) : "", s.written, s.last ? fmt(s.last) : ""]); lines.push(line);
+      line = line.concat([s.right, s.answered, s.answered ? pctOf(s.right, s.answered) : "", s.right, s.maxMarks, s.maxMarks ? pctOf(s.right, s.maxMarks) : "", s.written, s.last ? fmt(s.last) : ""]); lines.push(line);
     });
     var text = lines.map(function(l){ return l.map(function(v){ v = String(v == null ? "" : v); if(/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }).join(","); }).join("\r\n");
     var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + text], { type: "text/csv" })); a.download = cfg.csv; document.body.appendChild(a); a.click();
