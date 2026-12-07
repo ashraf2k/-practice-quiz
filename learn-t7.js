@@ -18,7 +18,9 @@
       "<ul><li><b>Analysis:</b> interview teachers; decide it must record points per student and show house totals.</li><li><b>Design:</b> draw a structure diagram and flowchart for adding points and showing totals.</li><li><b>Coding:</b> write the program from the design.</li><li><b>Testing:</b> enter normal and wrong data to see if it works. If an error appears, go back and fix it.</li></ul>",
     checks:[
       mc("In which stage of the program development life cycle is a flowchart drawn?", "Design", ["Analysis","Coding","Testing"], "Flowcharts, structure diagrams and pseudocode are produced in the design stage, before coding."),
-      mc("What happens during the analysis stage?", "The problem is investigated and the needs are found", ["The program is written in a language","The program is run with test data","The solution is shown with a flowchart"], "Analysis finds out what the program must do. Coding writes it, testing runs it, design plans it.")
+      mc("What happens during the analysis stage?", "The problem is investigated and the needs are found", ["The program is written in a language","The program is run with test data","The solution is shown with a flowchart"], "Analysis finds out what the program must do. Coding writes it, testing runs it, design plans it."),
+      mc("A library wants a program to track book loans. During which stage would a programmer interview librarians to find out exactly what the program must record?", "Analysis", ["Design","Coding","Testing"], "Interviewing users to establish the requirements is part of the analysis stage."),
+      mc("Which stage of the program development life cycle involves running the finished program with normal, abnormal and extreme data?", "Testing", ["Analysis","Design","Coding"], "Testing checks that the program works correctly and meets the requirements using chosen test data.")
     ] },
 
   { id:"7.2a", code:"7.2", title:"Abstraction, decomposition and structure diagrams",
@@ -35,7 +37,9 @@
     checks:[
       mc("What is decomposition?", "Breaking a problem down into smaller parts", ["Joining small programs into one","Testing a program with data","Translating a program to machine code"], "Decomposition splits a complex problem into smaller, easier sub-problems."),
       mc("What does a structure diagram show?", "How a problem is broken down into sub-systems", ["The order in which data is stored on a disk","The values of variables as a program runs","The errors in a program"], "A structure diagram is a hierarchy showing the problem split into sub-tasks."),
-      mc("What is abstraction, in the analysis stage of the program development life cycle?", "Ignoring detail that is not relevant to the problem, and focusing on what matters", ["Converting an algorithm into program code","Running a program with test data","Splitting a problem into sub-systems"], "Abstraction removes irrelevant detail so the real problem and its requirements stand out clearly. (Decomposition, the other analysis skill, is splitting the problem into sub-systems.)")
+      mc("What is abstraction, in the analysis stage of the program development life cycle?", "Ignoring detail that is not relevant to the problem, and focusing on what matters", ["Converting an algorithm into program code","Running a program with test data","Splitting a problem into sub-systems"], "Abstraction removes irrelevant detail so the real problem and its requirements stand out clearly. (Decomposition, the other analysis skill, is splitting the problem into sub-systems.)"),
+      mc("A programmer is designing a quiz program and decides that the screen colours and font are not important to the core problem. What is this an example of?", "Abstraction", ["Decomposition","Coding","Testing"], "Ignoring irrelevant detail such as colours and fonts, to focus on the problem's requirements, is abstraction."),
+      mc("A 'library system' is broken down into 'add book', 'remove book' and 'search catalogue', and 'search catalogue' is then split further into 'search by title' and 'search by author'. What is this process called?", "Decomposition", ["Abstraction","Verification","Validation"], "Repeatedly splitting a large problem into smaller sub-problems is decomposition, shown as levels in a structure diagram.")
     ] },
 
   { id:"7.2b", code:"7.2", title:"Flowcharts",
@@ -54,8 +58,9 @@
     checks:[
       mc("Which flowchart symbol is used for a decision?", "Diamond", ["Parallelogram","Rectangle","Rounded rectangle"], "A diamond holds a question with a YES and a NO exit."),
       mc("Which flowchart symbol is used for input and output?", "Parallelogram", ["Diamond","Rectangle","Rounded rectangle"], "The parallelogram represents input and output."),
-      mc("How many arrows leave a decision symbol, and how are they labelled?", "Two, labelled YES and NO", ["One, labelled NEXT","Two, with no labels","Three, labelled A, B and C"], "A decision is a question, so it has exactly two exits: YES and NO."),
-      mc("In which symbol should Total ← Total + Number be drawn?", "Rectangle", ["Diamond","Parallelogram","Rounded rectangle"], "A calculation or assignment is a process, so it goes in a rectangle.")
+      mc("In which symbol should Total ← Total + Number be drawn?", "Rectangle", ["Diamond","Parallelogram","Rounded rectangle"], "A calculation or assignment is a process, so it goes in a rectangle."),
+      mc("Which flowchart symbol would be used to call a separate procedure that has been drawn elsewhere?", "A rectangle with double side lines", ["A rounded rectangle","A diamond","A parallelogram"], "A rectangle with double side lines represents a subroutine call to a procedure or function drawn as its own flowchart."),
+      mc("A flowchart arrow loops back from a process box to an earlier decision box. What does this represent?", "A loop (iteration) in the algorithm", ["The end of the algorithm","An input statement","A subroutine call"], "An arrow that returns to an earlier step in the flowchart represents repetition, or a loop.")
     ] },
 
   { id:"7.2c", code:"7.2", title:"Pseudocode",
@@ -68,7 +73,9 @@
       "<p>Invalid pseudocode (too vague to turn into code): <code>Input the value X and say if it is small</code>.</p>",
     checks:[
       mc("Which symbol is used for assignment in the exam pseudocode?", "←", ["==","=>","::"], "The assignment operator is ←, for example Counter ← Counter + 1."),
-      mc("Which of these is a valid pseudocode statement?", "Total ← Total + Number", ["Add the number to the total","Total is increased by Number","Number goes into Total"], "A valid statement is a precise, code-like instruction. The others are vague descriptions.")
+      mc("Which of these is a valid pseudocode statement?", "Total ← Total + Number", ["Add the number to the total","Total is increased by Number","Number goes into Total"], "A valid statement is a precise, code-like instruction. The others are vague descriptions."),
+      mc("Which of these follows the exam convention for writing a pseudocode keyword?", "ENDIF", ["Endif","endif","EndIf"], "Pseudocode keywords such as IF, THEN, ELSE and ENDIF are written in upper case by convention."),
+      mc("Which of these is an acceptable variable name under the exam pseudocode conventions?", "NumberOfPlayers", ["Number Of Players","number-of-players","1stPlayerNumber"], "Variable names use mixed case with no spaces, and conventionally do not begin with a digit.")
     ] },
 
   { id:"7.3", code:"7.3", title:"Explaining the purpose of an algorithm",
@@ -82,7 +89,9 @@
       "<p><b>Purpose:</b> says whether a whole number is even or odd (MOD gives the remainder after dividing by 2).</p>",
     checks:[
       mc("What is the purpose of this algorithm? <code>INPUT A, INPUT B, IF A > B THEN OUTPUT A ELSE OUTPUT B</code>", "It outputs the larger of two numbers", ["It adds the two numbers","It outputs the smaller number","It swaps the two numbers"], "If A is bigger, A is output; otherwise B is output, so the larger value always comes out."),
-      mc("What does <code>MOD(N, 2) = 0</code> test?", "Whether N is an even number", ["Whether N is divisible by 10","Whether N is negative","Whether N is equal to 2"], "A remainder of 0 when dividing by 2 means N is even.")
+      mc("What does <code>MOD(N, 2) = 0</code> test?", "Whether N is an even number", ["Whether N is divisible by 10","Whether N is negative","Whether N is equal to 2"], "A remainder of 0 when dividing by 2 means N is even."),
+      mc("What is the purpose of this algorithm? <code>INPUT A, INPUT B, IF A < B THEN OUTPUT A ELSE OUTPUT B</code>", "It outputs the smaller of two numbers", ["It outputs the larger of two numbers","It adds the two numbers together","It checks whether A equals B"], "If A is less than B, A is output; otherwise B is output, so the smaller value is always produced."),
+      mc("An algorithm inputs a number N and outputs 'Multiple of 5' if <code>MOD(N, 5) = 0</code>, otherwise 'Not a multiple'. What is the purpose of this algorithm?", "It checks whether a number is exactly divisible by 5", ["It checks whether a number is even","It finds the remainder when N is divided by 2","It checks whether N is greater than 5"], "MOD(N, 5) = 0 means dividing N by 5 leaves no remainder, so N is a multiple of 5.")
     ] },
 
   { id:"7.4a", code:"7.4", title:"Totalling and counting",
@@ -95,13 +104,15 @@
       "<p>Inputs 4, 7, 2: Total becomes 4, then 11, then 13. Count goes up only for 7, so Count = 1. Output: <b>13 and 1</b>.</p>",
     checks:[
       mc("What is the difference between totalling and counting?", "Totalling adds the values; counting adds 1 each time", ["Totalling adds 1 each time; counting adds the values","Totalling needs a loop but counting does not","There is no difference"], "Total ← Total + Number adds the value. Count ← Count + 1 adds one."),
+      mc("An algorithm must count how many of 20 input numbers are negative. Which statement belongs inside the loop when a negative number is read?", "Count ← Count + 1", ["Count ← Count + Number","Total ← Total + Number","Count ← Number"], "Counting always adds 1 to the counter variable, regardless of the actual value read."),
       fill("Complete the algorithm. It inputs 10 numbers, then outputs the <b>total</b> of all the numbers and <b>how many</b> of them are above 50.",
         "{1}\nCount ← 0\nFOR Index ← 1 TO 10\n   INPUT Number\n   {2}\n   IF Number > 50\n      THEN\n         {3}\n   ENDIF\nNEXT Index\nOUTPUT \"Total \", Total, \" Above 50 \", Count",
        [["Total ← 0", ["Total ← 1", "Number ← 0", "Total ← Number"]],
         ["Total ← Total + Number", ["Total ← Number", "Total ← Total + 1", "Count ← Count + Number"]],
         ["Count ← Count + 1", ["Count ← Count + Number", "Count ← 1", "Total ← Total + 1"]]],
         "The total starts at 0 and adds the value each time (Total + Number). The counter starts at 0 and adds 1 only when the number is above 50 (Count + 1)."),
-      mc("What should be done to Total before a totalling loop starts?", "Set it to 0", ["Set it to 1","Leave it as it is","Set it to the first value input"], "A total must be initialised to 0, otherwise it may start with an unknown value.")
+      mc("What should be done to Total before a totalling loop starts?", "Set it to 0", ["Set it to 1","Leave it as it is","Set it to the first value input"], "A total must be initialised to 0, otherwise it may start with an unknown value."),
+      mc("A trace shows that a totalling loop for 5 numbers (3, 6, 2, 9, 1) gives a final total of 26 instead of 21. What is the most likely cause?", "Total was not initialised to 0 before the loop started", ["The loop ran one time too few","The numbers were input in the wrong order","The MOD operator was used instead of addition"], "If Total began with a leftover value such as 5 instead of 0, every number would still be added correctly but the final total would be too high by that amount.")
     ] },
 
   { id:"7.4b", code:"7.4", title:"Finding maximum, minimum and average",
@@ -116,6 +127,7 @@
       "<p>Average of 4, 7 and 1: Total = 12, Count = 3, so Average = 12 / 3 = <b>4</b>.</p>",
     checks:[
       mc("A program finds the smallest of a set of numbers, all between 20 and 200. Which starting value is suitable for Smallest?", "201", ["0","20","1"], "Smallest must start larger than any possible value so the first number input replaces it. If it started at 0, no number would ever be smaller."),
+      mc("A program finds the largest temperature from a set of readings that can be negative, down to -40. Why would starting Largest at 0 be a mistake?", "If every reading is negative, Largest would wrongly stay at 0", ["Largest would become too big to store","The loop would never finish running","It would cause a division by zero error"], "A starting value of 0 is greater than every negative reading, so Largest would never be replaced and the result would be wrong."),
       fill("Complete the algorithm. It inputs 20 numbers, each between 20 and 200, and finds the <b>largest</b> and the <b>smallest</b>.",
         "Largest ← {1}\nSmallest ← {2}\nFOR Index ← 1 TO 20\n   INPUT Number\n   IF Number {3} Largest\n      THEN\n         Largest ← Number\n   ENDIF\n   IF Number {4} Smallest\n      THEN\n         Smallest ← Number\n   ENDIF\nNEXT Index",
        [["0", ["201", "300", "1000"]],
@@ -123,13 +135,8 @@
         [">", ["<", "=", "<>"]],
         ["<", [">", "=", ">="]]],
         "Largest must start BELOW every possible value (so the first number replaces it); Smallest must start ABOVE every possible value. A new number replaces Largest when it is greater than it, and replaces Smallest when it is less than it."),
-      fill("Complete the algorithm. Numbers are input until -1 is entered (the -1 is not part of the data). It then outputs the <b>average</b>.",
-        "Total ← 0\nCount ← 0\nREPEAT\n   INPUT Number\n   IF Number <> -1\n      THEN\n         Total ← {1}\n         Count ← {2}\n   ENDIF\nUNTIL Number = -1\nAverage ← {3}\nOUTPUT Average",
-       [["Total + Number", ["Total + 1", "Number", "Total * Number"]],
-        ["Count + 1", ["Count + Number", "1", "Count - 1"]],
-        ["Total / Count", ["Count / Total", "Total * Count", "Total - Count"]]],
-        "Average = total ÷ count. Totalling adds the VALUE (Total + Number); counting adds 1 (Count + 1). The -1 is skipped by the IF so it is not included."),
-      mc("How is the average (mean) of a set of numbers calculated?", "Total divided by count", ["Maximum plus minimum","Count divided by total","Total multiplied by count"], "Average = Total / Count.")
+      mc("How is the average (mean) of a set of numbers calculated?", "Total divided by count", ["Maximum plus minimum","Count divided by total","Total multiplied by count"], "Average = Total / Count."),
+      mc("Five test scores are input: 14, 18, 12, 20, 16. What is the average?", "16", ["15","80","18"], "The total of 14, 18, 12, 20 and 16 is 80, and 80 divided by 5 scores gives an average of 16.")
     ] },
 
   { id:"7.4c", code:"7.4", title:"Linear search",
@@ -143,18 +150,15 @@
       "<p>Search for 7: every item is checked, none match, and the end of the list is reached: <b>not found</b>.</p>",
     checks:[
       mc("How many comparisons does a linear search for 9 make in the list 5, 3, 9, 4, 8?", "3", ["1","2","5"], "It compares 5, then 3, then 9, which matches, so three comparisons."),
+      mc("A linear search is carried out for the value 20 in the list <code>[12, 7, 20, 3, 15]</code>. At which position is the value found?", "Position 3", ["Position 1","Position 2","Position 5"], "The search compares 12, then 7, then 20, which matches at the third position in the list."),
       fill("Complete the <b>linear search</b>. It searches an array <code>DataArray</code> with <b>8</b> items for <code>SearchValue</code>.",
         "Found ← FALSE\nIndex ← 1\nWHILE Found = FALSE AND Index <= {1} DO\n   IF DataArray[Index] = SearchValue\n      THEN\n         {2}\n      ELSE\n         {3}\n   ENDIF\nENDWHILE",
        [["8", ["7", "9", "1"]],
         ["Found ← TRUE", ["Found ← FALSE", "Index ← Index + 1", "Index ← 1"]],
         ["Index ← Index + 1", ["Index ← Index - 1", "Found ← TRUE", "Index ← 1"]]],
         "The loop stops when the value is found or Index passes the last item (8). If the item matches, set Found to TRUE; if not, move on to the next item with Index + 1."),
-      fill("The search loop above has finished. Complete the code that <b>reports the result</b>.",
-        "IF {1} = TRUE\n   THEN\n      OUTPUT \"Found at position \", {2}\n   ELSE\n      OUTPUT \"Not found\"\nENDIF",
-       [["Found", ["Index", "SearchValue", "DataArray"]],
-        ["Index", ["Found", "SearchValue", "DataArray[Index]"]]],
-        "Found tells us whether the search succeeded. If it did, Index still holds the position where the value was found (the loop stopped before increasing it)."),
-      mc("Which statement about a linear search is correct?", "The data does not need to be in order", ["The data must be sorted first","It starts in the middle of the list","It can only be used for numbers"], "A linear search checks items one by one so sorting is not needed.")
+      mc("Which statement about a linear search is correct?", "The data does not need to be in order", ["The data must be sorted first","It starts in the middle of the list","It can only be used for numbers"], "A linear search checks items one by one so sorting is not needed."),
+      mc("A linear search is carried out for the value 50 in the list <code>[10, 25, 30, 45]</code>, which does not contain 50. What happens?", "Every item is compared and the search reports 'not found'", ["The search stops immediately without checking any items","The search inserts 50 into the list automatically","The search returns the position of the closest value"], "When the value being searched for is not present, a linear search checks every item up to the end of the list before reporting that it was not found.")
     ] },
 
   { id:"7.4d", code:"7.4", title:"Bubble sort",
@@ -168,20 +172,15 @@
       "<p>Total swaps: 4. After pass 1 the largest value (8) is in the right place, after pass 2 the next largest (5), and so on.</p>",
     checks:[
       mc("Sort 6 2 5 1 into ascending order using a bubble sort. What is the list after the first pass?", "2 5 1 6", ["1 2 5 6","2 6 5 1","6 5 2 1"], "Pass 1: 6 swaps with 2, 5 and 1 in turn, so 6 ends up at the end: 2 5 1 6."),
+      mc("A bubble sort is used to put the list 4 9 1 7 into descending order. Which condition should trigger a swap of two neighbouring items?", "The left item is smaller than the right item", ["The left item is greater than the right item","The left item equals the right item","The left item is an odd number"], "For descending order, items are swapped whenever the left item is smaller than the one to its right, moving larger values to the front."),
       fill("Complete the <b>swap</b> inside an ascending <b>bubble sort</b>. <code>Numbers[Index]</code> and <code>Numbers[Index + 1]</code> are neighbours that are in the wrong order.",
         "IF Numbers[Index] > Numbers[Index + 1]\n   THEN\n      Temp ← {1}\n      Numbers[Index] ← {2}\n      Numbers[Index + 1] ← {3}\nENDIF",
        [["Numbers[Index]", ["Numbers[Index + 1]", "0", "Temp"]],
         ["Numbers[Index + 1]", ["Numbers[Index]", "Temp", "Numbers[Index - 1]"]],
         ["Temp", ["Numbers[Index]", "Numbers[Index + 1]", "0"]]],
         "A swap needs a temporary store: save the left value in Temp, copy the right value into the left place, then put the saved (old left) value into the right place."),
-      fill("Complete the <b>bubble sort</b> for a list of 10 numbers. It repeats passes until a whole pass makes no swaps.",
-        "REPEAT\n   Swapped ← {1}\n   FOR Index ← 1 TO {2}\n      IF Numbers[Index] > Numbers[Index + 1]\n         THEN\n            // swap the two items\n            Swapped ← {3}\n      ENDIF\n   NEXT Index\nUNTIL Swapped = {4}",
-       [["FALSE", ["TRUE", "Index", "10"]],
-        ["9", ["10", "11", "1"]],
-        ["TRUE", ["FALSE", "Index", "0"]],
-        ["FALSE", ["TRUE", "10", "0"]]],
-        "Each pass starts with Swapped = FALSE and sets it to TRUE whenever a swap happens. With 10 items a pass compares 9 pairs (Index 1 to 9). When a pass ends with Swapped still FALSE, the list is sorted."),
-      mc("When can a bubble sort stop?", "When a complete pass makes no swaps", ["When the first two items are in order","When it reaches the middle of the list","When the largest item is found"], "No swaps in a whole pass means the list is in order.")
+      mc("When can a bubble sort stop?", "When a complete pass makes no swaps", ["When the first two items are in order","When it reaches the middle of the list","When the largest item is found"], "No swaps in a whole pass means the list is in order."),
+      mc("A bubble sort is sorting a list of 6 numbers into ascending order. What is the maximum number of passes it could need?", "5", ["6","1","3"], "A bubble sort needs at most (number of items − 1) passes, so a list of 6 items needs at most 5 passes.")
     ] },
 
   { id:"7.5a", code:"7.5a", title:"Validation checks",
@@ -199,22 +198,15 @@
       "<p>This is a <b>range check</b> in a loop: it keeps asking until the age is valid. Typing 25 as 52 would pass, because 52 is within the range: validation cannot tell which is correct.</p>",
     checks:[
       mc("A form must not be submitted with the surname box empty. Which validation check is this?", "Presence check", ["Range check","Type check","Format check"], "A presence check makes sure that data has been entered."),
+      mc("A website requires a product code to be entered as exactly 2 letters followed by 4 digits. Which validation check tests this?", "Format check", ["Length check","Range check","Presence check"], "A format check tests that data follows a required pattern, such as letters followed by digits."),
       fill("Complete the <b>range check</b>. An age must be from 0 to 120; anything else is invalid and must be entered again.",
         "REPEAT\n   INPUT Age\n   IF Age {1} 0 {2} Age {3} 120\n      THEN\n         OUTPUT \"Invalid age, enter again\"\n   ENDIF\nUNTIL Age >= 0 AND Age <= 120",
        [["<", [">", "=", "<="]],
         ["OR", ["AND", "NOT", "XOR"]],
         [">", ["<", "=", ">="]]],
         "An age is invalid when it is below 0 OR above 120. Using <= or >= would wrongly reject the valid limits 0 and 120."),
-      fill("Complete the <b>length check</b>. A password must have <b>at least 8 characters</b>.",
-        "INPUT Password\nWHILE LENGTH(Password) {1} 8\n   OUTPUT \"Password must have at least 8 characters\"\n   INPUT Password\nENDWHILE",
-       [["<", [">", "=", ">="]]],
-        "The loop repeats while the password is too short: LENGTH(Password) < 8. A length of exactly 8 is acceptable."),
-      fill("Complete the <b>presence check</b>. The name must not be left empty.",
-        "INPUT Name\nWHILE Name {1} {2}\n   OUTPUT \"You must enter a name\"\n   INPUT Name\nENDWHILE",
-       [["=", ["<>", ">", "<"]],
-        ["\"\"", ["0", "NULL", "FALSE"]]],
-        "A presence check makes sure something was entered. An empty string is \"\", so the loop repeats while Name = \"\"."),
-      mc("Which validation check ensures that a postcode is in the pattern letter, letter, number?", "Format check", ["Length check","Range check","Presence check"], "A format check tests that data follows a set pattern.")
+      mc("An ISBN printed on a book includes an extra digit that is calculated from the other digits, used to detect a mistyped code. Which validation check is this?", "Check digit", ["Length check","Presence check","Range check"], "A check digit is a digit calculated from the other digits in a code, used to catch entry errors such as a mistyped ISBN or barcode."),
+      mc("A delivery form requires a PIN code of exactly 6 digits to be entered as a whole number, not as text. Which check would reject the PIN if it were typed as 'one two three four five six'?", "Type check", ["Length check","Range check","Format check"], "A type check ensures the data entered is of the correct data type, here an integer rather than text.")
     ] },
 
   { id:"7.5b", code:"7.5b", title:"Verification, and how it differs from validation",
@@ -226,7 +218,9 @@
       "<p>When you create an account, you type your password twice. This is <b>double entry verification</b>: if the two entries differ, you made a typing error.</p>",
     checks:[
       mc("Which is a method of verification?", "Double entry", ["Range check","Check digit","Presence check"], "Visual check and double entry are the two verification methods. The others are validation."),
-      mc("A user types 'twelve' where a number of items is needed. Which check would reject this?", "Type check", ["Double entry","Visual check","Presence check"], "A type check ensures the data is the correct data type, such as an integer.")
+      mc("A user types 'twelve' where a number of items is needed. Which check would reject this?", "Type check", ["Double entry","Visual check","Presence check"], "A type check ensures the data is the correct data type, such as an integer."),
+      mc("A student copies exam marks from a paper register into a spreadsheet and then reads back each entry on screen to compare it with the paper copy. Which method is this?", "A visual check", ["Double entry","A range check","A presence check"], "Comparing entered data against the original source by eye is a visual check, one of the two verification methods."),
+      mc("A new account's email address passes a format check but was actually typed with a mistyped domain. What does this show?", "Validation cannot guarantee that data is correct, only that it is reasonable", ["Validation and verification always give identical results","Verification checks that data is in an acceptable range","A format check also confirms the data was copied accurately"], "Data can satisfy validation rules such as a format check and still be wrong, which is why verification is needed to confirm accuracy.")
     ] },
 
   { id:"7.6", code:"7.6", title:"Test data: normal, abnormal, extreme and boundary",
@@ -239,7 +233,9 @@
     checks:[
       mc("A program accepts whole numbers from 1 to 10 inclusive. Which value is extreme test data?", "10", ["11","5","-1"], "Extreme data is the largest or smallest value that is accepted, so 1 or 10."),
       mc("A program accepts whole numbers from 1 to 10 inclusive. Which value is abnormal test data?", "11", ["1","5","10"], "11 is outside the allowed range, so the program should reject it."),
-      tx("A program accepts a whole number from 1 to 10 inclusive. Give one value for each type of test data: normal, abnormal, extreme and boundary.", [["5","2","3","4","6","7","8","9"],["0","11","-","twelve","abc","letter","word","text","decimal","1.5","12","100"],["1","10"],["0 and 1","1 and 0","10 and 11","11 and 10","0","11"]], 3, "Normal: any number from 1 to 10, e.g. 5. Abnormal: e.g. 15, -2 or the word 'ten'. Extreme: 1 or 10. Boundary: 0 and 1, or 10 and 11.")
+      mc("A system accepts a percentage score from 0 to 100 inclusive. Which pair of values are boundary test data at the upper limit?", "100 and 101", ["0 and 1","50 and 51","99 and 100"], "Boundary data at a limit is the last accepted value and the first rejected value either side of that limit, here 100 and 101."),
+      tx("A program accepts a whole number from 1 to 10 inclusive. Give one value for each type of test data: normal, abnormal, extreme and boundary.", [["5","2","3","4","6","7","8","9"],["0","11","-","twelve","abc","letter","word","text","decimal","1.5","12","100"],["1","10"],["0 and 1","1 and 0","10 and 11","11 and 10","0","11"]], 3, "Normal: any number from 1 to 10, e.g. 5. Abnormal: e.g. 15, -2 or the word 'ten'. Extreme: 1 or 10. Boundary: 0 and 1, or 10 and 11."),
+      mc("A program accepts a username between 5 and 12 characters long. Which value is normal test data?", "A username of 8 characters", ["A username of 3 characters","A username of 13 characters","A blank username"], "Normal data is valid data that the program should accept; 8 characters falls comfortably within the 5 to 12 limit.")
     ] },
 
   { id:"7.7", code:"7.7", title:"Trace tables",
@@ -252,7 +248,9 @@
       "<table class='ln-table'><tr><th>Total</th><th>Count</th><th>Count &lt;= 4?</th><th>OUTPUT</th></tr><tr><td>0</td><td>1</td><td>yes</td><td></td></tr><tr><td>2</td><td>2</td><td>yes</td><td></td></tr><tr><td>6</td><td>3</td><td>yes</td><td></td></tr><tr><td>12</td><td>4</td><td>yes</td><td></td></tr><tr><td>20</td><td>5</td><td>no</td><td>20</td></tr></table>",
     checks:[
       mc("What is the value of Total after the loop? <code>Total ← 0, Count ← 1, WHILE Count &lt;= 4: Total ← Total + Count * 2, Count ← Count + 1</code>", "20", ["10","12","8"], "Total goes 2, 6, 12, 20 (adding 2, 4, 6 and 8)."),
-      mc("What is the main purpose of a trace table?", "To follow an algorithm and record changing values", ["To draw a structure diagram of the system","To store data in a database table","To decide on the test data to use"], "A trace table is a dry run of an algorithm.")
+      mc("What is the main purpose of a trace table?", "To follow an algorithm and record changing values", ["To draw a structure diagram of the system","To store data in a database table","To decide on the test data to use"], "A trace table is a dry run of an algorithm."),
+      mc("Trace this algorithm: <code>Count ← 1, WHILE Count &lt;= 3: OUTPUT Count * 3, Count ← Count + 1, ENDWHILE</code>. What values are output?", "3, 6, 9", ["1, 2, 3","3, 6, 9, 12","9"], "Count takes the values 1, 2 and 3 while the loop runs, and each is multiplied by 3 before being output."),
+      mc("In a trace table, when should a new row be written for a variable?", "Each time the value of that variable changes", ["Only at the very start of the algorithm","Only once the algorithm has finished running","Every time any line of the algorithm is run"], "A trace table records a new value only when a variable actually changes, not on every line.")
     ] },
 
   { id:"7.8", code:"7.8", title:"Finding and correcting errors in algorithms",
@@ -267,7 +265,9 @@
       "<p><b>Error:</b> if all five numbers are negative, Largest stays 0. <b>Fix:</b> start with <code>Largest ← -9999</code>.</p>",
     checks:[
       mc("An algorithm to find the smallest of five numbers starts with <code>Smallest ← 0</code> and uses <code>IF Number &lt; Smallest</code>. What is the error?", "Smallest will stay 0 if every number is positive", ["The IF should use > instead of <","The loop runs one time too many","Smallest should be a string"], "A starting value of 0 is smaller than any positive number, so it is never replaced. Use a large starting value."),
-      mc("An algorithm should add up 10 numbers but uses <code>FOR Index ← 1 TO 9</code>. What type of error is this?", "The loop runs one time too few", ["The wrong operator is used","A variable has not been initialised","The data type is wrong"], "The loop should be FOR Index ← 1 TO 10 to read 10 numbers.")
+      mc("An algorithm should add up 10 numbers but uses <code>FOR Index ← 1 TO 9</code>. What type of error is this?", "The loop runs one time too few", ["The wrong operator is used","A variable has not been initialised","The data type is wrong"], "The loop should be FOR Index ← 1 TO 10 to read 10 numbers."),
+      mc("A validation loop that should reject negative ages uses <code>IF Age &gt; 0 AND Age &lt; 120 THEN OUTPUT \"Invalid\"</code>. What is wrong with this line?", "The wrong operators are used: it should reject ages outside the range, not inside it", ["Age has not been initialised before the check","The loop runs one time too many","AND should be replaced with a FOR loop"], "The condition as written flags valid ages as invalid; it should use OR (or the reversed comparisons) to correctly flag ages below 0 or above 120 as invalid."),
+      mc("An algorithm to count how many of 10 numbers are negative never initialises Count before the loop. What is the likely effect?", "Count may start with an unknown or incorrect value, giving a wrong final result", ["The algorithm will refuse to run at all","The loop will run exactly one time too many","Every number will be treated as negative"], "A variable that is not initialised before use may hold a leftover or undefined value, so the final count cannot be relied upon.")
     ] },
 
   { id:"7.9", code:"7.9", title:"Writing an algorithm for a given problem",
@@ -280,6 +280,7 @@
       "<p>Inputs: 10 marks. Process: totalling and dividing. Output: total and average. A FOR loop is right because we know there are 10 marks.</p>",
     checks:[
       mc("An algorithm must read 30 test marks. Which loop is most suitable?", "A FOR loop", ["A WHILE loop with no condition","An IF statement","A CASE statement"], "A count-controlled FOR loop is used when the number of repeats is known."),
+      mc("An algorithm must keep asking a user to enter a password until they type it correctly, but the number of attempts is not known in advance. Which structure is most suitable?", "A WHILE or REPEAT loop", ["A FOR loop","An IF statement with no loop","A structure diagram"], "When the number of repeats is not known beforehand, a condition-controlled loop such as WHILE or REPEAT is used instead of a FOR loop."),
       fill("<b>Problem:</b> input 30 marks (0 to 100), then output the <b>average</b> and the <b>highest</b> mark. Complete the algorithm.",
         "Total ← 0\nHighest ← {1}\nFOR Index ← 1 TO {2}\n   INPUT Mark\n   Total ← Total + Mark\n   IF Mark {3} Highest\n      THEN\n         Highest ← Mark\n   ENDIF\nNEXT Index\nAverage ← {4}\nOUTPUT \"Average \", Average, \" Highest \", Highest",
        [["-1", ["101", "100", "30"]],
@@ -287,7 +288,7 @@
         [">", ["<", "=", "<>"]],
         ["Total / 30", ["Total * 30", "30 / Total", "Total + 30"]]],
         "Use a FOR loop because there are exactly 30 marks. Highest starts below every possible mark, is replaced when a mark is greater, and the average is the total divided by the number of marks."),
-      tx("Write an algorithm in pseudocode that inputs 5 numbers and outputs their total.", [["total 0","total - 0","total0","sum 0","sum - 0"],["for","loop","repeat","while"],["input"],["total + ","total+","sum + ","sum+"],["output","print"]], 5, "Total ← 0, then FOR Index ← 1 TO 5, INPUT Number, Total ← Total + Number, NEXT Index, then OUTPUT Total.")
+      mc("A problem requires 15 student names to be read in and then checked to see which is the longest. Which variable must be initialised before the loop starts?", "LongestName, to store the current longest name found so far", ["Index, because FOR loops never need a starting value","StudentName, because it must start as an empty array","Count, because 15 is not known until the loop ends"], "A variable used to track the current longest value found, like a maximum, must be initialised before the loop so the first comparison is meaningful.")
     ] },
 
   { id:"7.10", code:"7.9", title:"Writing a longer scenario algorithm (the 15-mark question)",
@@ -306,14 +307,7 @@
       mc("The final question on Paper 2 is worth how many marks, and roughly how long should it take?", "15 marks, about 30 minutes", ["5 marks, about 5 minutes","30 marks, about 15 minutes","10 marks, about 45 minutes"], "The scenario question is worth 15 of the paper's 75 marks, about 30 minutes of the 1 hour 45 minutes available."),
       mc("What is the best first step when answering a long scenario question?", "Underline every input, process and output in the scenario", ["Start writing pseudocode immediately","Decide which programming language to use","Guess the number of marks for each part"], "Reading carefully and identifying the inputs, processes and outputs breaks the scenario down before any code is written."),
       mc("A scenario says 'keep asking the user for a password until they enter it correctly'. Which structure fits this stage?", "A REPEAT ... UNTIL loop", ["A FOR loop counting to 10","An IF statement with no loop","A CASE statement"], "The number of attempts is not known in advance and at least one attempt always happens, so a post-condition loop (REPEAT ... UNTIL) fits."),
-      fill("Complete the algorithm for this scenario: <i>Input exam marks (0 to 100) one at a time until -1 is entered. Reject and ask again for any mark outside 0 to 100. Output the number of marks entered and their total.</i>",
-        "Total ← 0\nCount ← 0\nREPEAT\n   REPEAT\n      INPUT Mark\n      IF Mark <> -1 AND (Mark {1} 0 {2} Mark {3} 100)\n         THEN\n            OUTPUT \"Enter a mark from 0 to 100, or -1 to stop\"\n      ENDIF\n   UNTIL Mark = -1 OR (Mark >= 0 AND Mark <= 100)\n   IF Mark <> -1\n      THEN\n         Total ← {4}\n         Count ← {5}\n   ENDIF\nUNTIL Mark = -1\nOUTPUT \"Marks entered: \", Count, \" Total: \", Total",
-       [["<", [">", "=", "<="]],
-        ["OR", ["AND", "NOT", "XOR"]],
-        [">", ["<", "=", ">="]],
-        ["Total + Mark", ["Total + 1", "Mark", "Total * Mark"]],
-        ["Count + 1", ["Count + Mark", "1", "Count - 1"]]],
-        "A mark is invalid when it is below 0 OR above 100 (so the inner loop keeps asking with OR, not AND). Totalling adds the VALUE (Total + Mark); counting adds 1 (Count + 1). -1 is excluded from both by the IF."),
+      mc("A scenario describes a car park with exactly 80 spaces and asks for an algorithm that reads in how many cars enter and leave during the day, keeping a running count of free spaces. Which pattern from Topics 7 and 8 fits this stage best?", "A totalling (running total) pattern, increasing or decreasing a count variable", ["A linear search through an array of car registration numbers","A bubble sort of the free spaces into order","A format check on the number of free spaces"], "Keeping a running count that goes up when cars leave and down when cars enter is the totalling pattern applied to increases and decreases rather than only additions."),
       tx("A scenario describes a problem that uses several ideas from Topics 7 to 10 together. Describe the method you should use to plan your answer before writing any pseudocode.", [["input","output","process"],["break","stages","decompose","decomposition","smaller parts"],["structure","for","while","repeat","array","loop"],["trace","test","check","dry run"]], 3, "Identify the inputs, processes and outputs in the scenario. Break the problem into smaller stages (decomposition). Match each stage to a structure you already know, such as a loop, an array or a validation check. Write the pseudocode stage by stage, then trace it with a small example to check it is correct.")
     ] }
 

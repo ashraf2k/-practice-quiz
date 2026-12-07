@@ -21,8 +21,10 @@
       "<p>The letter <b>A</b> cannot be stored as a letter. It is stored as a binary pattern, for example <code>01000001</code>.</p>" +
       "<ul><li>A photo is stored as a long list of binary numbers, one for the colour of each pixel.</li><li>A song is stored as a long list of binary numbers measuring the sound wave.</li><li>The instruction to add two numbers is also stored as binary.</li></ul>",
     checks:[
-      { q:"Why do computers use binary to represent data?", options:["Its electronic parts have only two states, on and off","Binary numbers take less memory than denary numbers, so more data fits","Humans find binary easier to read and write than denary numbers","Binary is the only number system that a CPU is able to add together"], correct:0, explain:"Electronic switches have two states (on/off), which are written as 1 and 0. Everything the computer handles must be turned into these two values." },
-      { q:"A student saves a photograph and a song on a computer. What must happen to this data before the computer can process it?", options:["It is encrypted","It is converted to binary","It is converted to hexadecimal","It is compressed into text"], correct:1, explain:"Any form of data, including images and sound, must be converted to binary before it can be processed." }
+      { q:"Which statement best explains why a computer's components can only directly work with two values?", options:["Electronic switches inside the computer only have two states, on and off","Binary calculations always produce a more accurate result than denary ones","Programmers find it easier to debug programs written in binary","Binary uses fewer characters than denary numbers, so typing is faster"], correct:0, explain:"Electronic switches have only two states, which are represented as 1 and 0, so all processing must use these two values." },
+      { q:"A microphone turns a voice recording into digital data for a computer. In what form must this data be stored and processed?", options:["As printed text characters","As hexadecimal digits","As binary digits (1s and 0s)","As denary numbers"], correct:2, explain:"Any form of data, including sound, must be converted into binary before a computer can store or process it." },
+      { q:"Which of these is processed and stored inside a computer using logic gates and registers?", options:["Only numerical data, because text cannot be converted to binary","Every type of data, including instructions, once converted to binary","Only image data, because sound cannot be represented digitally","Only program instructions, because data values are stored differently"], correct:1, explain:"All data and instructions are converted to binary, which is then processed using logic gates and stored in registers." },
+      { q:"A games console must display video, play sound and run program code at the same time. Why can all of these be processed by the same hardware?", options:["They are compressed into a single hexadecimal file before processing","They are converted into ASCII character codes before processing","They are all converted into binary, which the console's switches and logic gates can process","The console uses a separate number system for each type of data"], correct:2, explain:"Every type of data is represented as binary, so the same electronic switches and logic gates can process video, sound and instructions alike." }
     ] },
 
   { id:"1.1.2a", code:"1.1.2", title:"Denary, binary and hexadecimal",
@@ -40,8 +42,10 @@
       "<tr><th>Hex</th><td>0</td><td>1</td><td>2</td><td>9</td><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td></tr></table>" +
       "<p>Notice that the largest single hexadecimal digit, <b>F</b>, is 15, and 15 in binary is <code>1111</code> (four bits).</p>",
     checks:[
-      { q:"How many different digits does the hexadecimal number system use?", options:["8","10","16","15"], correct:2, explain:"Hexadecimal is base 16, so it uses 16 different digits: 0 to 9 and A to F." },
-      { q:"What is the denary value of the hexadecimal digit D?", options:["14","12","15","13"], correct:3, explain:"A = 10, B = 11, C = 12, D = 13, E = 14, F = 15. So D is 13." }
+      { q:"What is the base of the binary number system?", options:["2","8","10","16"], correct:0, explain:"Binary uses only two digits, 0 and 1, so it is base 2." },
+      { q:"Which set of digits is used in the denary (base 10) number system?", options:["0 and 1","0 to 7","0 to 9","0 to 9 and A to F"], correct:2, explain:"Denary is base 10, so it uses the ten digits 0 to 9." },
+      { q:"In the hexadecimal number system, which denary value does the digit C represent?", options:["11","12","13","10"], correct:1, explain:"A = 10, B = 11, C = 12, D = 13, so C has the denary value 12." },
+      { q:"Which number system has column values, from right to left, of 1, 2, 4, 8, 16 ...?", options:["Denary","Binary","Hexadecimal","ASCII"], correct:1, explain:"Binary column values double each time because its base is 2, giving 1, 2, 4, 8, 16 and so on." }
     ] },
 
   { id:"1.1.2b", code:"1.1.2", title:"Converting between binary and denary",
@@ -60,8 +64,10 @@
       "<p>189 &minus; 128 = 61 (write 1). 64 does not fit (0). 61 &minus; 32 = 29 (1). 29 &minus; 16 = 13 (1). 13 &minus; 8 = 5 (1). 5 &minus; 4 = 1 (1). 2 does not fit (0). 1 &minus; 1 = 0 (1).</p>" +
       "<p>Answer: <code>10111101</code></p>",
     checks:[
-      { q:"What is the 8-bit binary number 01101001 in denary?", options:["105","89","121","97"], correct:0, explain:"64 + 32 + 8 + 1 = 105." },
-      { q:"What is the denary number 200 written as an 8-bit binary number?", options:["11001001","10101000","11001000","11000100"], correct:2, explain:"200 = 128 + 64 + 8, so the 1s are under 128, 64 and 8: 11001000." }
+      { q:"What is the 8-bit binary number 01011010 in denary?", options:["90","88","82","74"], correct:0, explain:"64 + 16 + 8 + 2 = 90." },
+      { q:"What is the denary number 215 written as an 8-bit binary number?", options:["11010110","11011011","11010111","10010111"], correct:2, explain:"215 = 128 + 64 + 16 + 4 + 2 + 1, so the 1s are under 128, 64, 16, 4, 2 and 1: 11010111." },
+      { q:"Which column headings are used for an 8-bit binary number, from left to right?", options:["256, 128, 64, 32, 16, 8, 4, 2","128, 64, 32, 16, 8, 4, 2, 1","1, 2, 4, 8, 16, 32, 64, 128","100, 80, 60, 40, 20, 10, 5, 1"], correct:1, explain:"Each column from the left is half the one before it: 128, 64, 32, 16, 8, 4, 2, 1." },
+      { q:"What is the 8-bit binary number 00100111 in denary?", options:["39","37","47","35"], correct:0, explain:"32 + 4 + 2 + 1 = 39." }
     ] },
 
   { id:"1.1.2c", code:"1.1.2", title:"Converting between hexadecimal and denary",
@@ -76,8 +82,10 @@
       "<p>173 &divide; 16 = 10 remainder 13. 10 is A and 13 is D, so the answer is <code>AD</code>.</p>" +
       "<p>Check: 10 &times; 16 = 160, and 160 + 13 = 173. &#10003;</p>",
     checks:[
-      { q:"What is the hexadecimal number 2F in denary?", options:["35","47","32","49"], correct:1, explain:"2 x 16 = 32, and F = 15, so 32 + 15 = 47." },
-      { q:"What is the denary number 100 written in hexadecimal?", options:["46","10","64","A4"], correct:2, explain:"100 divided by 16 is 6 remainder 4, so the left digit is 6 and the right digit is 4: 64." }
+      { q:"What is the hexadecimal number 4B in denary?", options:["75","64","79","70"], correct:0, explain:"4 x 16 = 64, and B = 11, so 64 + 11 = 75." },
+      { q:"What is the denary number 142 written in hexadecimal?", options:["E8","8E","9D","7E"], correct:1, explain:"142 divided by 16 is 8 remainder 14, so the left digit is 8 and the right digit is E (14): 8E." },
+      { q:"What is the hexadecimal number A7 in denary?", options:["167","170","157","177"], correct:0, explain:"A = 10, so 10 x 16 = 160, and 160 + 7 = 167." },
+      { q:"Which calculation correctly converts the hexadecimal number 5C to denary?", options:["(5 x 16) + 16","(5 x 16) + 12","(12 x 16) + 5","(5 x 10) + 12"], correct:1, explain:"The left digit (5) is multiplied by 16 and the right digit (C = 12) is added: (5 x 16) + 12 = 92." }
     ] },
 
   { id:"1.1.2d", code:"1.1.2", title:"Converting between hexadecimal and binary",
@@ -91,8 +99,10 @@
       "<p><b>Hex to binary:</b> <code>3E</code></p>" +
       "<p>3 = <code>0011</code> and E = <code>1110</code>, so the answer is <code>00111110</code>.</p>",
     checks:[
-      { q:"What is the hexadecimal number 5C written as an 8-bit binary number?", options:["01011100","01010011","11000101","01001100"], correct:0, explain:"5 = 0101 and C (12) = 1100, so 5C = 01011100." },
-      { q:"What is the binary number 11010001 written in hexadecimal?", options:["1D","D1","C1","D8"], correct:1, explain:"Split into 1101 and 0001. 1101 = 13 = D and 0001 = 1, so the answer is D1." }
+      { q:"What is the hexadecimal number 9A written as an 8-bit binary number?", options:["10011010","10011001","01101001","10010110"], correct:0, explain:"9 = 1001 and A (10) = 1010, so 9A = 10011010." },
+      { q:"What is the binary number 01110011 written in hexadecimal?", options:["73","37","7C","3E"], correct:0, explain:"Split into 0111 and 0011. 0111 = 7 and 0011 = 3, so the answer is 73." },
+      { q:"Why can each hexadecimal digit be converted directly to a group of exactly 4 binary bits?", options:["Because a byte always contains exactly 2 hexadecimal digits","Because 4 bits can represent all 16 possible hexadecimal digit values (0 to 15)","Because hexadecimal numbers never need more than 8 bits","Because each hexadecimal digit is worth twice the value of a binary digit"], correct:1, explain:"4 bits can represent 2^4 = 16 different values, which exactly matches the 16 possible hexadecimal digits." },
+      { q:"What is the hexadecimal number F3 written as an 8-bit binary number?", options:["11110011","11110001","01111100","11100011"], correct:0, explain:"F = 1111 and 3 = 0011, so F3 = 11110011." }
     ] },
 
   { id:"1.1.3", code:"1.1.3", title:"Why hexadecimal is used",
@@ -105,8 +115,10 @@
       "<p>A web colour such as <code>#FF0000</code> means: red = FF (255), green = 00, blue = 00, which is pure red. Writing it as 24 binary bits would be much harder to read.</p>" +
       "<p>A MAC address such as <code>3A-7F-C2-19-0B-E4</code> is also written in hexadecimal.</p>",
     checks:[
-      { q:"Which statement gives a benefit of using hexadecimal instead of binary?", options:["Computers can process hexadecimal faster than they can process binary","Hexadecimal needs more digits than binary, so it is more accurate","It is a shorter way to write binary, so it is easier to read","Hexadecimal uses fewer logic gates to store the data in memory"], correct:2, explain:"One hex digit represents 4 bits, so hexadecimal is a shorter representation of binary that humans find easier to read. Computers still store binary." },
-      { q:"Which of these is an area where hexadecimal is used?", options:["Colour codes in web pages","Measuring the size of a file","Counting the number of pixels in an image","Setting the sample rate of a sound"], correct:0, explain:"HTML colour codes such as #FF0000 are written in hexadecimal. Other examples are MAC addresses and IPv6 addresses." }
+      { q:"Why is a MAC address usually written in hexadecimal rather than binary?", options:["It is a much shorter, easier to read representation of the same binary value","Hexadecimal numbers take up less storage inside the computer","A MAC address cannot be converted into binary","Network hardware can only process hexadecimal digits"], correct:0, explain:"Hexadecimal gives the same value as binary but in far fewer digits, making it easier for people to read and copy correctly." },
+      { q:"How many hexadecimal digits are needed to represent one byte (8 bits)?", options:["1","2","4","8"], correct:1, explain:"Each hex digit represents 4 bits, so an 8-bit byte needs exactly 2 hex digits." },
+      { q:"Which of these is an example of hexadecimal being used in computing?", options:["A sample rate for a sound recording","An IPv6 address","A file's compression ratio","The number of records in a database table"], correct:1, explain:"IPv6 addresses, like MAC addresses and colour codes, are written in hexadecimal." },
+      { q:"A programmer reads an error code written as 1F. Why might hexadecimal be chosen for this instead of binary?", options:["It is shorter and less likely to be misread or mistyped by a person","Hexadecimal error codes execute faster than binary ones","The computer cannot generate an error code in binary","Hexadecimal is the only number system that can represent negative values"], correct:0, explain:"Hexadecimal gives a much shorter representation than binary, reducing the chance of a person making a reading or typing mistake." }
     ] },
 
   { id:"1.1.4a", code:"1.1.4", title:"Adding binary numbers",
@@ -120,8 +132,10 @@
       "<p>Right to left: 1+0 = 1; 0+1 = 1; 1+1 = 0 carry 1; 0+1+1 = 0 carry 1; 1+1+1 = 1 carry 1; 1+0+1 = 0 carry 1; 0+0+1 = 1; 0+1 = 1.</p>" +
       "<p>The answer is <code>10000011</code> = 131, and 53 + 78 = 131. &#10003;</p>",
     checks:[
-      { q:"What is 00001111 + 00000001 in binary?", options:["00010000","00001110","00011111","00001000"], correct:0, explain:"1+1 = 0 carry 1, and the carry travels through all four 1s: 00001111 + 1 = 00010000 (15 + 1 = 16)." },
-      { q:"What is the result of 1 + 1 in a single binary column?", options:["Write 2","Write 1, carry 1","Write 0, carry 1","Write 11, carry 0"], correct:2, explain:"1 + 1 = 10 in binary, so write 0 in that column and carry 1 into the next column." }
+      { q:"What is 00000111 + 00000011 in binary?", options:["00001010","00001011","00001110","00000100"], correct:0, explain:"7 + 3 = 10, and the carries ripple through the lower bits to give 00001010." },
+      { q:"What is the result, in a single binary column, of adding 1 + 1 + 1 (a column that already has a carry in)?", options:["Write 1, carry 0","Write 0, carry 1","Write 1, carry 1","Write 11, carry 1"], correct:2, explain:"1 + 1 + 1 = 3, which is 11 in binary, so write 1 in that column and carry 1 into the next column." },
+      { q:"What is 00011011 + 00000101 in binary?", options:["00100001","00100000","00011111","00010000"], correct:1, explain:"27 + 5 = 32, which is 00100000 in 8-bit binary." },
+      { q:"When adding two binary numbers, in which direction are the columns added?", options:["From left to right, carrying into the next column on the right","From right to left, carrying into the next column on the left","Both directions at once, then the results are combined","In any order, since binary addition does not use carries"], correct:1, explain:"Binary addition works column by column from right to left, exactly like denary addition, with any carry passed to the column on the left." }
     ] },
 
   { id:"1.1.4b", code:"1.1.4", title:"Overflow errors",
@@ -134,8 +148,10 @@
       "<pre class='ln-pre'>  1 1 0 0 1 0 0 0\n+ 0 1 1 0 0 1 0 0\n-------------------\n1 0 0 1 0 1 1 0 0</pre>" +
       "<p>The correct answer is 300, which needs <b>9 bits</b>. An 8-bit register cannot hold the extra left-most bit, so an <b>overflow error</b> occurs.</p>",
     checks:[
-      { q:"Two 8-bit binary integers are added. For which result does an overflow error occur?", options:["A result of 255","A result of 256","A result of 128","A result of 0"], correct:1, explain:"The largest 8-bit value is 255. A result of 256 or more needs a 9th bit, which causes an overflow error." },
-      { q:"Why does an overflow error occur in binary addition?", options:["The two numbers that are added are both positive numbers","The computer does not have enough logic gates to add them","The numbers were entered in hexadecimal and not in binary","The result needs more bits than are available"], correct:3, explain:"An overflow error occurs when the value that should be returned is outside the limit that the register can store." }
+      { q:"Two 8-bit binary integers, both representing 150, are added together. What happens?", options:["The result is stored correctly as 300","An overflow error occurs, because the true result needs 9 bits","The register automatically expands to 9 bits","The result is rounded down to 255"], correct:1, explain:"150 + 150 = 300, which needs 9 bits to represent. An 8-bit register cannot store the extra bit, so an overflow error occurs." },
+      { q:"What is the largest denary value that can be stored in an unsigned 16-bit register?", options:["65536","65535","32767","99999"], correct:1, explain:"A 16-bit register can hold 2^16 = 65536 different values, from 0 to 65535." },
+      { q:"Why can an 8-bit register not store the correct result of 180 + 180?", options:["The result is a negative number, which an 8-bit register cannot store","180 cannot be converted into binary","The result, 360, needs more than 8 bits to represent it","The two numbers are both even, which registers cannot add"], correct:2, explain:"180 + 180 = 360, which exceeds 255, the largest value an 8-bit register can hold, so it needs more than 8 bits." },
+      { q:"Which of these additions of two 8-bit binary integers would cause an overflow error?", options:["11111111 + 00000001","00000001 + 00000001","01111111 + 00000000","00000000 + 00000000"], correct:0, explain:"11111111 (255) + 1 = 256, which needs a 9th bit that an 8-bit register cannot store." }
     ] },
 
   { id:"1.1.5", code:"1.1.5", title:"Logical binary shifts",
@@ -151,8 +167,10 @@
       "<p><code>00110100</code> (52) shifted <b>right 2 places</b>: <code>00001101</code> = 13, and 52 &divide; 4 = 13. &#10003;</p>" +
       "<p><b>Data lost:</b> <code>10110000</code> shifted left 1 place becomes <code>01100000</code>. The left-most 1 fell off, so the value is not doubled.</p>",
     checks:[
-      { q:"The 8-bit binary number 00010110 is shifted 1 place to the left. What is the result?", options:["00001011","00101100","00010110","01011000"], correct:1, explain:"Move each bit one place left and add a 0 on the right: 00101100. This is 22 x 2 = 44." },
-      { q:"The 8-bit binary number 00101000 (denary 40) is shifted 3 places to the right. What is the result in binary and denary?", options:["00000101 and 5","00001010 and 10","00000101 and 8","00101000 and 40"], correct:0, explain:"Shifting right 3 places divides by 8 (40 / 8 = 5). The bits become 00000101." }
+      { q:"The 8-bit binary number 00000011 (denary 3) is shifted 2 places to the left. What is the result?", options:["00001100 and denary 12","00000110 and denary 6","00110000 and denary 48","00001100 and denary 6"], correct:0, explain:"Shifting left 2 places multiplies by 4 (3 x 4 = 12). The bits become 00001100." },
+      { q:"The 8-bit binary number 01100000 is shifted 1 place to the left. What happens to its value?", options:["The value doubles exactly, because no bits are lost","The left-most 1 is shifted off the end, so the result is not double the original value","The value is unaffected, because shifting does not change a binary number's value","A new 1 is shifted in on the left to replace the lost bit"], correct:1, explain:"The left-most bit is 1, so shifting left loses it off the end, meaning the value is not simply doubled." },
+      { q:"Shifting an 8-bit binary number 3 places to the right has what effect on its denary value?", options:["It divides the value by 3","It multiplies the value by 8","It divides the value by 8","It divides the value by 6"], correct:2, explain:"Each right shift divides the value by 2, so a shift of 3 places divides the value by 2 x 2 x 2 = 8." },
+      { q:"What happens to the bits shifted off the end of a register during a logical shift?", options:["They are stored in a separate carry register for later use","They reappear at the opposite end of the register","They are lost","They are automatically converted to hexadecimal"], correct:2, explain:"A logical shift permanently loses any bits shifted off the end of the register; zeros are shifted in at the opposite end." }
     ] },
 
   { id:"1.1.6", code:"1.1.6", title:"Two's complement",
@@ -167,8 +185,10 @@
       "<p>42 = <code>00101010</code>. Invert: <code>11010101</code>. Add 1: <code>11010110</code>.</p>" +
       "<p><b>Read <code>11100101</code>:</b> &minus;128 + 64 + 32 + 4 + 1 = <b>&minus;27</b>.</p>",
     checks:[
-      { q:"What is the denary number -5 as an 8-bit two's complement binary integer?", options:["10000101","11111010","11111011","00000101"], correct:2, explain:"5 = 00000101. Invert to 11111010, then add 1: 11111011." },
-      { q:"What is the denary value of the 8-bit two's complement number 10000001?", options:["-127","-1","129","-129"], correct:0, explain:"The left-most bit is worth -128, and the right-most 1 is worth +1, so the value is -128 + 1 = -127." }
+      { q:"What is the denary number -12 as an 8-bit two's complement binary integer?", options:["11110100","11110011","11110101","00001100"], correct:0, explain:"12 = 00001100. Invert to 11110011, then add 1: 11110100." },
+      { q:"What is the denary value of the 8-bit two's complement number 11111000?", options:["-8","8","-7","248"], correct:0, explain:"The left-most bit is worth -128: -128 + 64 + 32 + 16 + 8 = -8." },
+      { q:"In an 8-bit two's complement system, what is the value of the left-most bit's column heading?", options:["128","-128","-256","-1"], correct:1, explain:"The left-most column in an 8-bit two's complement number is worth -128, allowing negative values to be represented." },
+      { q:"What is the range of values that can be represented by an 8-bit two's complement binary number?", options:["-127 to +127","-128 to +128","-128 to +127","0 to 255"], correct:2, explain:"With a -128 column available, an 8-bit two's complement number can represent every value from -128 to +127." }
     ] },
 
   // ===================== 1.2 Text, sound and images =====================
@@ -183,8 +203,10 @@
       "<p>65 in 7-bit binary is <code>1000001</code>.</p>" +
       "<p>An emoji or a Chinese character cannot be stored in ASCII, because there are only 128 codes. Unicode has enough codes for them.</p>",
     checks:[
-      { q:"In ASCII the letter A has the code 65. What is the ASCII code of the letter D?", options:["66","67","69","68"], correct:3, explain:"A = 65, B = 66, C = 67, D = 68." },
-      { q:"Which statement correctly compares Unicode with ASCII?", options:["Unicode uses fewer bits per character than ASCII does","ASCII can store emojis and other languages but Unicode cannot","Unicode has more characters but needs more bits for each","Unicode and ASCII use exactly the same number of bits per character"], correct:2, explain:"Unicode has a far greater range of characters (languages, symbols and emojis) but uses more bits for each one." }
+      { q:"In ASCII the lower-case letter a has the code 97. What is the ASCII code of the lower-case letter b?", options:["98","99","66","100"], correct:0, explain:"ASCII codes run in sequence through the alphabet, so b is one more than a: 97 + 1 = 98." },
+      { q:"Which of these is a correct description of the ASCII character set?", options:["It uses 16 bits per character, giving over 65 000 possible characters","It uses 7 bits per character, giving 128 possible characters","It can represent every character from every language in the world","It stores each character as a decimal value rather than a binary code"], correct:1, explain:"ASCII uses 7 bits per character, which allows for 2^7 = 128 different characters." },
+      { q:"A website needs to display text in several languages, including emoji symbols. Which character set should be used, and why?", options:["ASCII, because it uses fewer bits and is therefore sufficient","Unicode, because it uses fewer bits per character than ASCII","ASCII, because every emoji already has an ASCII code","Unicode, because it supports a far wider range of characters than ASCII"], correct:3, explain:"Unicode uses more bits per character than ASCII, which lets it represent many more characters, including other languages and emojis." },
+      { q:"What is the main disadvantage of using Unicode instead of ASCII to store text?", options:["Unicode cannot represent standard English letters and digits","Unicode cannot be processed by a computer's logic gates","Unicode needs more bits per character, so text files are larger","Unicode cannot be converted into binary"], correct:2, explain:"Unicode's much larger character set requires more bits per character, so a Unicode file takes up more storage than the same text in ASCII." }
     ] },
 
   { id:"1.2.2", code:"1.2.2", title:"Representing sound",
@@ -197,8 +219,10 @@
       "<p>A phone call uses a much lower sample rate. The sound is less accurate, but the file is much smaller.</p>" +
       "<p>Doubling the sample rate means twice as many samples every second, so the file is twice as large.</p>",
     checks:[
-      { q:"What is meant by the sample rate of a sound recording?", options:["The number of bits that are used for each sample","The number of samples taken in one second","The length of the whole recording in seconds","The loudness of every sample that is taken"], correct:1, explain:"The sample rate is the number of samples taken per second. The number of bits per sample is the sample resolution." },
-      { q:"A sound is re-recorded with a higher sample resolution. What is the effect?", options:["The recording is more accurate and the file size increases","The recording is less accurate and the file size decreases","The recording is more accurate and the file size decreases","The recording is less accurate and the file size increases"], correct:0, explain:"More bits per sample gives a more accurate recording, and it also makes the file larger." }
+      { q:"A voice recording app lets a user choose a sample rate of either 8000 Hz or 16000 Hz. What is the effect of choosing 16000 Hz instead of 8000 Hz?", options:["Fewer samples are taken each second, giving a smaller, more accurate file","More samples are taken each second, giving a more accurate recording but a larger file","The recording becomes louder but the file size stays the same","The sample resolution automatically decreases to compensate"], correct:1, explain:"A higher sample rate means more samples are taken every second, which improves accuracy but increases the file size." },
+      { q:"What is meant by the sample resolution of a sound recording?", options:["The number of samples taken every second","The total length of the recording in seconds","The number of bits used to store each sample","The number of channels used (mono or stereo)"], correct:2, explain:"Sample resolution is the number of bits used for each sample; the number of samples per second is the sample rate." },
+      { q:"A sound is sampled 20 000 times per second. What is its sample rate?", options:["20 000 bits","20 Hz","20 000 bytes","20 000 Hz"], correct:3, explain:"The sample rate is measured in hertz (Hz), the number of samples taken in one second." },
+      { q:"Why does increasing the sample resolution from 8 bits to 16 bits improve the quality of a recording?", options:["More samples are taken every second","The recording is automatically compressed","The sample rate is doubled at the same time","Each sample can store a more precise measurement of the sound wave's height"], correct:3, explain:"A higher sample resolution means more bits are available to measure the height of the wave at each sample, giving a more accurate recording." }
     ] },
 
   { id:"1.2.3", code:"1.2.3", title:"Representing images",
@@ -210,8 +234,10 @@
       "<table class='ln-table'><tr><th>Colour depth</th><th>Number of colours</th></tr><tr><td>1 bit</td><td>2 (for example black and white)</td></tr><tr><td>2 bits</td><td>4</td></tr><tr><td>8 bits</td><td>256</td></tr><tr><td>24 bits</td><td>16 777 216</td></tr></table>" +
       "<p>A picture with more pixels shows finer detail. A picture with a higher colour depth shows smoother shades of colour. Both need more bits to store.</p>",
     checks:[
-      { q:"An image has a colour depth of 4 bits. How many different colours can each pixel show?", options:["4","8","16","32"], correct:2, explain:"With 4 bits there are 2 x 2 x 2 x 2 = 16 different patterns, so 16 colours." },
-      { q:"A photograph's resolution and colour depth are both increased. What happens to its quality and its file size?", options:["Quality increases and file size decreases","Quality decreases and file size decreases","Quality decreases and file size increases","Quality increases and file size increases"], correct:3, explain:"A higher resolution and colour depth give a better quality image, but more bits are needed so the file is larger." }
+      { q:"An image has a colour depth of 2 bits. How many different colours can each pixel show?", options:["2","4","8","16"], correct:1, explain:"With 2 bits there are 2 x 2 = 4 different patterns, so 4 colours." },
+      { q:"An image's resolution is increased from 400 x 300 to 800 x 600, with colour depth unchanged. What is the effect?", options:["The image shows finer detail but the file size decreases","The image becomes blurrier but the file size increases","The image shows finer detail but the file size increases","Neither the detail nor the file size changes"], correct:2, explain:"More pixels give finer detail, and more pixels means more bits are needed to store the image, so the file size increases." },
+      { q:"What is meant by the resolution of a bitmap image?", options:["The number of bits used to store each pixel's colour","The number of pixels that make up the image","The number of different colours the image can display","The physical size of the image when printed"], correct:1, explain:"Resolution is the number of pixels in the image. The number of bits per pixel is the colour depth." },
+      { q:"A designer reduces an image's colour depth from 24 bits to 8 bits per pixel. What is the most likely effect?", options:["The file size increases but fewer colours can be shown","The file size decreases but more colours can be shown","The file size decreases but fewer colours can be shown","The resolution of the image automatically increases"], correct:2, explain:"Fewer bits per pixel means fewer colours are possible, and less data is needed to store each pixel, so the file size decreases." }
     ] },
 
   // ===================== 1.3 Data storage and compression =====================
@@ -228,8 +254,10 @@
       "<p>How many bits are in 5 bytes? 5 &times; 8 = <b>40 bits</b>.</p>" +
       "<p>To go <b>up</b> a unit, divide by 1024 (or by 8 from bits to bytes). To go <b>down</b>, multiply.</p>",
     checks:[
-      { q:"How many bits are in a nibble?", options:["2","4","8","16"], correct:1, explain:"A nibble is 4 bits. A byte is 8 bits (two nibbles)." },
-      { q:"How many mebibytes (MiB) are in one gibibyte (GiB)?", options:["1000","1024","8","512"], correct:1, explain:"Each unit is 1024 times the one before, so 1 GiB = 1024 MiB." }
+      { q:"How many bytes are there in one kibibyte (KiB)?", options:["1000","1024","512","8"], correct:1, explain:"In computing, each unit is 1024 times the one below it, so 1 KiB = 1024 bytes." },
+      { q:"How many bits are there in 3 bytes?", options:["16","24","32","3"], correct:1, explain:"A byte is 8 bits, so 3 bytes is 3 x 8 = 24 bits." },
+      { q:"How many kibibytes (KiB) are there in 2 mebibytes (MiB)?", options:["2000","1024","4096","2048"], correct:3, explain:"1 MiB = 1024 KiB, so 2 MiB = 2 x 1024 = 2048 KiB." },
+      { q:"Which unit is exactly 4 bits?", options:["A byte","A nibble","A kibibyte","A bit"], correct:1, explain:"A nibble is 4 bits; a byte, made of two nibbles, is 8 bits." }
     ] },
 
   { id:"1.3.2", code:"1.3.2", title:"Calculating file sizes",
@@ -243,8 +271,10 @@
       "<p><b>Sound:</b> sample rate 8000 Hz, resolution 16 bits, length 4 seconds.</p>" +
       "<p>8000 &times; 16 &times; 4 = 512 000 bits. &divide; 8 = 64 000 bytes. &divide; 1024 = <b>62.5 KiB</b>.</p>",
     checks:[
-      { q:"An image is 32 pixels wide and 32 pixels high, with a colour depth of 16 bits. What is its file size in KiB?", options:["1 KiB","4 KiB","16 KiB","2 KiB"], correct:3, explain:"32 x 32 = 1024 pixels. 1024 x 16 = 16 384 bits. / 8 = 2048 bytes. / 1024 = 2 KiB." },
-      { q:"A sound file has a sample rate of 4096 Hz, a sample resolution of 8 bits and is 2 seconds long. What is its file size in KiB?", options:["16 KiB","8 KiB","64 KiB","1 KiB"], correct:1, explain:"4096 x 8 x 2 = 65 536 bits. / 8 = 8192 bytes. / 1024 = 8 KiB." }
+      { q:"An image is 50 pixels wide and 40 pixels high, with a colour depth of 8 bits. What is its file size in bytes?", options:["2000 bytes","16 000 bytes","250 bytes","2048 bytes"], correct:0, explain:"50 x 40 = 2000 pixels. 2000 x 8 = 16 000 bits. / 8 = 2000 bytes." },
+      { q:"A sound file has a sample rate of 2000 Hz, a sample resolution of 8 bits, and is 4 seconds long. What is its file size in bytes?", options:["64 000 bytes","1000 bytes","16 000 bytes","8000 bytes"], correct:3, explain:"2000 x 8 x 4 = 64 000 bits. / 8 = 8000 bytes." },
+      { q:"Which formula correctly calculates the file size, in bits, of a bitmap image?", options:["width x height x sample rate","number of pixels x colour depth","colour depth / number of pixels","resolution x compression ratio"], correct:1, explain:"Each pixel needs colour depth bits, so the total file size in bits is the number of pixels multiplied by the colour depth." },
+      { q:"A 10 second sound recording has a sample rate of 16 000 Hz and a sample resolution of 16 bits. What is its file size in KiB?", options:["320 KiB","160 KiB","625 KiB","312.5 KiB"], correct:3, explain:"16 000 x 16 x 10 = 2 560 000 bits. / 8 = 320 000 bytes. / 1024 = 312.5 KiB." }
     ] },
 
   { id:"1.3.3", code:"1.3.3", title:"Why data is compressed",
@@ -255,8 +285,10 @@
       "<p>A 12 MiB photo is compressed to 3 MiB before it is emailed. The email uses less bandwidth, arrives sooner and the recipient's mailbox uses less storage.</p>" +
       "<p>Streaming services compress video so that it can be sent quickly enough to play without long pauses.</p>",
     checks:[
-      { q:"A school compresses a large video before it uploads it to its website. Which is a benefit of compressing the video?", options:["The video becomes a higher quality recording","The video takes less time to transmit","The video needs more storage space on the server","The video is converted into binary data"], correct:1, explain:"A compressed file is smaller, so it needs less bandwidth and less storage and takes less time to transmit." },
-      { q:"What is the purpose of data compression?", options:["To increase the size of a file","To make a file unreadable to others","To reduce the size of a file","To convert a file into hexadecimal"], correct:2, explain:"Compression exists to reduce the size of a file." }
+      { q:"A company reduces the size of its video files before storing them on a server. Which of these is a direct benefit?", options:["The videos automatically become higher resolution","Less storage space is needed on the server","The videos can no longer be edited","The videos are automatically protected from hackers"], correct:1, explain:"Compressed files are smaller, so they need less storage space on the server." },
+      { q:"Why might a streaming service compress an audio file before sending it to a listener's phone?", options:["It becomes impossible for anyone to copy the file","The sample rate of the audio automatically increases","It needs less bandwidth and so can be transmitted more quickly","Compression removes the need for any error checking"], correct:2, explain:"A smaller, compressed file needs less bandwidth and takes less time to transmit." },
+      { q:"What is compression?", options:["A process that encrypts a file so it cannot be read","A process that converts a file into binary","A process that reduces the size of a file","A process that validates the data in a file"], correct:2, explain:"Compression is the process of reducing the size of a file." },
+      { q:"A user has limited storage on their phone. How does compressing their photos help?", options:["The compressed photos automatically back up to the cloud","The compressed photos display in a higher resolution","The compressed photos become immune to data loss","The compressed photos take up less storage space"], correct:3, explain:"Compressing a file reduces its size, so it needs less storage space on the device." }
     ] },
 
   { id:"1.3.4", code:"1.3.4", title:"Lossy and lossless compression",
@@ -270,8 +302,10 @@
       "<p>4 As, 3 Bs, 2 Cs &rarr; <code>4A3B2C</code>. The 9 characters become 6, and the original can be rebuilt exactly.</p>" +
       "<p>RLE works well for an image with large blocks of the same colour. It does not help much when neighbouring items are all different.</p>",
     checks:[
-      { q:"What is the run length encoding (RLE) of WWWWBB?", options:["W4B2","4W2B","6WB","WWWWBB"], correct:1, explain:"There are 4 Ws followed by 2 Bs, so it is written as a count then the letter: 4W2B." },
-      { q:"A compression method permanently removes some of the data in a file. What type of compression is this?", options:["Lossless","Run length encoding","Lossy","Binary"], correct:2, explain:"Lossy compression permanently removes data to reduce the size. Lossless methods, such as RLE, lose nothing." }
+      { q:"What is the run length encoding (RLE) of the data XXXXXYYZZZZ?", options:["5X2Y4Z","5X2YZ4","X5Y2Z4","4X2Y5Z"], correct:0, explain:"There are 5 Xs, 2 Ys and 4 Zs, so it is written as a count then the item for each run in turn: 5X2Y4Z." },
+      { q:"Which type of compression permanently removes some data so the file cannot be restored exactly?", options:["Lossless","Lossy","Run length encoding","Checksum"], correct:1, explain:"Lossy compression permanently removes data to reduce file size; lossless methods keep all the data and can rebuild the original exactly." },
+      { q:"Why is run length encoding described as lossless?", options:["It never increases the size of any file","It removes repeated data permanently","It only works on image files","The original data can be rebuilt exactly from the compressed version"], correct:3, explain:"Lossless compression methods, including RLE, allow the original file to be rebuilt exactly, with no data permanently lost." },
+      { q:"A photo editor reduces a photo's colour depth to shrink its file size, and the original colours cannot be recovered. What type of compression is this?", options:["Lossless","Run length encoding","Validation","Lossy"], correct:3, explain:"Permanently removing data, such as reducing colour depth so the original cannot be restored, is lossy compression." }
     ] }
 
   ];

@@ -51,8 +51,10 @@
     example:
       "<p>A small circle always means NOT. So:</p><table class='ln-table'><tr><th>Symbol</th><th>Means</th></tr><tr><td>AND with a circle</td><td>NOT (AND) = <b>NAND</b></td></tr><tr><td>OR with a circle</td><td>NOT (OR) = <b>NOR</b></td></tr><tr><td>OR with an extra curve</td><td>exclusive OR = <b>XOR</b></td></tr></table>",
     checks:[
-      mc("Which logic gate has only one input?", "NOT", ["AND","NOR","XOR"], "NOT inverts a single input. All the other gates have two inputs."),
-      mc("A gate looks like an OR gate with a small circle on its output. Which gate is it?", "NOR", ["NAND","XOR","NOT"], "OR followed by the inverting circle is a NOR gate.")
+      mc("Which logic gate symbol is a triangle with a small circle on its output?", "NOT", ["NAND","NOR","AND"], "The NOT gate is drawn as a triangle with a small inverting circle on its output, and it is the only gate with one input."),
+      mc("What does a small circle on the output of a gate's symbol always indicate?", "The output of that gate is inverted", ["The gate has two inputs instead of one","The gate is an XOR gate","The gate cannot be used with a NOT gate"], "A small circle on a gate's output always means the result of that gate is inverted (NOT applied)."),
+      mc("Which gate's symbol has a curved back and a pointed front, with no inverting circle?", "OR", ["AND","NOR","NAND"], "OR has a curved back and pointed front; AND has a flat back and rounded front."),
+      mc("A circuit diagram shows an AND gate symbol followed by a small circle on its output wire. Which gate is this?", "NAND", ["NOR","XOR","NOT"], "AND with an inverting circle on the output is a NAND gate.")
     ] },
 
   { id:"10.2a", code:"10.2", title:"NOT, AND and OR gates",
@@ -67,8 +69,10 @@
       "<p>Two inputs give 2 × 2 = <b>4 rows</b>; three inputs give 2 × 2 × 2 = <b>8 rows</b>. Always list the rows in binary counting order (00, 01, 10, 11).</p>" +
       "<p>Memory trick: AND = both, OR = either (or both), NOT = flip.</p>",
     checks:[
-      mc("What is the output of an AND gate when the inputs are 1 and 0?", "0", ["1","10","It cannot be worked out"], "AND needs both inputs to be 1."),
-      mc("What is the output of an OR gate when the inputs are 0 and 1?", "1", ["0","10","01"], "OR outputs 1 when at least one input is 1.")
+      mc("What is the output of an AND gate when both of its inputs are 1?", "1", ["0","2","11"], "AND outputs 1 only when both inputs are 1."),
+      mc("What is the output of a NOT gate when its input is 1?", "0", ["1","2","It cannot be determined"], "A NOT gate inverts its input, so an input of 1 gives an output of 0."),
+      mc("What is the output of an OR gate when both of its inputs are 0?", "0", ["1","2","00"], "OR gives 1 if at least one input is 1, so with both inputs 0 the output is 0."),
+      mc("How many rows does a complete truth table for a two-input gate have?", "4", ["2","8","3"], "Two inputs give 2 x 2 = 4 possible combinations, so 4 rows.")
     ] },
 
   { id:"10.2b", code:"10.2", title:"NAND, NOR and XOR gates",
@@ -82,8 +86,10 @@
       "<p>Compare OR and XOR on the row where both inputs are 1: OR gives <b>1</b> but XOR gives <b>0</b>. That is the only difference between them.</p>" +
       "<p>To get NAND, work out AND, then flip the answer. To get NOR, work out OR, then flip the answer.</p>",
     checks:[
-      mc("What is the output of a NAND gate when both inputs are 1?", "0", ["1","2","11"], "AND gives 1, and NAND flips it to 0."),
-      mc("What is the output of an XOR gate when both inputs are 1?", "0", ["1","2","It depends on the gate size"], "XOR outputs 1 only when the inputs are different.")
+      mc("What is the output of a NOR gate when the inputs are 1 and 0?", "0", ["1","2","10"], "OR of 1 and 0 gives 1, and NOR flips it to 0."),
+      mc("What is the output of an XOR gate when the inputs are 0 and 1?", "1", ["0","2","01"], "XOR outputs 1 because the two inputs are different."),
+      mc("What is the output of a NAND gate when both inputs are 0?", "1", ["0","2","It cannot be determined"], "AND of 0 and 0 gives 0, and NAND flips it to 1."),
+      mc("On which row of a two-input truth table do OR and NOR give the same output as each other?", "There is no such row; OR and NOR always give opposite outputs", ["When both inputs are 1","When both inputs are 0","When the inputs are different"], "NOR is defined as the inverse of OR, so for every combination of inputs their outputs are always opposite.")
     ] },
 
   { id:"10.3a", code:"10.3a", title:"Building a circuit from a statement or expression",
@@ -96,8 +102,10 @@
       "<p>The fan being <b>off</b> means NOT B, so the expression is <code>X = A AND (NOT B)</code>.</p>" +
       "<p>Circuit: B goes into a <b>NOT</b> gate. The output of the NOT gate and A both go into an <b>AND</b> gate. The AND output is X. That is 2 gates.</p>",
     checks:[
-      mc("How many logic gates are needed to draw <code>X = (A AND B) OR C</code>?", "2", ["1","3","4"], "One AND gate and one OR gate."),
-      mc("Which expression is drawn using a NOT gate and an AND gate? ", "X = A AND (NOT B)", ["X = A OR B","X = A NOR B","X = (A AND B) OR C"], "B passes through a NOT gate before going into the AND gate.")
+      mc("How many logic gates are needed to draw <code>X = NOT (A AND B)</code>?", "2", ["1","3","4"], "One AND gate and one NOT gate are needed: the AND gate's output feeds into the NOT gate."),
+      mc("A circuit must be built for <code>X = (A OR B) AND C</code>. Which gate's output feeds into the final AND gate, along with C?", "The output of the OR gate", ["The output of a NOT gate","Input A directly, without passing through any gate","The output of the AND gate itself"], "The bracket (A OR B) is worked out first with an OR gate, whose output then joins C in the AND gate."),
+      mc("A warning light X comes on when a door sensor (A) is triggered OR a window sensor (B) is triggered. Which expression matches this?", "X = A OR B", ["X = A AND B","X = NOT A","X = A XOR B"], "\"Either sensor triggers the light\" is written using an OR gate."),
+      mc("When drawing a circuit from a logic expression, what should be done with the brackets in the expression?", "The bracketed part is worked out first, using its own gate, before the outer gate", ["The brackets can be ignored completely when drawing the circuit","The brackets show which gate must be a NOT gate","The brackets indicate the circuit needs more than three inputs"], "Exactly as in arithmetic, the expression inside brackets is treated as one gate feeding into the next gate.")
     ] },
 
   { id:"10.3b", code:"10.3b", title:"Completing a truth table",
@@ -109,8 +117,10 @@
       table(["A","B","C","A AND B","NOT C","X"], threeIn(f1).map(function(r){ return [r[0], r[1], r[2], F.AND(r[0],r[1]), F.NOT(r[2]), r[3]]; })) +
       "<p>The output is 1 in <b>5</b> of the 8 rows. Check by choosing a row: A=1, B=1, C=1 gives 1 OR 0 = 1.</p>",
     checks:[
-      mc("How many rows does a complete truth table with three inputs have?", "8", ["3","6","9"], "2 × 2 × 2 = 8 combinations."),
-      mc("For <code>X = (A AND B) OR (NOT C)</code>, what is X when A = 0, B = 1 and C = 0?", "1", ["0","2","It cannot be found"], "A AND B = 0, NOT C = 1, and 0 OR 1 = 1.")
+      mc("How many rows does a complete truth table for a circuit with two inputs have?", "4", ["8","2","6"], "2 x 2 = 4 combinations for a two-input truth table."),
+      mc("For <code>X = (A OR B) AND (NOT C)</code>, what is X when A = 0, B = 0 and C = 0?", "0", ["1","2","It cannot be found"], "A OR B = 0, NOT C = 1, and 0 AND 1 = 0."),
+      mc("When completing a truth table for a three-input expression, in what order should the input rows be listed?", "In binary counting order, from 000 to 111", ["In any order, as long as all 8 combinations appear","In order of which input appears first alphabetically","Starting with 111 and counting down only when the output is 1"], "Rows are listed in binary counting order so that every combination is included and none is missed or repeated."),
+      mc("For <code>X = (A OR B) AND (NOT C)</code>, what is X when A = 1, B = 0 and C = 1?", "0", ["1","2","It cannot be found"], "A OR B = 1, NOT C = 0, and 1 AND 0 = 0.")
     ] },
 
   { id:"10.3c", code:"10.3c", title:"Writing a logic expression",
@@ -123,13 +133,10 @@
       "<p>The \"either ... or\" part is a bracket: <code>(B OR C)</code>. Joined with A: <code>X = A AND (B OR C)</code>.</p>" +
       "<p>Test it: A=1, B=0, C=1 gives 1 AND (0 OR 1) = <b>1</b>, so the safe opens.</p>",
     checks:[
-      mc("An alarm X sounds when sensor A is on AND sensor B is on. Which expression is correct?", "X = A AND B", ["X = A OR B","X = NOT A","X = A NOR B"], "\"Both\" and \"and\" are written with an AND gate."),
-      fill("An alarm sounds (X = 1) when the door is open (A) <b>and</b> the system is armed (B), <b>or</b> when the panic button (C) is pressed. Complete the logic expression.",
-        "X = (A {1} B) {2} C",
-       [["AND", ["OR", "NOR", "XOR"]],
-        ["OR", ["AND", "NAND", "NOT"]]],
-        "'Door open and armed' is A AND B. 'Or the panic button' joins C with OR, so the expression is (A AND B) OR C."),
-      mc("Which expression matches a circuit where A and B go into an OR gate whose output goes into a NOT gate?", "X = NOT (A OR B)", ["X = (NOT A) OR B","X = A AND B","X = A XOR B"], "The OR comes first, then the NOT inverts the result. This is the same as a NOR gate.")
+      mc("A greenhouse fan X switches on when the temperature sensor (A) is triggered OR the humidity sensor (B) is triggered. Which expression is correct?", "X = A OR B", ["X = A AND B","X = NOT A","X = A NOR B"], "\"Either sensor\" is written using an OR gate, since only one of them needs to be triggered."),
+      mc("Which word in a problem statement usually indicates that a NOT gate is needed?", "A word meaning the opposite, such as \"not\" or \"off\"", ["\"either\"","\"both\"","\"and\""], "Words such as \"not\" or \"off\" show that an input's value must be inverted, which is written using NOT."),
+      mc("A circuit shows inputs A and B entering an AND gate, whose output then passes into a NOT gate. Which expression matches this circuit?", "X = NOT (A AND B)", ["X = (NOT A) AND B","X = A AND (NOT B)","X = A OR B"], "The AND gate is worked out first, and its output then passes through the NOT gate, giving NOT (A AND B)."),
+      mc("A fire alarm X sounds when smoke is detected (A) AND EITHER a high temperature is detected (B) OR a manual call point is pressed (C). Which expression is correct?", "X = A AND (B OR C)", ["X = (A AND B) OR C","X = A OR (B AND C)","X = A AND B AND C"], "\"Either B or C\" is bracketed as (B OR C), and this must happen together with A, so the whole expression is A AND (B OR C).")
     ] },
 
   { id:"10.3d", code:"10.3d", title:"Working backwards: expression or circuit from a truth table",
@@ -144,15 +151,10 @@
       table(["A","B","C","X"], [[0,0,0,0],[0,0,1,0],[0,1,0,0],[0,1,1,0],[1,0,0,0],[1,0,1,1],[1,1,0,0],[1,1,1,0]]) +
       "<p>Only one row has X = 1, so there is only one term: A is 1 (use A), B is 0 (use NOT B), C is 1 (use C), all <b>AND</b>ed together: <code>X = A AND (NOT B) AND C</code>. If a second row also had X = 1, its own term would be <b>OR</b>ed onto the end.</p>",
     checks:[
-      mc("A truth table has two inputs and the output is 1 for every row except A = 1, B = 1. Which single gate does this describe?", "NAND", ["AND","NOR","XOR"], "Only the AND pattern (both 1) gives a different, lower output here (0), with every other row 1: that is NAND, the opposite of AND."),
-      fill("A truth table has three inputs, A, B and C. The output X is 1 only for the single row A = 0, B = 1, C = 0. Complete the expression for X.",
-        "X = ({1} A) {2} B {3} ({4} C)",
-       [["NOT", ["AND", "OR", "XOR"]],
-        ["AND", ["OR", "NAND", "XOR"]],
-        ["AND", ["OR", "NAND", "XOR"]],
-        ["NOT", ["AND", "OR", "XOR"]]],
-        "For the one row where X = 1: A is 0, so use NOT A; B is 1, so use B as it is; C is 0, so use NOT C. All three are ANDed together, since every one of them must be true (matched) for this to be the row."),
-      mc("A truth table with three inputs has X = 1 on two different rows. How is the final expression built?", "Write one AND term for each of the two rows, then join the two terms with OR", ["Write one term using all three inputs and ignore the rest", "Use XOR between the two rows automatically", "It is not possible to write an expression from a truth table"], "Each row where the output is 1 contributes its own AND term (inputs, NOT where they are 0); every contributing term is then joined with OR.")
+      mc("A truth table has two inputs and the output is 1 for every row except when both inputs are 0. Which single gate does this describe?", "OR", ["AND","NOR","XOR"], "OR outputs 1 for every combination except when both inputs are 0, which is exactly this pattern."),
+      mc("A truth table has three inputs, A, B and C. The output X is 1 only for the single row A = 1, B = 1, C = 0. Which expression matches this?", "X = A AND B AND (NOT C)", ["X = A AND B AND C","X = (NOT A) AND (NOT B) AND C","X = A OR B OR (NOT C)"], "For the one row where X = 1: A is 1 (use A), B is 1 (use B), C is 0 (use NOT C), all ANDed together."),
+      mc("A truth table with three inputs has X = 1 on three different rows. How should the final expression be built?", "Write one AND term for each of the three rows, then join all three terms with OR", ["Write a single term using only the inputs from the first matching row","Join the three rows using AND instead of OR","It is not possible to write an expression when more than one row has output 1"], "Every row where the output is 1 contributes its own AND term, and these terms are then joined together with OR."),
+      mc("In a truth table row, input B has the value 0. How should B be included in that row's AND term when building an expression?", "As NOT B", ["As B, unchanged","It must be left out of the term completely","As B OR 0"], "An input with the value 0 in a matching row is written as NOT of that input in the AND term for that row.")
     ] }
 
   ];

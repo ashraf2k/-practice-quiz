@@ -22,8 +22,10 @@
     example: PLAYERS +
       "<p>This table has <b>5 fields</b> (ID, Name, Team, Points, Active) and <b>5 records</b> (one per player). The record for Chen is the whole row <code>P3, Chen, Reds, 51, TRUE</code>.</p>",
     checks:[
-      mc("In a database table, what is a record?", "All the data about one item in a row", ["A single column of the whole table","The name given to each field","A rule that checks the data entered"], "A record is one row. A field is one column."),
-      mc("A table has the column headings Name, Age and Town, and 30 rows of data. How many fields does it have?", "3", ["30","33","1"], "Each column heading is a field, so there are 3 fields. The 30 rows are the records.")
+      mc("In a database table that stores book loans, what is the term for one column, such as 'Due date'?", "A field", ["A record","A table","A primary key"], "A field is one column, holding one piece of data about each record."),
+      mc("A school's database has the fields StudentName, Form and Mark, with 200 rows of data. How many records does it hold?", "200", ["3","203","600"], "Each row is one record, so the table holds 200 records. The 3 column headings are the fields."),
+      mc("What does one record in a database table represent?", "All the data about one single item, held across one row", ["All the data about one single field, held across one column","The name given to the whole table","A single piece of data within one field"], "A record is one complete row, holding every field's value for a single item."),
+      mc("A library database stores Title, Author, ISBN and Available. Which of these is a field in this table?", "Author", ["The whole row for one book","The entire table of books","The database itself"], "Author is one column heading, so it is a field. The whole row would be a record.")
     ] },
 
   { id:"9.1b", code:"9.1", title:"Validation in a database",
@@ -33,8 +35,10 @@
     example:
       "<p>For the Players table a designer could choose:</p><table class='ln-table'><tr><th>Field</th><th>Validation</th></tr><tr><td>ID</td><td>Presence check and format check (starts with P)</td></tr><tr><td>Points</td><td>Range check (0 to 100) and type check (integer)</td></tr></table><p>An entry of 250 points would be rejected, but 99 would be accepted even if the real score was 98.</p>",
     checks:[
-      mc("A field called Age only accepts values from 11 to 18. Which validation check is this?", "Range check", ["Presence check","Format check","Length check"], "The value must lie between a lowest and highest limit."),
-      mc("Why is validation used when data is entered into a database?", "To check data is reasonable", ["To prove the data is always correct","To encrypt the data in the table","To make the table take up less space"], "Validation only checks data is sensible. It cannot guarantee it is true.")
+      mc("A field called Quantity must contain a whole number between 1 and 50. Which validation checks are being used?", "Range check and type check", ["Presence check and length check","Format check only","Length check and range check"], "A range check ensures the value lies between 1 and 50, and a type check ensures it is a whole number (integer)."),
+      mc("A field for a UK postcode is checked to ensure it follows a specific pattern of letters and numbers. Which validation check is this?", "Format check", ["Presence check","Range check","Length check"], "A format check ensures data follows a required pattern, such as the structure of a postcode."),
+      mc("Why can validation not guarantee that data entered into a database is correct?", "It only checks that data is reasonable, not that it is true", ["It always rejects every value that is entered","It only works with numeric data types","It can only be applied to primary key fields"], "Validation checks data is sensible (in range, in the right format), but cannot know whether it is actually true."),
+      mc("A field called MemberID must never be left empty when a new record is created. Which validation check ensures this?", "Presence check", ["Length check","Range check","Format check"], "A presence check makes sure a value has been entered and the field is not left blank.")
     ] },
 
   { id:"9.2", code:"9.2", title:"Database data types",
@@ -52,8 +56,10 @@
     example:
       "<table class='ln-table'><tr><th>Field</th><th>Sensible type</th><th>Why</th></tr><tr><td>Surname</td><td>Text</td><td>Letters</td></tr><tr><td>Grade (A, B, C)</td><td>Character</td><td>One character</td></tr><tr><td>Has paid?</td><td>Boolean</td><td>Yes or No</td></tr><tr><td>Number of items</td><td>Integer</td><td>Whole number</td></tr><tr><td>Price</td><td>Real</td><td>Has pence</td></tr><tr><td>Date of birth</td><td>Date/time</td><td>A date</td></tr></table>",
     checks:[
-      mc("Which data type is most suitable for a field that stores whether a library book is on loan (Yes or No)?", "Boolean", ["Integer","Character","Real"], "A field with only two possible values is Boolean."),
-      mc("Which data type is most suitable for the field Price, with values such as 4.50?", "Real", ["Integer","Boolean","Date/time"], "Prices contain a decimal part, so a real number is needed.")
+      mc("A field called DateJoined stores values such as 03/09/2026. Which data type is most suitable?", "Date/time", ["Text","Integer","Character"], "DateJoined stores a calendar date, so the date/time data type is most suitable."),
+      mc("A field called Grade stores a single letter, such as A, B or C. Which data type is most suitable?", "Character", ["Text","Boolean","Integer"], "A field holding exactly one letter, digit or symbol should use the character data type."),
+      mc("A field called PostCode stores values such as 'SW1A 1AA', which is never used in a calculation. Why is it stored as text rather than a numeric type?", "So that any leading characters or letters are not lost or misinterpreted", ["So that it can be used in arithmetic calculations","So that it takes up less storage space than a numeric type","So that it can act as the table's primary key automatically"], "Numbers that are never calculated with, and that may contain letters, are stored as text so nothing is lost or misread."),
+      mc("Which data type should be used for a field called InStock that only ever holds the value True or False?", "Boolean", ["Character","Integer","Real"], "A field with exactly two possible values should use the Boolean data type.")
     ] },
 
   { id:"9.3", code:"9.3", title:"Primary keys",
@@ -65,8 +71,10 @@
     example: PLAYERS +
       "<p><b>Name</b> could repeat (two players called Chen). <b>Team</b> repeats (two Reds). <b>Points</b> repeats (35 appears twice). <b>ID</b> is different for every player, so <b>ID</b> is the best primary key.</p>",
     checks:[
-      mc("What is the purpose of a primary key?", "To identify each record uniquely", ["To sort the records alphabetically","To check data is in range","To hold the largest value in the table"], "No two records share the same primary key value."),
-      mc("A table stores Name, Team and Points for players. Points repeat, names can repeat. Which field is the best primary key if a PlayerID field is added?", "PlayerID", ["Name","Team","Points"], "Only an ID created for each record is guaranteed to be unique.")
+      mc("A table stores Name, DateOfBirth and HouseGroup for students. Which of these fields is least suitable as a primary key?", "HouseGroup, because many students can share the same house group", ["Name, because it is always unique for every student","DateOfBirth, because it is always unique for every student","All three fields are equally suitable"], "Several students can belong to the same house group, so it cannot guarantee a unique value for every record."),
+      mc("What must be true of the value in a primary key field for every record in a table?", "It must be unique and never left empty", ["It must always be a whole number","It must always be exactly 8 characters long","It must be the first field listed in the table"], "A primary key value must be unique to one record and must never be left blank."),
+      mc("A new field, OrderRef, is added to a table of customer orders, with a different value generated for every order. Why is this a good choice of primary key?", "Its value is guaranteed to be unique for every record", ["It is shorter than the other fields in the table","It is always a Boolean data type","It is always entered by the customer, not the system"], "A field created specifically so that no two records share the same value makes a reliable primary key."),
+      mc("Can two different records in the same table share the same primary key value?", "No, a primary key value must be unique to one record", ["Yes, as long as the values are in different fields","Yes, but only if the table has more than one key field","Yes, as long as no validation checks are applied"], "A primary key must identify exactly one record, so its value can never be repeated.")
     ] },
 
   { id:"9.4a", code:"9.4", title:"SQL: SELECT and FROM",
@@ -79,13 +87,14 @@
     example: PLAYERS + sql("SELECT Name, Points\nFROM Players") +
       "<p>Output (every record, two fields): <b>Asha 42, Ben 35, Chen 51, Dina 35, Eli 60</b>.</p>",
     checks:[
-      mc("Which SQL keyword states the table that the data comes from?", "FROM", ["SELECT","WHERE","ORDER"], "FROM is followed by the table name."),
-      fill("Complete the SQL to show the <b>Name</b> and <b>Points</b> of every player in the table <b>Players</b>.",
-        "{1} Name, Points\n{2} Players",
+      mc("Which part of an SQL query lists the fields that should be displayed in the output?", "SELECT", ["FROM","WHERE","ORDER BY"], "SELECT lists the fields to be shown, separated by commas."),
+      mc("What does the query <code>SELECT * FROM Books</code> display?", "Every field and every record in the Books table", ["Only the field names in the Books table, with no data","Only the first record in the Books table","Every field, but only for records that meet a condition"], "SELECT * shows every field, and with no WHERE clause every record is returned."),
+      fill("Complete the SQL to show the <b>Title</b> and <b>Author</b> of every book in the table <b>Books</b>.",
+        "{1} Title, Author\n{2} Books",
        [["SELECT", ["GET", "SHOW", "FIND"]],
         ["FROM", ["IN", "TABLE", "WHERE"]]],
         "SELECT lists the fields to show; FROM names the table they come from."),
-      mc("How many records does <code>SELECT Name FROM Players</code> output for the table above?", "5", ["1","2","0"], "With no WHERE clause, every record is returned. There are 5 players.")
+      mc("Using a table Books with fields Title, Author and Price, how many fields does <code>SELECT Title, Price FROM Books</code> return for each record?", "2", ["3","1","All the fields in the table"], "SELECT lists exactly which fields to display; here Title and Price are listed, so 2 fields are returned.")
     ] },
 
   { id:"9.4b", code:"9.4", title:"SQL: WHERE",
@@ -98,13 +107,14 @@
     example: PLAYERS + sql("SELECT Name\nFROM Players\nWHERE Points > 40") +
       "<p>Which players have more than 40 points? Asha (42), Chen (51) and Eli (60). Output: <b>Asha, Chen, Eli</b>. Ben and Dina have 35, so they are left out.</p>",
     checks:[
-      mc("Which clause chooses only the records that meet a condition?", "WHERE", ["SELECT","FROM","SUM"], "WHERE filters the records."),
-      fill("Complete the SQL to show only the <b>names</b> of players with <b>more than</b> 40 points.",
-        "SELECT {1}\nFROM Players\nWHERE Points {2} 40",
+      mc("Which operator means 'not equal to' in an SQL WHERE clause?", "<>", ["=","=>","=="], "The operator <> means not equal to; = tests for equality."),
+      mc("Using the Players table (points 42, 35, 51, 35, 60), what does <code>SELECT Name FROM Players WHERE Points &lt; 40</code> output?", "Ben, Dina", ["Asha, Chen","Eli only","Asha, Chen, Eli"], "Ben (35) and Dina (35) are the only players with fewer than 40 points."),
+      mc("In an SQL query, text values used in a WHERE condition must be written:", "Inside quotation marks", ["Inside square brackets","In capital letters only","Inside round brackets"], "Text values are placed in quotation marks, for example Team = \"Reds\"; numbers are not."),
+      fill("Complete the SQL to show the names of players in the <b>Greens</b> team.",
+        "SELECT {1}\nFROM Players\nWHERE Team {2} \"Greens\"",
        [["Name", ["Players", "Points", "*"]],
-        [">", ["<", ">=", "="]]],
-        "SELECT the field you want to display (Name). WHERE filters the records: 'more than 40' is > 40 (>= would include exactly 40)."),
-      mc("Using the Players table, what does this output? <code>SELECT Name FROM Players WHERE Team = \"Blues\"</code>", "Ben, Eli", ["Ben, Dina","Asha, Chen","Eli only"], "Ben and Eli are the two players in the Blues team.")
+        ["=", ["<", ">", "<>"]]],
+        "SELECT the field to display (Name). WHERE Team = \"Greens\" filters to only the matching records.")
     ] },
 
   { id:"9.4c", code:"9.4", title:"SQL: ORDER BY",
@@ -117,13 +127,14 @@
     example: PLAYERS + sql("SELECT Name, Points\nFROM Players\nORDER BY Points DESC") +
       "<p>Highest points first: <b>Eli 60, Chen 51, Asha 42</b>, then Ben 35 and Dina 35 (a tie, so these two may appear in either order).</p>",
     checks:[
-      mc("Which SQL clause puts the results in order of the highest value first?", "ORDER BY Points DESC", ["ORDER BY Points ASC","WHERE Points DESC","SORT Points HIGH"], "DESC sorts from largest to smallest."),
-      fill("Complete the SQL to show <b>Name</b> and <b>Points</b>, with the <b>highest points first</b>.",
-        "SELECT Name, Points\nFROM Players\n{1} Points {2}",
+      mc("Which keyword, placed after ORDER BY, sorts text alphabetically from A to Z?", "ASC", ["DESC","UP","ALPHA"], "ASC (ascending) sorts from smallest to largest, or A to Z. DESC sorts the opposite way."),
+      mc("Using the Players table (points 42, 35, 51, 35, 60), which player is listed last by <code>SELECT Name FROM Players ORDER BY Points ASC</code>?", "Eli", ["Asha","Ben","Dina"], "ASC sorts from lowest to highest, so the player with the most points, Eli (60), is listed last."),
+      mc("In which order must the clauses of an SQL query be written?", "SELECT, FROM, WHERE, ORDER BY", ["FROM, SELECT, ORDER BY, WHERE","ORDER BY, SELECT, FROM, WHERE","SELECT, ORDER BY, FROM, WHERE"], "A valid SQL query lists SELECT first, then FROM, then an optional WHERE, then an optional ORDER BY."),
+      fill("Complete the SQL to show <b>Name</b> and <b>Team</b>, sorted alphabetically by <b>Name</b>.",
+        "SELECT Name, Team\nFROM Players\n{1} Name {2}",
        [["ORDER BY", ["SORT BY", "GROUP BY", "ARRANGE"]],
-        ["DESC", ["ASC", "DOWN", "HIGH"]]],
-        "ORDER BY sorts the results. DESC is descending (highest first); ASC is ascending (lowest first)."),
-      mc("Using the Players table, which player is output first by <code>SELECT Name FROM Players ORDER BY Points DESC</code>?", "Eli", ["Asha","Ben","Chen"], "Eli has the most points (60), so is first when sorted descending.")
+        ["ASC", ["DESC", "DOWN", "HIGH"]]],
+        "ORDER BY sorts the results; ASC sorts from A to Z (ascending).")
     ] },
 
   { id:"9.4d", code:"9.4", title:"SQL: AND and OR",
@@ -138,13 +149,14 @@
       sql("SELECT Name\nFROM Players\nWHERE Team = \"Greens\" OR Points > 50") +
       "<p>Dina is Greens; Chen (51) and Eli (60) have over 50. Output: <b>Chen, Dina, Eli</b>.</p>",
     checks:[
-      mc("Which keyword returns a record only when both conditions are true?", "AND", ["OR","FROM","ORDER"], "AND needs both conditions to be true."),
-      fill("Complete the SQL to show the names of players who are in the <b>Blues</b> team <b>and</b> have more than 40 points.",
-        "SELECT Name\nFROM Players\n{1} Team = \"Blues\" {2} Points > 40",
-       [["WHERE", ["IF", "FROM", "HAVING"]],
-        ["AND", ["OR", "NOT", "ALSO"]]],
-        "WHERE holds the conditions. AND means BOTH conditions must be true; OR would accept players who meet only one."),
-      mc("Using the Players table, how many records are returned by <code>WHERE Team = \"Reds\" OR Points = 35</code>?", "4", ["2","3","5"], "Reds: Asha and Chen. Points 35: Ben and Dina. That is 4 records.")
+      mc("Which keyword returns a record if at least one of two conditions is true?", "OR", ["AND","NOT","WHERE"], "OR returns a record when at least one condition is true; AND needs both to be true."),
+      mc("Using the Players table, how many records are returned by <code>WHERE Team = \"Blues\" AND Active = TRUE</code>?", "1", ["2","0","5"], "Blues are Ben (Active = FALSE) and Eli (Active = TRUE). Only Eli meets both conditions."),
+      mc("A query uses <code>WHERE Points > 50 OR Team = \"Blues\"</code>. Using the Players table, which players are returned?", "Ben, Chen, Eli", ["Chen, Eli","Ben, Eli","Asha, Dina"], "Chen (51) and Eli (60) have more than 50 points; Ben and Eli are in the Blues team. Combined with OR: Ben, Chen, Eli."),
+      fill("Complete the SQL to show the names of players who are in the <b>Reds</b> team <b>or</b> have more than 55 points.",
+        "SELECT Name\nFROM Players\nWHERE Team = \"Reds\" {1} Points {2} 55",
+       [["OR", ["AND", "NOT", "ALSO"]],
+        [">", ["<", "=", ">="]]],
+        "OR returns a record if at least one condition is true; AND would require both conditions to be met.")
     ] },
 
   { id:"9.4e", code:"9.4", title:"SQL: SUM and COUNT",
@@ -160,18 +172,13 @@
       sql("SELECT COUNT(ID)\nFROM Players\nWHERE Active = TRUE") +
       "<p>Asha, Chen, Dina and Eli are active, so the output is <b>4</b>.</p>",
     checks:[
-      mc("What does <code>SELECT SUM(Points) FROM Players</code> output for the table above?", "223", ["5","60","42"], "42 + 35 + 51 + 35 + 60 = 223."),
-      fill("Complete the SQL to find the <b>total</b> of the Points for the Reds team.",
-        "SELECT {1}(Points)\nFROM Players\nWHERE Team = \"Reds\"",
+      mc("Which SQL function adds together all the values in a numeric field for the matching records?", "SUM", ["COUNT","ORDER BY","TOTAL"], "SUM adds up all the values in a numeric field for the records that are returned."),
+      mc("What does <code>SELECT COUNT(ID) FROM Players WHERE Active = TRUE</code> output for the Players table (Asha, Chen, Dina and Eli are active)?", "4", ["5","1","223"], "COUNT gives the number of matching records; four players have Active = TRUE."),
+      mc("What is calculated first when a query uses WHERE together with SUM or COUNT?", "The WHERE clause is applied first, to select the matching records", ["SUM or COUNT is applied first, then WHERE removes unwanted totals","Both are calculated at exactly the same time, independently","ORDER BY is always applied before WHERE"], "WHERE filters the records first, and SUM or COUNT is then calculated only from the records that matched."),
+      fill("Complete the SQL to find the <b>total</b> of the Points for the Blues team.",
+        "SELECT {1}(Points)\nFROM Players\nWHERE Team = \"Blues\"",
        [["SUM", ["COUNT", "TOTAL", "ADD"]]],
-        "SUM adds up the values in a field. COUNT would only tell you how many records there are."),
-      fill("Complete the SQL to count <b>how many</b> players are in the Reds team.",
-        "SELECT {1}(Name)\nFROM {2}\n{3} Team = \"Reds\"",
-       [["COUNT", ["SUM", "TOTAL", "NUMBER"]],
-        ["Players", ["Name", "Team", "Reds"]],
-        ["WHERE", ["IF", "HAVING", "FOR"]]],
-        "COUNT gives the number of records that match. FROM names the table (Players) and WHERE filters to the Reds team."),
-      mc("Which function is used to find how many records match a query?", "COUNT", ["SUM","ORDER","SELECT *"], "COUNT gives the number of records returned.")
+        "SUM adds together the values of a field for the matching records; COUNT would only give the number of matching records.")
     ] }
 
   ];
