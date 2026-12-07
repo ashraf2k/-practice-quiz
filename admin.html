@@ -1016,6 +1016,11 @@
         <div id="msg-body"></div>
       </div>
 
+      <div class="admin-panel" id="panel-unitall">
+        <h2 style="margin:0 0 4px">All 10AM units: combined totals</h2>
+        <p class="admin-status">Lessons completed, completion % and total mark out of the full mark, summed across Units 1, 2, 3 and 5 for every 10AM student.</p>
+      </div>
+
       <div class="admin-panel" id="panel-unit1">
         <h2 style="margin:0 0 4px">Unit 1: Technology, IP and Security report (10AM)</h2>
         <p class="admin-status">Data privacy and Network and security tutorial: topics completed, quiz scores, wrong answers and written answers for every 10AM student.</p>
@@ -1477,9 +1482,9 @@
   // ============================================================
   // Tabs
   // ============================================================
-  var PANELS = ["dashboard","live","timetables","subs","unit1","gimp","webtut","unit5","viewas","manage","groups","students","byStudent","classes","questions","profile","detail","examPractice","examDetail","syllabus","syllabusStudent","syllabus9618","syllabus9618Student","parentReport","ilearn","ilearnDetail","ilearn12","ilearn12Detail","ilearnAS","ilearnASDetail","isolve","isolveDetail","attention","feedback","enquiries","messages","tuition","ppPerf","archive","answerReview","roleHistory"];
+  var PANELS = ["dashboard","live","timetables","subs","unitall","unit1","gimp","webtut","unit5","viewas","manage","groups","students","byStudent","classes","questions","profile","detail","examPractice","examDetail","syllabus","syllabusStudent","syllabus9618","syllabus9618Student","parentReport","ilearn","ilearnDetail","ilearn12","ilearn12Detail","ilearnAS","ilearnASDetail","isolve","isolveDetail","attention","feedback","enquiries","messages","tuition","ppPerf","archive","answerReview","roleHistory"];
   var MENU_OF = { parentReport:"syllabus", profile:"byStudent", detail:"byStudent", examPractice:"isolve", examDetail:"isolve", isolveDetail:"isolve", syllabusStudent:"syllabus", syllabus9618:"syllabus", syllabus9618Student:"syllabus",
-    ilearnDetail:"ilearn", ilearn12:"ilearn", ilearn12Detail:"ilearn", ilearnAS:"ilearn", ilearnASDetail:"ilearn", questions:"classes", gimp:"unit1", webtut:"unit1", unit5:"unit1" };
+    ilearnDetail:"ilearn", ilearn12:"ilearn", ilearn12Detail:"ilearn", ilearnAS:"ilearn", ilearnASDetail:"ilearn", questions:"classes", gimp:"unit1", webtut:"unit1", unit5:"unit1", unitall:"unit1" };
   function showTab(name){
     var menu = MENU_OF[name] || name;
     document.querySelectorAll(".admin-tab").forEach(function(btn){
@@ -1493,6 +1498,7 @@
     if(name === "unit1" && window.__unit1Opened) window.__unit1Opened();
     if(name === "gimp" && window.__gimpOpened) window.__gimpOpened();
     if(name === "unit5" && window.__unit5Opened) window.__unit5Opened();
+    if(name === "unitall" && window.__unitallOpened) window.__unitallOpened();
     if(name === "live" && window.__liveOpened) window.__liveOpened();
     if(name === "timetables" && window.__ttOpened) window.__ttOpened();
     if(name === "dashboard" && window.__renderDashboard) window.__renderDashboard();
@@ -4575,7 +4581,7 @@
 
 
     // 10AM unit switcher (same pill style as the level bar)
-    var UNIT_TABS = [["unit1", "Unit 1: Tech, IP and Security"], ["gimp", "Unit 2: GIMP"], ["webtut", "Unit 3: Web basics"], ["unit5", "Unit 5: Data Manipulation"]];
+    var UNIT_TABS = [["unitall", "All units: totals"], ["unit1", "Unit 1: Tech, IP and Security"], ["gimp", "Unit 2: GIMP"], ["webtut", "Unit 3: Web basics"], ["unit5", "Unit 5: Data Manipulation"]];
     function markUnits(name){ document.querySelectorAll(".unit-sw .lvl-btn").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-u") === name); }); }
     UNIT_TABS.forEach(function(u){
       var panel = document.getElementById("panel-" + u[0]); if(!panel) return;
@@ -4584,7 +4590,7 @@
       panel.insertBefore(bar, panel.firstChild);
     });
     var baseShow = showTab;
-    showTab = function(name){ baseShow(name); markUnits(name); if(name === "unit1" || name === "gimp" || name === "webtut" || name === "unit5"){ if(GLV !== "AM") setGlobalLevel("AM"); } };
+    showTab = function(name){ baseShow(name); markUnits(name); if(name === "unitall" || name === "unit1" || name === "gimp" || name === "webtut" || name === "unit5"){ if(GLV !== "AM") setGlobalLevel("AM"); } };
     var pal = document.getElementById("pal"), pq = document.getElementById("pal-q"), pl = document.getElementById("pal-list");
     var items = [], sel = 0;
     function labelOf(btn){ var t = ""; btn.childNodes.forEach(function(n){ if(n.nodeType === 3) t += n.textContent; }); return t.trim(); }
@@ -5942,6 +5948,6 @@
 <script src="unit1-data.js?v=1"></script>
 <script src="gimp-data.js?v=1"></script>
 <script src="unit5-data.js?v=1"></script>
-<script src="admin-tutreport.js?v=3"></script>
+<script src="admin-tutreport.js?v=4"></script>
 </body>
 </html>
