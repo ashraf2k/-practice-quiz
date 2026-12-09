@@ -963,6 +963,21 @@ function setIlearnOpenTopics(uid, topics){
   return updateDoc(doc(db, "users", uid), p).then(function(){ return { uid: uid, topics: list }; });
 }
 
+// Admin: temporarily block a student's downloadable end-of-topic exam PDF for
+// one topic, until a given time (ms epoch). Pass untilMs falsy, or already in
+// the past, to clear the block immediately. It expires on its own -- the
+// lesson page checks Date.now() against "until", so the exam unlocks again
+// with no further admin action once the time passes. course is the level key
+// the exam list uses, e.g. "10BR".
+function setExamBlock(uid, course, topicNum, untilMs, reason){
+  if(!uid) return Promise.reject(new Error("Missing student."));
+  var key = String(course) + "_" + Number(topicNum);
+  var active = untilMs && Number(untilMs) > Date.now();
+  var p = {};
+  p["examBlocks." + key] = active ? { until: Number(untilMs), reason: cleanAdminName(reason || ""), setMs: Date.now() } : deleteField();
+  return updateDoc(doc(db, "users", uid), p).then(function(){ return { uid: uid, course: course, topicNum: Number(topicNum), until: active ? Number(untilMs) : 0 }; });
+}
+
 // Admin: create a student account. Uses a SECOND, throw-away Firebase app so
 // the admin stays signed in. The student gets a verification e-mail and can
 // also use "Forgot password" to choose their own password.
@@ -1596,6 +1611,7 @@ window.PQFirebase = {
   adminRenameStudent: adminRenameStudent,
   setStudentBlocked: setStudentBlocked,
   setIlearnOpenTopics: setIlearnOpenTopics,
+  setExamBlock: setExamBlock,
   adminCreateStudent: adminCreateStudent,
   adminDeleteStudent: adminDeleteStudent,
   googleSignIn: googleSignIn,

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-m+7KHXxdvBNYfdeh6heDdrqGs68CjjdNpeuiIzYSP6Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-srREcQklAvT8KkaW0O72lBLOR7cvvLrUgiWu3G7JYi0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <script src="framebust.js?v=20261019j"></script>
 <script src="theme.js?v=20261027a"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -386,6 +386,15 @@
   // An admin can also open specific topics early for one student (user.ilearnOpenTopics,
   // set via the "iLearn topics" action on their row in Manage students).
   function adminOpenTopic(tn){ return !!(user && user.ilearnOpenTopics && user.ilearnOpenTopics.indexOf(tn) !== -1); }
+  // An admin can also temporarily block one student's downloadable end-of-topic
+  // exam PDF for a topic (user.examBlocks["10BR_"+topicNum].until, a ms-epoch
+  // timestamp), set via the "Block exam" action on their row in Manage students.
+  // It expires on its own: once Date.now() passes "until" the exam unlocks again,
+  // with no further admin action needed.
+  function examBlockUntil(tn){
+    var b = user && user.examBlocks && user.examBlocks["10BR_" + tn];
+    return (b && b.until && Date.now() < b.until) ? b.until : 0;
+  }
   function isUnlocked(l){ if(preview || isDone(l.id) || OPEN_TOPICS[topicNum(l)] || adminOpenTopic(topicNum(l))) return true; var c = nextInTopic(topicNum(l)); return !!c && c.id === l.id; }
   function codeCovered(code){ var ls = lessonsOf(code); return ls.length > 0 && ls.every(function(l){ return isDone(l.id); }); }
 
@@ -601,8 +610,11 @@
       }
       if(window.EXAMS && EXAMS["10BR"] && EXAMS["10BR"][tn]){
         var ex = EXAMS["10BR"][tn];
-        var exOk = preview || (undone === 0 && (!bank || (res && pct(res.s, res.t) >= 50)));
-        if(!exOk){
+        var blockUntil = !preview && examBlockUntil(tn);
+        var exOk = !blockUntil && (preview || (undone === 0 && (!bank || (res && pct(res.s, res.t) >= 50))));
+        if(blockUntil){
+          h += '<div class="ln-pp" style="opacity:.85"><div><b>\uD83D\uDD12 End-of-topic exam (PDF)</b> <small>(' + ex.marks + ' marks)</small><br><span>This exam is temporarily unavailable. Check back after ' + fmtDateShort(blockUntil) + '.</span></div></div>';
+        } else if(!exOk){
           h += '<div class="ln-pp" style="opacity:.85"><div><b>\uD83D\uDD12 End-of-topic exam (PDF)</b> <small>(' + ex.marks + ' marks)</small><br><span>' + (undone ? 'Finish all ' + undone + ' remaining lesson' + (undone === 1 ? '' : 's') + ' in this topic' : 'Take the topic test') + (bank ? ' and score at least 50% in the topic test' : '') + ' to unlock the downloadable exam.' + (res ? ' Your best so far: ' + pct(res.s, res.t) + '%.' : '') + '</span></div></div>';
         } else
         h += '<div class="ln-pp"><div><b>\uD83D\uDCDD End-of-topic exam (PDF)</b> <small>(' + ex.marks + ' marks, ' + (ex.mins === 90 ? "1 h 30 min" : ex.mins + " min") + ', ' + ex.pages + ' pages)</small><br><span>A paper-style exam made from real Cambridge past-paper questions on this topic. Download, print, solve it by hand, then mark it with the official mark scheme.</span></div><a class="btn btn-primary sm" style="text-decoration:none" href="exams/' + ex.f + '" download target="_blank" rel="noopener">Download PDF</a></div>';

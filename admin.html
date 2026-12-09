@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-nvhYjX2t00gxMxbLWZDE7SQTV5ZLN5WIuhi7WfHn33Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-sfTXHDBdeSTFoSgyKAX+yvQ18qM2yLDTnHo+Oo++LJE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <script src="framebust.js?v=20261019j"></script>
 <script src="theme.js?v=20261027a"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -722,6 +722,24 @@
             <div id="mg-topics-list" style="max-height:320px;overflow:auto"></div>
             <div class="mg-actions"><button class="btn btn-primary" id="mg-topics-save" type="button">Save</button><button class="btn btn-secondary" value="cancel">Cancel</button></div>
             <p class="admin-status" id="mg-topics-status"></p>
+          </form>
+        </dialog>
+        <dialog id="mg-examblock-dialog">
+          <form method="dialog">
+            <h3>Block exam — <span id="mg-eb-name"></span></h3>
+            <p class="admin-status">Temporarily hides the downloadable end-of-topic exam PDF for one topic, for this student only. It unlocks again on its own once the time passes — no need to come back and undo it.</p>
+            <label>Topic<br><select id="mg-eb-topic" style="width:100%"></select></label>
+            <p class="admin-status" id="mg-eb-current" style="margin:4px 0"></p>
+            <div class="mg-topics-actions" style="margin:8px 0;display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn btn-secondary sm" type="button" data-eb-preset="1">1 day</button>
+              <button class="btn btn-secondary sm" type="button" data-eb-preset="3">3 days</button>
+              <button class="btn btn-secondary sm" type="button" data-eb-preset="7">1 week</button>
+              <button class="btn btn-secondary sm" type="button" data-eb-preset="14">2 weeks</button>
+            </div>
+            <label>Available again on<br><input type="date" id="mg-eb-until" style="width:100%"></label>
+            <label style="display:block;margin-top:8px">Reason (optional, for your own records)<br><input type="text" id="mg-eb-reason" style="width:100%" maxlength="80"></label>
+            <div class="mg-actions"><button class="btn btn-primary" id="mg-eb-save" type="button">Save block</button><button class="btn btn-secondary" id="mg-eb-clear" type="button">Clear block</button><button class="btn btn-secondary" value="cancel">Cancel</button></div>
+            <p class="admin-status" id="mg-eb-status"></p>
           </form>
         </dialog>
       </div>
@@ -3937,7 +3955,11 @@
       tr.appendChild(mk("td", null, u.createdMs ? fmtDay(u.createdMs) : "-"));
       var c5 = mk("td"), act = mk("div", "mg-row-actions");
       var rowActs = [["edit", "Edit", "btn btn-secondary"]];
-      if(levelOf(u.className) === "10") rowActs.push(["topics", "iLearn topics" + (u.ilearnOpenTopics && u.ilearnOpenTopics.length ? " (" + u.ilearnOpenTopics.length + ")" : ""), "btn btn-secondary"]);
+      if(levelOf(u.className) === "10"){
+        rowActs.push(["topics", "iLearn topics" + (u.ilearnOpenTopics && u.ilearnOpenTopics.length ? " (" + u.ilearnOpenTopics.length + ")" : ""), "btn btn-secondary"]);
+        var nActiveBlocks = Object.keys(u.examBlocks || {}).filter(function(k){ return u.examBlocks[k] && u.examBlocks[k].until > Date.now(); }).length;
+        rowActs.push(["examblock", "Block exam" + (nActiveBlocks ? " (" + nActiveBlocks + ")" : ""), "btn btn-secondary"]);
+      }
       rowActs.push(["block", u.blocked ? "Unblock" : "Block", "btn btn-secondary"], ["reset", "Reset password", "btn btn-secondary"], ["archive", "Archive", "btn btn-secondary"], ["delete", "Delete", "btn btn-danger"]);
       rowActs.forEach(function(a){
         var b = mk("button", a[2], a[1]); b.type = "button"; b.setAttribute("data-act", a[0]); b.setAttribute("data-uid", u.uid); act.appendChild(b);
@@ -3977,6 +3999,7 @@
     }
     if(act === "link"){ openLinkDialog(uid); return Promise.resolve(); }
     if(act === "topics"){ openTopicsDialog(u); return Promise.resolve(); }
+    if(act === "examblock"){ openExamBlockDialog(u); return Promise.resolve(); }
     if(act === "block"){
       if(!mgNeed("setStudentBlocked")) return Promise.resolve();
       var to = !u.blocked;
@@ -4101,6 +4124,73 @@
       renderManage();
     }).catch(function(e){ st.textContent = mgErr(e, "save"); });
   });
+
+  // Block exam dialog (10BR only): temporarily hide one topic's downloadable
+  // end-of-topic exam PDF for one student. Self-expiring -- see setExamBlock
+  // in firebase-init.src.js and examBlockUntil in learn.html.
+  function ebFmtDay(ms){ try{ return new Date(ms).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Riyadh" }); }catch(e){ return ""; } }
+  function ebRefreshCurrent(u){
+    var tn = Number(document.getElementById("mg-eb-topic").value);
+    var b = u.examBlocks && u.examBlocks["10BR_" + tn];
+    var cur = document.getElementById("mg-eb-current");
+    if(b && b.until > Date.now()){
+      cur.textContent = "Currently blocked until " + ebFmtDay(b.until) + (b.reason ? " — " + b.reason : "") + ".";
+    } else {
+      cur.textContent = "Not currently blocked.";
+    }
+  }
+  function openExamBlockDialog(u){
+    var dlg = document.getElementById("mg-examblock-dialog");
+    dlg.setAttribute("data-uid", u.uid);
+    document.getElementById("mg-eb-name").textContent = u.name || "this student";
+    document.getElementById("mg-eb-status").textContent = "";
+    document.getElementById("mg-eb-reason").value = "";
+    var sel = document.getElementById("mg-eb-topic"); sel.innerHTML = "";
+    for(var n = 1; n <= 10; n++){ var o = mk("option", null, "Topic " + n + " — " + topicTitle(n)); o.value = String(n); sel.appendChild(o); }
+    sel.onchange = function(){ ebRefreshCurrent(u); };
+    var d = new Date(); d.setDate(d.getDate() + 7);
+    document.getElementById("mg-eb-until").value = d.toISOString().slice(0, 10);
+    ebRefreshCurrent(u);
+    if(dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-eb-preset]"), function(b){
+    b.addEventListener("click", function(){
+      var days = Number(b.getAttribute("data-eb-preset")), d = new Date(); d.setDate(d.getDate() + days);
+      document.getElementById("mg-eb-until").value = d.toISOString().slice(0, 10);
+    });
+  });
+  document.getElementById("mg-eb-save").addEventListener("click", function(){
+    if(!mgNeed("setExamBlock")) return;
+    var dlg = document.getElementById("mg-examblock-dialog"), uid = dlg.getAttribute("data-uid"), u = mgUser(uid);
+    if(!u) return;
+    var tn = Number(document.getElementById("mg-eb-topic").value);
+    var dateStr = document.getElementById("mg-eb-until").value;
+    if(!dateStr){ document.getElementById("mg-eb-status").textContent = "Pick a date first."; return; }
+    var untilMs = new Date(dateStr + "T23:59:59").getTime();
+    if(!(untilMs > Date.now())){ document.getElementById("mg-eb-status").textContent = "That date is in the past — pick a date after today."; return; }
+    var reason = document.getElementById("mg-eb-reason").value;
+    var st = document.getElementById("mg-eb-status"); st.textContent = "Saving…";
+    PQFirebase.setExamBlock(uid, "10BR", tn, untilMs, reason).then(function(){
+      u.examBlocks = u.examBlocks || {}; u.examBlocks["10BR_" + tn] = { until: untilMs, reason: cleanAdminNameLocal(reason) };
+      dlg.close ? dlg.close() : dlg.removeAttribute("open");
+      mgStatus("Blocked topic " + tn + "'s exam for " + (u.name || "this student") + " until " + ebFmtDay(untilMs) + ".");
+      renderManage();
+    }).catch(function(e){ st.textContent = mgErr(e, "save the block"); });
+  });
+  document.getElementById("mg-eb-clear").addEventListener("click", function(){
+    if(!mgNeed("setExamBlock")) return;
+    var dlg = document.getElementById("mg-examblock-dialog"), uid = dlg.getAttribute("data-uid"), u = mgUser(uid);
+    if(!u) return;
+    var tn = Number(document.getElementById("mg-eb-topic").value);
+    var st = document.getElementById("mg-eb-status"); st.textContent = "Clearing…";
+    PQFirebase.setExamBlock(uid, "10BR", tn, 0, "").then(function(){
+      if(u.examBlocks) delete u.examBlocks["10BR_" + tn];
+      dlg.close ? dlg.close() : dlg.removeAttribute("open");
+      mgStatus("Cleared the exam block for topic " + tn + " for " + (u.name || "this student") + ".");
+      renderManage();
+    }).catch(function(e){ st.textContent = mgErr(e, "clear the block"); });
+  });
+  function cleanAdminNameLocal(v){ return String(v || "").replace(/<[^>]*>/g, " ").replace(/[<>&]/g, "").replace(/\s+/g, " ").trim().slice(0, 80); }
 
   // add student
   function genPw(){ var c = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789", o = ""; var a = new Uint32Array(10); crypto.getRandomValues(a); for(var i = 0; i < 10; i++) o += c[a[i] % c.length]; return o; }
