@@ -555,14 +555,6 @@ service cloud.firestore {
       allow delete: if canWrite();
     }
 
-    // Course-wide gate on downloadable end-of-topic exam PDFs: examConfig/main
-    // holds { released: { "<course>_<topicNum>": true, ... } }. Readable by any
-    // signed-in user (the student-facing page checks it), writable by admins only.
-    match /examConfig/{id} {
-      allow get: if signedIn();
-      allow create, update, delete: if canWrite();
-    }
-
     // ---------- tuition booking (hidden page) ----------
     match /tuitionConfig/{id} {
       allow get: if signedIn();

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-DIbzgibLfUMekkn7wZ/USGMnAoDcvZs444zk4Af43KY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-sfTXHDBdeSTFoSgyKAX+yvQ18qM2yLDTnHo+Oo++LJE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <script src="framebust.js?v=20261019j"></script>
 <script src="theme.js?v=20261027a"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -937,10 +937,6 @@
           <a class="btn btn-secondary" href="as.html">Try the AS Level journey as a student (admin preview) ›</a>
         </div>
         <p class="admin-status" id="ilearnAS-status">Shows each 11BR student's progress through the AS Level (9618) iLearn journey, topics 1 to 12, ranked by topics completed, then by performance (share of lessons mastered first time). Only students who have started are listed. Click "Load AS Level iLearn progress" to fetch it. The preview opens in this same tab, using your admin sign-in, so you do not need a student account; try every lesson and nothing is saved online.</p>
-        <h3 style="margin:16px 0 8px">End-of-topic exam PDFs: release to students</h3>
-        <p class="admin-status">A topic's downloadable exam stays hidden from every 11BR student, even once they've finished the lessons and topic test, until you release it here. Unreleased topics show students a "not released yet" message instead.</p>
-        <div id="examrel-as-status" class="admin-status"></div>
-        <div id="examrel-as-body" class="admin-toolbar no-print" style="flex-wrap:wrap;gap:10px 18px"></div>
         <div id="ilearnAS-summary"></div>
         <div class="table-scroll"><table class="admin-table" id="ilearnAS-table" style="display:none">
           <thead><tr><th>#</th><th>Student</th><th>Class</th><th>Lessons done</th><th>Topics completed</th><th>Mastered first time</th><th>Past-paper marks</th><th>XP</th><th>Topic tests</th><th>Homework downloaded</th><th>Last active</th><th></th></tr></thead>
@@ -1314,7 +1310,7 @@
 <script src="live-slots.js?v=4"></script>
 <script src="exam-timetable-data.js?v=4"></script>
 <script src="firebase-config.js?v=20261103e"></script>
-<script type="module" src="firebase-init.js?v=20261211a"></script>
+<script type="module" src="firebase-init.js?v=20261211b"></script>
 <script type="module">
 (function(){
 
@@ -2532,36 +2528,6 @@
     });
   });
   document.getElementById("btn-back-ilearnAS").addEventListener("click", function(){ showTab("ilearnAS"); });
-
-  // ---------------- 11BR end-of-topic exam PDFs: admin release switch ----------------
-  // examConfig/main's "released" map gates the downloadable exam on as.html: a topic stays
-  // hidden from every 11BR student, however far they've progressed, until it is checked here.
-  var EXAMREL_TOPICS = [1, 2, 3, 4, 5, 6, 7, 8];   // the 11BR topics that have a downloadable exam (exams/index.js)
-  var examRel = {};
-  function examRelRender(){
-    var box = document.getElementById("examrel-as-body");
-    box.innerHTML = EXAMREL_TOPICS.map(function(n){
-      return '<label style="display:flex;align-items:center;gap:6px"><input type="checkbox" class="examrel-cb" data-n="' + n + '"' + (examRel["11BR_" + n] ? " checked" : "") + '> Topic ' + n + '</label>';
-    }).join("");
-    Array.prototype.forEach.call(box.querySelectorAll(".examrel-cb"), function(cb){
-      cb.addEventListener("change", function(){
-        var status = document.getElementById("examrel-as-status"), n = Number(cb.dataset.n), on = cb.checked;
-        cb.disabled = true; status.textContent = "Saving…";
-        PQFirebase.setExamReleased("11BR", n, on).then(function(){
-          examRel["11BR_" + n] = on; cb.disabled = false;
-          status.textContent = "Topic " + n + "'s exam is now " + (on ? "released to students." : "hidden from students again.");
-        }).catch(function(err){
-          cb.disabled = false; cb.checked = !on;
-          status.textContent = /permission|denied/i.test((err && (err.code + " " + err.message)) || "") ? "Permission denied. Publish the latest firestore.rules in the Firebase console, then try again." : "Could not save (" + ((err && err.code) || "error") + ").";
-        });
-      });
-    });
-  }
-  (function examRelInit(){
-    if(typeof PQFirebase.examConfigGet !== "function"){ document.getElementById("examrel-as-status").textContent = "This browser has an older cached script - hard refresh and try again."; return; }
-    PQFirebase.examConfigGet().then(function(cfg){ examRel = (cfg && cfg.released) || {}; examRelRender(); })
-      .catch(function(err){ document.getElementById("examrel-as-status").textContent = /permission|denied/i.test((err && (err.code + " " + err.message)) || "") ? "Permission denied. Publish the latest firestore.rules in the Firebase console, then try again." : "Could not load (" + ((err && err.code) || "error") + ")."; });
-  })();
   document.getElementById("filter-class-ilearn12").addEventListener("change", renderILearn12);
   document.getElementById("filter-search-ilearn12").addEventListener("input", renderILearn12);
   function esc12(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }

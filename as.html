@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-VI1MGiHRgG4UQBl77cDJ258f4rdS/z71UWxX34/hM1M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-E/FTQ+gU/SusCt5+C7DAhgf2QtzzLWEM62lqyiA/pww='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <script src="framebust.js?v=20261019j"></script>
 <script src="theme.js?v=20261027a"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -387,7 +387,7 @@
 <script src="as-viz.js?v=20261021a"></script>
 <script src="as-viz-map.js?v=20261021a"></script>
 <script src="firebase-config.js?v=20261103e"></script>
-<script type="module" src="firebase-init.js?v=20261211a"></script>
+<script type="module" src="firebase-init.js?v=20261211b"></script>
 <script src="sub-guard.js?v=2" defer></script>
 <script type="module">
 (function(){
@@ -399,7 +399,6 @@
   ];
   var PROGRESS_KEY = "ilearnAS";
   var preview = false;   // an administrator trying the journey as a student: nothing is saved online
-  var EXAM_RELEASE = {};   // examConfig/main's "released" map, e.g. {"11BR_3": true} -- a topic missing here, or false, stays locked even once a student would otherwise unlock it
   var user = null, st = { learn:{}, days:{}, tests:{}, games:{} };
   var activeTab = 1, current = null, sess = null;
 
@@ -649,13 +648,9 @@
       }
       if(window.EXAMS && EXAMS["11BR"] && EXAMS["11BR"][tn]){
         var ex = EXAMS["11BR"][tn];
-        var released = preview || !!EXAM_RELEASE["11BR_" + tn];
-        var earned = undone === 0 && (!bank || (res && pct(res.s, res.t) >= 50));
-        var exOk = preview || (released && earned);
+        var exOk = preview || (undone === 0 && (!bank || (res && pct(res.s, res.t) >= 50)));
         if(!exOk){
-          var lockMsg = !released ? "This exam has not been released by your teacher yet. Check back later."
-            : (undone ? 'Finish all ' + undone + ' remaining lesson' + (undone === 1 ? '' : 's') + ' in this topic' : 'Take the topic test') + (bank ? ' and score at least 50% in the topic test' : '') + ' to unlock the downloadable exam.' + (res ? ' Your best so far: ' + pct(res.s, res.t) + '%.' : '');
-          h += '<div class="ln-pp" style="opacity:.85"><div><b>\uD83D\uDD12 End-of-topic exam (PDF)</b> <small>(' + ex.marks + ' marks)</small><br><span>' + lockMsg + '</span></div></div>';
+          h += '<div class="ln-pp" style="opacity:.85"><div><b>\uD83D\uDD12 End-of-topic exam (PDF)</b> <small>(' + ex.marks + ' marks)</small><br><span>' + (undone ? 'Finish all ' + undone + ' remaining lesson' + (undone === 1 ? '' : 's') + ' in this topic' : 'Take the topic test') + (bank ? ' and score at least 50% in the topic test' : '') + ' to unlock the downloadable exam.' + (res ? ' Your best so far: ' + pct(res.s, res.t) + '%.' : '') + '</span></div></div>';
         } else
         h += '<div class="ln-pp"><div><b>\uD83D\uDCDD End-of-topic exam (PDF)</b> <small>(' + ex.marks + ' marks, ' + (ex.mins === 90 ? "1 h 30 min" : ex.mins + " min") + ', ' + ex.pages + ' pages)</small><br><span>A paper-style exam made from real Cambridge past-paper questions on this topic. Download, print, solve it by hand, then mark it with the official mark scheme.</span></div><a class="btn btn-primary sm" style="text-decoration:none" href="exams/' + ex.f + '" download target="_blank" rel="noopener">Download PDF</a></div>';
         if(preview && window.EXAMS_MS && EXAMS_MS["11BR"] && EXAMS_MS["11BR"][tn]){
@@ -972,12 +967,7 @@
         st = E.emptyState(); renderJourney();
       });
     }
-    var cfgP = (PQFirebase.examConfigGet ? PQFirebase.examConfigGet() : Promise.resolve(null)).catch(function(){ return null; });
-    Promise.all([loadState(), cfgP]).then(function(r){
-      st = r[0]; EXAM_RELEASE = (r[1] && r[1].released) || {};
-      renderJourney();
-      var m = /[#&]lesson=([^&]+)/.exec(location.hash || ""); if(m){ try { openLesson(decodeURIComponent(m[1])); } catch(e){} }
-    });
+    loadState().then(function(s){ st = s; renderJourney(); var m = /[#&]lesson=([^&]+)/.exec(location.hash || ""); if(m){ try { openLesson(decodeURIComponent(m[1])); } catch(e){} } });
   }
   PQFirebase.onAuthChange(function(u){
     if(!u){ window.location.href = "sample.html?level=as&view=learn"; return; }

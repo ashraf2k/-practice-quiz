@@ -978,23 +978,6 @@ function setExamBlock(uid, course, topicNum, untilMs, reason){
   return updateDoc(doc(db, "users", uid), p).then(function(){ return { uid: uid, course: course, topicNum: Number(topicNum), until: active ? Number(untilMs) : 0 }; });
 }
 
-// Course-wide (not per-student) gate on the downloadable end-of-topic exam PDFs:
-// examConfig/main holds { released: { "<course>_<topicNum>": true, ... } }. A topic
-// missing from the map, or set to a falsy value, stays hidden from students even
-// once they would otherwise unlock it; the admin flips it on when ready. Readable
-// by any signed-in user (so the student-facing page can check it), writable by
-// admins/teachers only (see firestore.rules).
-function examConfigRef(){ return doc(db, "examConfig", "main"); }
-function examConfigGet(){
-  return getDoc(examConfigRef()).then(function(s){ return s.exists() ? s.data() : null; });
-}
-function setExamReleased(course, topicNum, released){
-  var key = String(course) + "_" + Number(topicNum);
-  var p = {};
-  p["released." + key] = !!released;
-  return setDoc(examConfigRef(), p, { merge: true }).then(function(){ return { course: course, topicNum: Number(topicNum), released: !!released }; });
-}
-
 // Admin: create a student account. Uses a SECOND, throw-away Firebase app so
 // the admin stays signed in. The student gets a verification e-mail and can
 // also use "Forgot password" to choose their own password.
@@ -1629,8 +1612,6 @@ window.PQFirebase = {
   setStudentBlocked: setStudentBlocked,
   setIlearnOpenTopics: setIlearnOpenTopics,
   setExamBlock: setExamBlock,
-  examConfigGet: examConfigGet,
-  setExamReleased: setExamReleased,
   adminCreateStudent: adminCreateStudent,
   adminDeleteStudent: adminDeleteStudent,
   googleSignIn: googleSignIn,
