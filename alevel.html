@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-e/Y0u+u6ALaJ1aA5MfUj6zTLxgCjpni6rPz8fJjouUM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-M0a/PZ2CBmlmhM5DLkREirg+ypR6ac3yJcPgvLmtmTo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <script src="framebust.js?v=20261019j"></script>
 <script src="theme.js?v=20261027a"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -205,7 +205,7 @@
 </div>
 
 <script src="exams/index.js?v=20261031a"></script>
-<script src="homework/index.js?v=20261203c"></script>
+<script src="homework/index.js?v=20261212a"></script>
 <script src="pp-index-12.js?v=20261029a"></script>
 <script src="alevel-objectives.js?v=20261019j"></script>
 <script src="learn-helpers.js?v=20261019j"></script>
@@ -778,7 +778,7 @@
     var chk = PQFirebase.checkIsAdmin ? PQFirebase.checkIsAdmin(u.uid) : Promise.resolve(false);
     chk.then(function(adm){
       if(adm){ preview = true; var ms_ = document.createElement("script"); ms_.src = "exams-ms/index.js?v=20261031a"; ms_.onload = ms_.onerror = function(){
-          var hms_ = document.createElement("script"); hms_.src = "homework-ms/index.js?v=20261203c"; hms_.onload = hms_.onerror = function(){ begin(); }; document.head.appendChild(hms_);
+          var hms_ = document.createElement("script"); hms_.src = "homework-ms/index.js?v=20261212a"; hms_.onload = hms_.onerror = function(){ begin(); }; document.head.appendChild(hms_);
         }; document.head.appendChild(ms_); return; }
       $("view-wait").innerHTML = '<p class="ln-notice">The A Level iLearn journey is for class 12BR.</p><p style="text-align:center"><a class="link-btn" href="quiz.html">← Back to practice</a></p>';
       show("view-wait");
