@@ -427,6 +427,11 @@
   body.is-collab .mg-row-actions, body.is-collab #mg-add-toggle, body.is-collab .mg-bulk, body.is-collab #gr-new-toggle, body.is-collab #gr-req-table .mg-row-actions, body.is-collab #gr-table .mg-row-actions, body.is-collab #gr-mig-go, body.is-collab #mg-all, body.is-collab #mg-table input[type=checkbox]{ display:none !important; }
   body:not(.is-admin) .mg-role{ pointer-events:none; opacity:.7; }
   body:not(.is-admin) [data-tab="roleHistory"]{ display:none !important; }
+  /* Lesson plans: an outside link, admins only */
+  .lp-link{ display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; padding:8px 12px; min-height:36px; border-radius:8px; font-size:13.5px; font-weight:500; color:var(--ink); text-decoration:none; }
+  .lp-link:hover{ background:var(--bg); }
+  .lp-link:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
+  body:not(.is-admin) .lp-link{ display:none !important; }
   .ro-note{ display:none; padding:8px 12px; border-radius:10px; background:var(--diff-moderate-bg); border:1px solid var(--diff-moderate); font-size:13px; margin-bottom:10px; }
   body.is-collab .ro-note{ display:block; }
   /* ---- Manage students ---- */
@@ -581,6 +586,7 @@
           <button class="admin-tab" data-tab="isolve">iSolve</button>
           <button class="admin-tab" data-tab="syllabus">Syllabus report</button>
           <button class="admin-tab" data-tab="students">Quiz log</button>
+          <a class="lp-link" href="https://claude.ai/artifact/2jGBdS51DXWSNsmuAo9Rfg" target="_blank" rel="noopener">Lesson plans <span aria-hidden="true">↗</span></a>
         </div>
         <div class="tab-group"><span class="tab-glabel">Communication</span>
           <button class="admin-tab" data-tab="feedback">Feedback</button>
