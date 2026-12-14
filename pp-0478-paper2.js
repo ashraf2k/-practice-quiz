@@ -75,23 +75,7 @@
 
   /* ---------- Topic 9: Databases ---------- */
   var q9 = Q("PP2-9", "7", "Designing and querying the WATERFOWL database table",
-    "A database table WATERFOWL stores some details of a range of birds found in the UK that live on or near water. The length and wingspan dimensions are in centimetres and the typical lifespan is in years.\n\n" +
-    "Species              Family  Length  Wingspan  CoastalHabitat  Lifespan\n" +
-    "Barnacle goose        Goose    63.5    130.0     FALSE           14\n" +
-    "Bewick's swan         Swan    120.2    190.5     TRUE             8\n" +
-    "Brent goose           Goose    58.0     94.3     TRUE            11\n" +
-    "Canada goose          Goose    78.5    160.0     FALSE            6\n" +
-    "Eider                 Duck     58.0     94.5     TRUE             8\n" +
-    "Goldeneye             Duck     44.5     72.1     TRUE             6\n" +
-    "Goosander             Duck     63.3     90.0     TRUE             7\n" +
-    "Long-tailed duck      Duck     44.0     76.6     TRUE             5\n" +
-    "Mallard               Duck     59.7     90.8     FALSE            3\n" +
-    "Mute swan             Swan    150.0    220.2     FALSE           10\n" +
-    "Pink-footed goose     Goose    69.6    150.0     TRUE             8\n" +
-    "Pintail               Duck     60.0     88.6     TRUE             3\n" +
-    "Smew                  Duck     41.5     62.1     FALSE            7\n" +
-    "White-fronted goose   Goose    71.5    140.0     FALSE            6\n" +
-    "Whooper swan          Swan    150.0    230.0     TRUE             9",
+    "A database table WATERFOWL stores some details of a range of birds found in the UK that live on or near water. The length and wingspan dimensions are in centimetres and the typical lifespan is in years.",
     [ { id: "a", label: "(a)", text: "State the purpose of a primary key in a database table.", marks: 1, lines: 2 },
       { id: "b", label: "(b)", text: "Complete the table below, giving one field from WATERFOWL that is most likely to use each data type. Each field must be different.\n\nBoolean: .....\nInteger: .....\nReal: .....\nText: .....", marks: 2, lines: 5 },
       { id: "c", label: "(c)", text: "Give the output produced by this SQL statement:\n\nSELECT Species, Length, Wingspan\nFROM WATERFOWL\nWHERE Family = \"Swan\"\nORDER BY Lifespan;", marks: 3, lines: 5 },
@@ -107,6 +91,27 @@
       { q: "7(d)", lead: "One mark per correct line, max four.", ans: ["SELECT Species, Family, Lifespan", "FROM WATERFOWL", "WHERE Lifespan >= 10 ORDER BY Species;"], marks: "4" } ],
     "(a) A primary key guarantees every record can be told apart. (b) CoastalHabitat is TRUE/FALSE so Boolean; Lifespan is a whole number so Integer; Length/Wingspan have decimals so Real; Species/Family are words so Text. (c) The WHERE clause keeps only the three swans, and ORDER BY Lifespan sorts them 8, 9, 10: Bewick's swan, Whooper swan, Mute swan. (d) SELECT the three named columns, FROM the table, WHERE Lifespan is 10 or more, ORDER BY Species.",
     C22);
+  q9.table = {
+    headers: ["Species", "Family", "Length", "Wingspan", "CoastalHabitat", "Lifespan"],
+    numCols: [2, 3, 5],
+    rows: [
+      ["Barnacle goose", "Goose", "63.5", "130.0", "FALSE", 14],
+      ["Bewick's swan", "Swan", "120.2", "190.5", "TRUE", 8],
+      ["Brent goose", "Goose", "58.0", "94.3", "TRUE", 11],
+      ["Canada goose", "Goose", "78.5", "160.0", "FALSE", 6],
+      ["Eider", "Duck", "58.0", "94.5", "TRUE", 8],
+      ["Goldeneye", "Duck", "44.5", "72.1", "TRUE", 6],
+      ["Goosander", "Duck", "63.3", "90.0", "TRUE", 7],
+      ["Long-tailed duck", "Duck", "44.0", "76.6", "TRUE", 5],
+      ["Mallard", "Duck", "59.7", "90.8", "FALSE", 3],
+      ["Mute swan", "Swan", "150.0", "220.2", "FALSE", 10],
+      ["Pink-footed goose", "Goose", "69.6", "150.0", "TRUE", 8],
+      ["Pintail", "Duck", "60.0", "88.6", "TRUE", 3],
+      ["Smew", "Duck", "41.5", "62.1", "FALSE", 7],
+      ["White-fronted goose", "Goose", "71.5", "140.0", "FALSE", 6],
+      ["Whooper swan", "Swan", "150.0", "230.0", "TRUE", 9]
+    ]
+  };
   P.paper("9", "Databases", [q9], 2);
 
   /* ---------- Topic 10: Boolean logic ---------- */

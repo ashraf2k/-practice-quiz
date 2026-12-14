@@ -17,11 +17,32 @@ window.PP = (function(){
     ".pp-opt{display:flex;gap:10px;align-items:center;margin:5px 0;padding:6px 10px;border:1.5px solid var(--ink,#222);border-radius:4px;cursor:pointer;font-size:15px;background:transparent;color:inherit;width:100%;text-align:left;font-family:inherit}" +
     ".pp-opt .bx{width:22px;height:22px;border:2px solid var(--ink,#222);display:inline-flex;align-items:center;justify-content:center;font:700 16px system-ui}.pp-opt.on{background:var(--accent-tint,#eef4ff);border-color:var(--accent,#2563eb)}" +
     ".pp-ms{margin:14px 0;overflow-x:auto;font-family:system-ui,sans-serif}.pp-ms h4{margin:0 0 6px}.pp-ms table{border-collapse:collapse;width:100%;font-size:13px}.pp-ms th,.pp-ms td{border:1px solid var(--line,#bbb);padding:6px 8px;vertical-align:top;text-align:left}.pp-ms th{background:var(--bg,#f3f4f6)}" +
-    ".pp-ms ul{margin:3px 0;padding-left:18px}.pp-ms .src{font-size:11.5px;color:var(--muted,#555);margin-top:6px}";
+    ".pp-ms ul{margin:3px 0;padding-left:18px}.pp-ms .src{font-size:11.5px;color:var(--muted,#555);margin-top:6px}" +
+    ".pp-qtable{margin:0 0 12px;overflow-x:auto}.pp-qtable table{border-collapse:collapse;width:100%;font-size:14.5px;font-family:system-ui,sans-serif}" +
+    ".pp-qtable th,.pp-qtable td{border:1px solid var(--ink,#222);padding:5px 10px;text-align:left;white-space:nowrap}.pp-qtable th{background:var(--bg,#f3f4f6);font-weight:700}" +
+    ".pp-qtable td.num,.pp-qtable th.num{text-align:right}";
   document.head.appendChild(css);
   function el(t, c, h){ var e = document.createElement(t); if(c) e.className = c; if(h != null) e.innerHTML = h; return e; }
   function esc(s){ return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
   function clearOld(){ var o = document.getElementById("pp-box"); if(o) o.remove(); var m = document.getElementById("pp-ms"); if(m) m.remove(); }
+  // a question's stem can carry a data table (q.table = { headers:[...], rows:[[...],...], numCols:[idx,...] })
+  // shown as a proper aligned HTML table instead of space-padded text.
+  function qTable(t){
+    var wrap = el("div", "pp-qtable"), tbl = el("table"), numCols = {};
+    (t.numCols || []).forEach(function(i){ numCols[i] = 1; });
+    if(t.headers){
+      var thead = el("thead"), hr = el("tr");
+      t.headers.forEach(function(h, i){ hr.appendChild(el("th", numCols[i] ? "num" : null, esc(h))); });
+      thead.appendChild(hr); tbl.appendChild(thead);
+    }
+    var tbody = el("tbody");
+    (t.rows || []).forEach(function(r){
+      var tr = el("tr");
+      r.forEach(function(v, i){ var td = el("td", numCols[i] ? "num" : null, esc(v)); tr.appendChild(td); });
+      tbody.appendChild(tr);
+    });
+    tbl.appendChild(tbody); wrap.appendChild(tbl); return wrap;
+  }
 
   function render(q, answerField, qPrompt, paper){
     clearOld(); active = !!q.parts; texts = {}; ticks = {};
@@ -30,6 +51,7 @@ window.PP = (function(){
     var box = el("div", "pp-box"); box.id = "pp-box";
     box.appendChild(el("div", "pp-head", "<span>" + esc(q.paperLabel || "Cambridge IGCSE Computer Science 0478") + "</span><span>Question " + esc(q.no || "") + " · [" + q.marks + " marks]</span>"));
     if(q.stem){ box.appendChild(el("p", "pp-stem", esc(q.stem))); }
+    if(q.table){ box.appendChild(qTable(q.table)); }
     q.parts.forEach(function(p){
       var part = el("div", "pp-part"), row = el("div", "pp-q");
       row.appendChild(el("span", "pp-lab", esc(p.label || "")));
