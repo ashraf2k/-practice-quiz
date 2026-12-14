@@ -43,7 +43,8 @@
       ".wt-ans{white-space:pre-wrap;margin:6px 0;padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}" +
       ".wt-pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:800;margin-right:6px;background:var(--accent-tint);border:1px solid var(--line)}" +
       ".wt-bar{height:8px;border-radius:6px;background:var(--line);overflow:hidden;min-width:70px}.wt-bar i{display:block;height:100%;background:var(--accent)}" +
-      "tr.wt-low50 td{background:#fef2f2}";
+      "tr.wt-low50 td{background:#fee2e2}" +
+      "tr.wt-high95 td{background:#dcfce7}";
     document.head.appendChild(s);
   }
 
@@ -272,22 +273,23 @@
       });
       body.appendChild(tiles);
       var wrap = el("div", "table-scroll"), t = el("table", "admin-table"), th = el("thead"), hr = el("tr");
-      var heads = ["Student", "Class", "Lessons done (all units)", "Completion"]; UNITS.forEach(function(u){ heads.push(u.title); }); heads = heads.concat(["Total mark (all units)", "Rating", "Last active", ""]);
+      var heads = ["Student", "Rating", "Class", "Lessons done (all units)", "Completion"]; UNITS.forEach(function(u){ heads.push(u.title); }); heads = heads.concat(["Total mark (all units)", "Last active", ""]);
       heads.forEach(function(h){ hr.appendChild(el("th", null, h)); }); th.appendChild(hr); t.appendChild(th);
       var tbd = el("tbody");
       list.forEach(function(r){
         var tr = el("tr"); var s = r.st;
+        var pc = s.maxMarks ? pctOf(s.right, s.maxMarks) : null, rl = !s.last ? "Not started" : pc >= 90 ? "Excellent" : pc >= 80 ? "Secure" : pc >= 70 ? "Improving" : pc >= 50 ? "Developing" : "Struggling";
         var tn = el("td"); tn.appendChild(el("div", null, r.u.name || "(no name)")); var em = el("div", null, r.u.email); em.style.cssText = "font-size:11.5px;color:var(--muted)"; tn.appendChild(em); tr.appendChild(tn);
+        var rt = el("td"); var chip = el("span", null, rl); chip.style.cssText = "display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;background:" + ({ Excellent: "#0f766e", Secure: "#16a34a", Improving: "#0ea5e9", Developing: "#f59e0b", Struggling: "#dc2626" }[rl] || "#94a3b8"); rt.appendChild(chip); tr.appendChild(rt);
         tr.appendChild(el("td", null, r.u.className));
         var td = el("td"); td.appendChild(el("div", null, s.done + " / " + s.total)); var bar = el("div", "wt-bar"), i = el("i"); i.style.width = pctOf(s.done, s.total) + "%"; bar.appendChild(i); td.appendChild(bar); tr.appendChild(td);
         tr.appendChild(el("td", null, pctOf(s.done, s.total) + "%"));
         UNITS.forEach(function(u){ var x = s.byUnit[u.key]; tr.appendChild(el("td", null, x.done + " / " + x.total)); });
         tr.appendChild(el("td", null, s.maxMarks ? s.right + " / " + s.maxMarks + " (" + pctOf(s.right, s.maxMarks) + "%)" : "-"));
-        var rt = el("td"), pc = s.maxMarks ? pctOf(s.right, s.maxMarks) : null, rl = !s.last ? "Not started" : pc >= 90 ? "Excellent" : pc >= 80 ? "Secure" : pc >= 70 ? "Improving" : pc >= 50 ? "Developing" : "Struggling";
-        var chip = el("span", null, rl); chip.style.cssText = "display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;background:" + ({ Excellent: "#0f766e", Secure: "#16a34a", Improving: "#0ea5e9", Developing: "#f59e0b", Struggling: "#dc2626" }[rl] || "#94a3b8"); rt.appendChild(chip); tr.appendChild(rt);
         tr.appendChild(el("td", null, fmt(s.last)));
         var ta = el("td"), b = el("button", "btn btn-secondary", "View"); b.type = "button"; b.disabled = !s.last; b.addEventListener("click", function(){ detail(r); }); ta.appendChild(b); tr.appendChild(ta);
         if(pc != null && pc < 50) tr.className = "wt-low50";
+        else if(pc != null && pc >= 95) tr.className = "wt-high95";
         tbd.appendChild(tr);
       });
       t.appendChild(tbd); wrap.appendChild(t); body.appendChild(wrap);
