@@ -42,7 +42,8 @@
       ".wt-t{margin:12px 0;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.wt-t>b:first-child{display:block;margin-bottom:4px}" +
       ".wt-ans{white-space:pre-wrap;margin:6px 0;padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}" +
       ".wt-pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:800;margin-right:6px;background:var(--accent-tint);border:1px solid var(--line)}" +
-      ".wt-bar{height:8px;border-radius:6px;background:var(--line);overflow:hidden;min-width:70px}.wt-bar i{display:block;height:100%;background:var(--accent)}";
+      ".wt-bar{height:8px;border-radius:6px;background:var(--line);overflow:hidden;min-width:70px}.wt-bar i{display:block;height:100%;background:var(--accent)}" +
+      "tr.wt-low50 td{background:#fef2f2}";
     document.head.appendChild(s);
   }
 
@@ -286,6 +287,7 @@
         var chip = el("span", null, rl); chip.style.cssText = "display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;background:" + ({ Excellent: "#0f766e", Secure: "#16a34a", Improving: "#0ea5e9", Developing: "#f59e0b", Struggling: "#dc2626" }[rl] || "#94a3b8"); rt.appendChild(chip); tr.appendChild(rt);
         tr.appendChild(el("td", null, fmt(s.last)));
         var ta = el("td"), b = el("button", "btn btn-secondary", "View"); b.type = "button"; b.disabled = !s.last; b.addEventListener("click", function(){ detail(r); }); ta.appendChild(b); tr.appendChild(ta);
+        if(pc != null && pc < 50) tr.className = "wt-low50";
         tbd.appendChild(tr);
       });
       t.appendChild(tbd); wrap.appendChild(t); body.appendChild(wrap);
