@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-o7fcmAdLDfnm6EPQpP+lBl1hKmOUm5RpF2XcAUJmB3g='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-uGJs0E6KmYCsg/JRmWLdraPzst/zgVtWeKLfIqOkhkk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <script src="framebust.js?v=20261019j"></script>
 <script src="theme.js?v=20261027a"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -32,6 +32,10 @@
       <p id="header-sub">Log in to begin.</p>
     </div>
   </header>
+
+  <p id="header-pp-link" class="hidden" style="margin:-8px 0 14px;text-align:right">
+    <a class="link-btn" href="past-papers.html">📄 Past papers</a>
+  </p>
 
   <!-- ============ FINISH GOOGLE SIGN-UP ============ -->
   <section id="screen-profile" class="card hidden">
@@ -149,6 +153,32 @@
         <span class="hub-title">My exam timetable &middot; May/June 2027</span>
         <span class="hub-desc">Choose your IGCSE subjects and see every paper with its code, variant, session and time, plus a live countdown to your first exam.</span>
         <span class="hub-meta" id="hub-tt-meta">Build your timetable &middot; add it to your phone Home screen</span>
+      </a>
+      <a class="hub-card hidden" id="hub-pp" href="past-papers.html" style="grid-column:1/-1">
+        <svg viewBox="0 0 360 110" role="img" aria-label="A stack of exam papers with a mark scheme checked off" style="width:100%;height:auto;border-radius:12px;background:var(--accent-tint)">
+          <g>
+            <rect x="214" y="18" width="92" height="74" rx="4" fill="#dbe3ee" stroke="#5b6b85" stroke-width="2" transform="rotate(7 260 55)"/>
+            <rect x="204" y="14" width="92" height="74" rx="4" fill="#eef2f8" stroke="#5b6b85" stroke-width="2" transform="rotate(-3 250 51)"/>
+            <rect x="196" y="12" width="92" height="74" rx="4" fill="#ffffff" stroke="#33415c" stroke-width="2.2"/>
+            <g stroke="#33415c" stroke-width="2.4" stroke-linecap="round">
+              <line x1="210" y1="30" x2="272" y2="30"/>
+              <line x1="210" y1="40" x2="272" y2="40"/>
+              <line x1="210" y1="50" x2="256" y2="50"/>
+            </g>
+            <g stroke="#9aa6ba" stroke-width="2" stroke-linecap="round">
+              <line x1="210" y1="64" x2="272" y2="64"/>
+              <line x1="210" y1="74" x2="250" y2="74"/>
+            </g>
+          </g>
+          <g transform="translate(80 55)">
+            <circle r="30" fill="#e6f4ef" stroke="#1d7a6b" stroke-width="2.5"/>
+            <path d="M-13 1l9 10 18-22" fill="none" stroke="#1d7a6b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <circle cx="252" cy="34" r="3" fill="#c23b3b"/>
+        </svg>
+        <span class="hub-title">Past papers &middot; Cambridge IGCSE 0478</span>
+        <span class="hub-desc">Every real question paper and mark scheme Cambridge has published since 2023. Sit one under timed conditions, then mark it straight after.</span>
+        <span class="hub-meta">2023 &ndash; 2026 &middot; question papers &amp; mark schemes</span>
       </a>
       <a class="hub-card hidden" id="hub-sci" href="science-exam.html" style="grid-column:1/-1">
         <svg viewBox="0 0 360 110" role="img" aria-label="Biology leaf, chemistry flask and physics atom" style="width:100%;height:auto;border-radius:12px;background:var(--accent-tint)">
@@ -2507,6 +2537,7 @@
       return;
     }
     state.currentUser = user;
+    document.getElementById("header-pp-link").classList.toggle("hidden", !/^10BR/i.test(window.PQ_LEGACY_CLASS(String(user.class || ""))));
     if(isBR(user) && !/solve/.test(window.location.hash) && !/[?&]topic=/.test(window.location.search)) showHub(); else goToStartScreen();
   }
 
@@ -2529,6 +2560,7 @@
     document.getElementById("hub-greeting").textContent = "Hi " + user.name + " — " + user.class;
     document.getElementById("hub-acct").textContent = acctBadge(user.sub);
     document.getElementById("hub-sci").classList.toggle("hidden", !isSciUser(user));
+    document.getElementById("hub-pp").classList.toggle("hidden", !/^10BR/i.test(window.PQ_LEGACY_CLASS(String(user.class || ""))));
     var showTT = isSciUser(user) || /^10BR/i.test(window.PQ_LEGACY_CLASS(String(user.class || "")));
     document.getElementById("hub-tt").classList.toggle("hidden", !showTT);
     if(showTT && window.PQ_hubTT) window.PQ_hubTT(user);

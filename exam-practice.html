@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-3BJDLSA65W8WTFT4I7l3Y/3Ilhlr+ld1NRNkGMifBXE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-SWPv1/bFrz/PC2YbAtSuCXLTB360ljRsfmHXRQyr2fA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <script src="framebust.js?v=20261019j"></script>
 <script src="theme.js?v=20261027a"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -37,6 +37,7 @@
       <h1 id="header-title">Topical Exam Practice</h1>
       <p id="header-sub">Loading…</p>
     </div>
+    <p id="header-pp-link" class="hidden" style="margin-left:auto;font-size:13px"><a class="link-btn" href="past-papers.html">📄 Past papers</a></p>
   </header>
 
   <!-- ============ LOADING / NOT SIGNED IN ============ -->
@@ -1460,6 +1461,8 @@
   function initForUser(user, previewAll){
     state.currentUser = user;
     PREVIEW = !!previewAll;
+    var ppLink = document.getElementById("header-pp-link");
+    if(ppLink) ppLink.classList.toggle("hidden", !/^10BR/i.test(window.PQ_LEGACY_CLASS ? window.PQ_LEGACY_CLASS(String(user.class || "")) : String(user.class || "")));
     var choices = previewAll ? Object.keys(EXAM_PAPERS).map(function(k){ return { key: k, label: EXAM_PAPERS[k].title }; }) : examPaperChoicesForClass(user.class);
 
     if(choices.length === 0){
