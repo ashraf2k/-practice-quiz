@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-uurAYcf01WFerzI4gTz2Q0V+nkLX+eEPgtQcsKpY5Es='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<script src="framebust.js?v=20261019j"></script>
+<script src="theme.js?v=20261027a"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="theme-color" content="#146C6A" />
+<link rel="icon" href="icons/icon-192.png" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<title>Past Papers</title>
+<link rel="stylesheet" href="shared.css?v=20261114a" />
+<style>
+  /* ---- Past papers: a year-ordered document archive ------------------
+     Display type is Georgia (serif, installed everywhere, no external
+     font load needed under this site's CSP) used only for the year
+     numerals and session titles -- a quiet nod to "official document"
+     without touching the system-sans UI used everywhere else on the
+     site. Everything else -- color, spacing units -- comes straight
+     from theme.css custom properties so dark/light/sepia all still work. */
+
+  #screen-main{ padding:0; background:transparent; border:0; box-shadow:none; }
+
+  .pp-head{ padding:4px 2px 22px; border-bottom:1px solid var(--line); }
+  .pp-head p{ margin:10px 0 0; color:var(--muted); max-width:62ch; line-height:1.55; }
+
+  .pp-yearnav{ position:sticky; top:0; z-index:5; display:flex; gap:26px; flex-wrap:wrap;
+    padding:14px 2px; margin-bottom:6px; background:var(--bg); border-bottom:1px solid var(--line); }
+  .pp-yearnav a{ font-family:Georgia,"Iowan Old Style",Palatino,serif; font-size:15px; color:var(--muted);
+    text-decoration:none; padding-bottom:4px; border-bottom:2px solid transparent; }
+  .pp-yearnav a:hover, .pp-yearnav a:focus-visible{ color:var(--ink); border-bottom-color:var(--line); }
+  .pp-yearnav a.current{ color:var(--ink); border-bottom-color:var(--accent); }
+
+  .pp-year{ display:grid; grid-template-columns:104px 1fr; gap:6px 28px; padding:34px 0; border-top:1px solid var(--line); }
+  .pp-year:first-of-type{ border-top:none; }
+  .pp-year-num{ font-family:Georgia,"Iowan Old Style",Palatino,serif; font-weight:400;
+    font-size:46px; line-height:1; color:var(--muted); letter-spacing:-.01em; }
+  .pp-year-count{ grid-column:1; font-size:12px; color:var(--muted); margin-top:6px; }
+
+  .pp-session + .pp-session{ margin-top:30px; padding-top:30px; border-top:1px dashed var(--line); }
+  .pp-session h2{ margin:0 0 14px; font-family:Georgia,"Iowan Old Style",Palatino,serif;
+    font-weight:400; font-size:21px; color:var(--ink); }
+
+  .pp-table{ width:100%; border-collapse:collapse; font-size:14.5px; }
+  .pp-table tr.pp-paperhead td{ padding:14px 0 7px; font-style:italic; color:var(--muted); font-size:13.5px; border-top:1px solid var(--line); }
+  .pp-table tr.pp-paperhead:first-child td{ border-top:none; padding-top:0; }
+  .pp-table tr.pp-row td{ padding:7px 0; border-bottom:1px solid var(--line); }
+  .pp-table tr.pp-row:last-child td{ border-bottom:none; }
+  .pp-table td.pp-v{ width:54px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .pp-table td.pp-links{ text-align:right; white-space:nowrap; }
+  .pp-table a{ color:var(--accent); font-weight:600; text-decoration:none; padding:4px 2px; }
+  .pp-table a:hover, .pp-table a:focus-visible{ text-decoration:underline; }
+  .pp-table a + a, .pp-table a + .pp-ms-missing{ margin-left:18px; }
+  .pp-table .pp-ms-missing{ color:var(--muted); font-weight:400; font-style:italic; }
+
+  .pp-extra{ margin:12px 0 0; font-size:13.5px; color:var(--muted); }
+  .pp-extra a{ color:var(--accent); font-weight:600; text-decoration:none; }
+  .pp-extra a:hover{ text-decoration:underline; }
+
+  .pp-notice{ border:1px solid var(--line); border-left:5px solid var(--diff-moderate); background:var(--diff-moderate-bg); border-radius:10px; padding:14px 16px; margin:12px 0; }
+
+  @media (max-width:640px){
+    .pp-year{ grid-template-columns:1fr; gap:2px; padding:26px 0; }
+    .pp-year-num{ font-size:28px; }
+    .pp-year-count{ grid-column:1; margin:0 0 12px; }
+    .pp-table td.pp-links{ text-align:left; }
+    .pp-table a + a, .pp-table a + .pp-ms-missing{ margin-left:0; margin-right:18px; }
+    .pp-yearnav{ gap:18px; }
+  }
+</style>
+<link rel="stylesheet" href="theme.css?v=20261027a" />
+</head>
+<body>
+<div class="wrap" id="wrap">
+
+  <header class="top">
+    <a class="logo-link" href="index.html" aria-label="iLearnCS home"><img class="logo-img" src="logo.png" alt="iLearnCS"></a>
+    <div><h1>Past Papers</h1><p id="header-sub">Cambridge IGCSE Computer Science 0478</p></div>
+  </header>
+
+  <section id="screen-loading" class="card"><p class="cohort-note">Checking your sign-in&hellip;</p></section>
+
+  <section id="screen-locked" class="card hidden">
+    <p class="pp-notice" id="locked-note"></p>
+  </section>
+
+  <section id="screen-main" class="hidden">
+    <div class="pp-head">
+      <p>Every series Cambridge has published since 2023, question papers and mark schemes together, so you can sit a paper under timed conditions and mark it straight after.</p>
+    </div>
+    <nav class="pp-yearnav" id="year-nav" aria-label="Jump to a year"></nav>
+    <div id="series-list"></div>
+  </section>
+
+  <p style="text-align:center;margin-top:10px"><a class="link-btn" href="learn.html">&larr; Back to my journey</a></p>
+
+</div>
+
+<script src="past-papers/index.js?v=20261216a"></script>
+<script src="firebase-config.js?v=20261103e"></script>
+<script type="module" src="firebase-init.js?v=20261216a"></script>
+<script src="sub-guard.js?v=2" defer></script>
+<script type="module">
+(function(){
+  "use strict";
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
+  var SCREENS = ["loading", "locked", "main"];
+  function show(n){ SCREENS.forEach(function(s){ $("screen-" + s).classList.toggle("hidden", s !== n); }); }
+
+  var PAPER_TITLE = { "1": "Paper 1 &middot; Computer Systems", "2": "Paper 2 &middot; Algorithms, Programming and Logic" };
+
+  function sessionYear(s){
+    var m = /(\d{4})\s*$/.exec(String(s.label || ""));
+    if(m) return m[1];
+    return "20" + String(s.series || "").slice(-2);
+  }
+
+  function renderSeries(){
+    var list = (window.PAST_PAPERS && PAST_PAPERS["0478"]) || [];
+
+    // Group the (already newest-first) flat series list into year buckets,
+    // keeping each year's own sessions in their existing newest-first order.
+    var years = [], byYear = {};
+    list.forEach(function(s){
+      var y = sessionYear(s);
+      if(!byYear[y]){ byYear[y] = []; years.push(y); }
+      byYear[y].push(s);
+    });
+    years.sort(function(a, b){ return b - a; });
+
+    var nav = "";
+    var h = "";
+    years.forEach(function(y, i){
+      nav += '<a href="#y' + y + '"' + (i === 0 ? ' class="current"' : "") + '>' + y + "</a>";
+
+      h += '<section class="pp-year" id="y' + y + '">';
+      h += '<div class="pp-year-num">' + y + "</div>";
+      h += '<div class="pp-year-count">' + byYear[y].length + " series</div>";
+      h += '<div class="pp-year-body">';
+      byYear[y].forEach(function(s){
+        h += '<article class="pp-session"><h2>' + esc(s.label) + "</h2>";
+        h += '<table class="pp-table"><tbody>';
+        ["1", "2"].forEach(function(pn){
+          var variants = s.papers && s.papers[pn];
+          if(!variants || !Object.keys(variants).length) return;
+          h += '<tr class="pp-paperhead"><td colspan="2">' + PAPER_TITLE[pn] + "</td></tr>";
+          Object.keys(variants).sort().forEach(function(v){
+            var files = variants[v];
+            h += '<tr class="pp-row"><td class="pp-v">' + esc(v) + '</td><td class="pp-links">';
+            if(files.qp) h += '<a href="past-papers/0478/' + esc(files.qp) + '" target="_blank" rel="noopener">Question paper</a>';
+            h += files.ms
+              ? '<a href="past-papers/0478/' + esc(files.ms) + '" target="_blank" rel="noopener">Mark scheme</a>'
+              : '<span class="pp-ms-missing">Mark scheme not yet released</span>';
+            h += "</td></tr>";
+          });
+        });
+        h += "</tbody></table>";
+        if(s.er || s.gt){
+          var bits = [];
+          if(s.er) bits.push('<a href="past-papers/0478/' + esc(s.er) + '" target="_blank" rel="noopener">examiner report</a>');
+          if(s.gt) bits.push('<a href="past-papers/0478/' + esc(s.gt) + '" target="_blank" rel="noopener">grade thresholds</a>');
+          h += '<p class="pp-extra">Also available: ' + bits.join(" and ") + ".</p>";
+        }
+        h += "</article>";
+      });
+      h += "</div></section>";
+    });
+
+    $("year-nav").innerHTML = nav;
+    $("series-list").innerHTML = h || '<p class="cohort-note">No past papers are available yet.</p>';
+  }
+
+  function initForUser(u){
+    var cls = window.PQ_LEGACY_CLASS ? window.PQ_LEGACY_CLASS(String(u.class || "")) : String(u.class || "");
+    var is10BR = /^10BR/i.test(cls);
+    var adm = (window.PQFirebase && PQFirebase.checkIsAdmin) ? PQFirebase.checkIsAdmin(u.uid).catch(function(){ return false; }) : Promise.resolve(false);
+    adm.then(function(isAdmin){
+      if(!is10BR && !isAdmin){
+        $("locked-note").innerHTML = "This past papers page is for 10BR (IGCSE) students.<br><br><a class=\"btn btn-primary\" href=\"quiz.html\" style=\"text-decoration:none\">Back to practice</a>";
+        show("locked");
+        return;
+      }
+      renderSeries();
+      show("main");
+      wireYearNav();
+    });
+  }
+
+  function wireYearNav(){
+    var links = Array.prototype.slice.call(document.querySelectorAll("#year-nav a"));
+    var sections = links.map(function(a){ return document.getElementById(a.getAttribute("href").slice(1)); });
+    if(!links.length || typeof IntersectionObserver === "undefined") return;
+    var navH = (document.getElementById("year-nav").offsetHeight || 0) + 10;
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(!en.isIntersecting) return;
+        var idx = sections.indexOf(en.target);
+        if(idx < 0) return;
+        links.forEach(function(a){ a.classList.remove("current"); });
+        links[idx].classList.add("current");
+      });
+    }, { rootMargin: "-" + navH + "px 0px -70% 0px", threshold: 0 });
+    sections.forEach(function(sec){ if(sec) io.observe(sec); });
+  }
+
+  PQFirebase.onAuthChange(function(u){
+    if(!u){ window.location.href = "quiz.html"; return; }
+    initForUser(u);
+  });
+})();
+</script>
+</body>
+</html>
