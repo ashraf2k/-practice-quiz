@@ -561,6 +561,15 @@ service cloud.firestore {
       allow create, update, delete: if canWrite();
     }
 
+    // Site-wide (not per-student) switch that reveals a mock exam which
+    // otherwise defaults to admin-only, e.g. examVisibility/11BR_t1-3.
+    // Readable by any signed-in user (the lesson page checks it before
+    // showing the download link); writable only by an admin/teacher.
+    match /examVisibility/{key} {
+      allow get: if signedIn();
+      allow create, update, delete: if canWrite();
+    }
+
     // Public "slot is taken" markers: no names, so students cannot see each other.
     match /tuitionTaken/{slotKey} {
       allow get, list: if signedIn();

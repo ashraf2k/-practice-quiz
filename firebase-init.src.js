@@ -978,6 +978,24 @@ function setExamBlock(uid, course, topicNum, untilMs, reason){
   return updateDoc(doc(db, "users", uid), p).then(function(){ return { uid: uid, course: course, topicNum: Number(topicNum), until: active ? Number(untilMs) : 0 }; });
 }
 
+// Site-wide (not per-student) visibility switch for a mock exam that
+// otherwise defaults to admin-only -- e.g. a combined multi-topic exam
+// added outside the normal one-exam-per-topic structure. examVisibility/{key}
+// is readable by every signed-in user (so the lesson page can check it) and
+// writable only by an admin/teacher (see firestore.rules). key is a short,
+// stable id such as "11BR_t1-3".
+function getExamVisibility(key){
+  if(!key) return Promise.resolve(false);
+  return getDoc(doc(db, "examVisibility", String(key))).then(function(s){
+    return !!(s.exists() && s.data().visible === true);
+  }, function(){ return false; });
+}
+function setExamVisibility(key, visible){
+  if(!key) return Promise.reject(new Error("Missing exam key."));
+  return setDoc(doc(db, "examVisibility", String(key)), { visible: !!visible, updatedAt: serverTimestamp() }, { merge: true })
+    .then(function(){ return { key: String(key), visible: !!visible }; });
+}
+
 // Admin: create a student account. Uses a SECOND, throw-away Firebase app so
 // the admin stays signed in. The student gets a verification e-mail and can
 // also use "Forgot password" to choose their own password.
@@ -1612,6 +1630,8 @@ window.PQFirebase = {
   setStudentBlocked: setStudentBlocked,
   setIlearnOpenTopics: setIlearnOpenTopics,
   setExamBlock: setExamBlock,
+  getExamVisibility: getExamVisibility,
+  setExamVisibility: setExamVisibility,
   adminCreateStudent: adminCreateStudent,
   adminDeleteStudent: adminDeleteStudent,
   googleSignIn: googleSignIn,

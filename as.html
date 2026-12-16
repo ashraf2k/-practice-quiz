@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-g7mkB/rm31MatO6kGTmb+/tWx2vNGPWYjJhz4IFab54='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-Julti+TpO1rkCsDj1W8w29Dashtk9tBHEVV9iGUYIHE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <script src="framebust.js?v=20261019j"></script>
 <script src="theme.js?v=20261027a"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -351,7 +351,7 @@
   <section id="view-wait" class="card"><p class="ln-notice">Loading your journey…</p></section>
 </div>
 
-<script src="exams/index.js?v=20261031a"></script>
+<script src="exams/index.js?v=20261216a"></script>
 <script src="homework/index.js?v=20261212a"></script>
 <script src="pp-index-as.js?v=20261031a"></script>
 <script src="as-objectives.js?v=20261021a"></script>
@@ -387,7 +387,7 @@
 <script src="as-viz.js?v=20261021a"></script>
 <script src="as-viz-map.js?v=20261021a"></script>
 <script src="firebase-config.js?v=20261103e"></script>
-<script type="module" src="firebase-init.js?v=20261211b"></script>
+<script type="module" src="firebase-init.js?v=20261216a"></script>
 <script src="sub-guard.js?v=2" defer></script>
 <script type="module">
 (function(){
@@ -399,6 +399,7 @@
   ];
   var PROGRESS_KEY = "ilearnAS";
   var preview = false;   // an administrator trying the journey as a student: nothing is saved online
+  var mockExamVisible = false;   // Topics 1-3 combined mock exam: off by default, admin can reveal it to students (examVisibility/11BR_t1-3)
   var user = null, st = { learn:{}, days:{}, tests:{}, games:{} };
   var activeTab = 1, current = null, sess = null;
 
@@ -661,6 +662,25 @@
         }
       }
       h += "</details>";
+      if(tn === 3 && window.EXAM_MOCKS && EXAM_MOCKS["11BR"] && EXAM_MOCKS["11BR"]["t1-3"]){
+        var mx = EXAM_MOCKS["11BR"]["t1-3"], mxOk = preview || mockExamVisible;
+        h += '<div class="ln-topic" style="padding:0"><div class="ln-topic-tools" style="border-top:none"><b>' + esc(mx.title) + '</b></div>';
+        if(mxOk){
+          h += '<div class="ln-pp"><div><b>📝 Mock exam (PDF)</b> <small>(' + mx.marks + ' marks, ' + (mx.mins === 90 ? "1 h 30 min" : mx.mins + " min") + ', ' + mx.pages + ' pages)</small><br><span>A combined exam made from real Cambridge past-paper questions across Topics 1 to 3, covering every syllabus objective in those topics. Download, print, solve it by hand, then mark it with the official mark scheme.' + (preview && !mockExamVisible ? ' <i>(Admin preview: hidden from students until revealed below.)</i>' : '') + '</span></div><a class="btn btn-primary sm" style="text-decoration:none" href="exams/' + mx.f + '" download target="_blank" rel="noopener">Download PDF</a></div>';
+        } else {
+          h += '<div class="ln-pp" style="opacity:.85"><div><b>🔒 Mock exam (PDF)</b> <small>(' + mx.marks + ' marks)</small><br><span>Not available yet. Your teacher will release this once you are ready.</span></div></div>';
+        }
+        if(preview){
+          h += '<div class="ln-pp" style="border-style:dashed"><div><b>🔒 Show this mock exam to students</b><br><span>Off by default. Tick to make the exam above (not the mark scheme) downloadable for every 11BR student; untick to hide it again.</span></div><label style="display:flex;align-items:center;gap:8px;white-space:nowrap;cursor:pointer"><input type="checkbox" data-mock-toggle="' + esc(mx.visKey) + '"' + (mockExamVisible ? " checked" : "") + '> <span>Visible to students</span></label></div>';
+          if(window.EXAM_MOCKS_MS && EXAM_MOCKS_MS["11BR"] && EXAM_MOCKS_MS["11BR"]["t1-3"]){
+            h += '<div class="ln-pp" style="border-style:dashed"><div><b>🔒 Mark scheme (teacher only)</b><br><span>Official Cambridge mark scheme for the mock exam above, with matching question numbers. Visible to admins only.</span></div><a class="btn btn-secondary sm" style="text-decoration:none" href="exams-ms/' + EXAM_MOCKS_MS["11BR"]["t1-3"] + '" target="_blank" rel="noopener">Open mark scheme PDF</a></div>';
+          }
+          if(window.EXAM_MOCKS_SRC && EXAM_MOCKS_SRC["11BR"] && EXAM_MOCKS_SRC["11BR"]["t1-3"]){
+            h += '<details class="ln-pp" style="display:block;border-style:dashed"><summary><b>🔒 Question sources (teacher only)</b></summary><table style="width:100%;font-size:13px;margin-top:8px;border-collapse:collapse"><tr><th align=left>Q</th><th align=left>Past paper</th><th align=left>Original question</th><th align=right>Marks</th></tr>' + EXAM_MOCKS_SRC["11BR"]["t1-3"].map(function(r){ return '<tr><td>' + r[0] + '</td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td><td align=right>' + r[3] + '</td></tr>'; }).join('') + '</table></details>';
+          }
+        }
+        h += "</div>";
+      }
     });
     $("topics").innerHTML = h;
     Array.prototype.forEach.call($("topics").querySelectorAll(".ln-lesson"), function(b){ b.addEventListener("click", function(){ openLesson(b.getAttribute("data-l")); }); });
@@ -671,6 +691,19 @@
       a.addEventListener("click", function(){
         if(preview || !user) return;
         if(window.PQFirebase && PQFirebase.recordHomeworkDownload) PQFirebase.recordHomeworkDownload(user.uid, "11BR", a.getAttribute("data-hw-dl"), a.getAttribute("data-hw-file"));
+      });
+    });
+    Array.prototype.forEach.call($("topics").querySelectorAll("[data-mock-toggle]"), function(cb){
+      cb.addEventListener("change", function(){
+        var key = cb.getAttribute("data-mock-toggle"), on = cb.checked;
+        if(!window.PQFirebase || !PQFirebase.setExamVisibility){ cb.checked = !on; return; }
+        cb.disabled = true;
+        PQFirebase.setExamVisibility(key, on).then(function(){
+          mockExamVisible = on; renderJourney();
+        }, function(err){
+          cb.checked = !on; cb.disabled = false;
+          window.alert("Couldn't update: " + ((err && err.message) || "please try again."));
+        });
       });
     });
     show("view-journey");
@@ -967,7 +1000,10 @@
         st = E.emptyState(); renderJourney();
       });
     }
-    loadState().then(function(s){ st = s; renderJourney(); var m = /[#&]lesson=([^&]+)/.exec(location.hash || ""); if(m){ try { openLesson(decodeURIComponent(m[1])); } catch(e){} } });
+    var mockVis = (window.PQFirebase && PQFirebase.getExamVisibility) ? PQFirebase.getExamVisibility("11BR_t1-3") : Promise.resolve(false);
+    mockVis.then(function(v){ mockExamVisible = !!v; }, function(){ mockExamVisible = false; }).then(function(){
+      loadState().then(function(s){ st = s; renderJourney(); var m = /[#&]lesson=([^&]+)/.exec(location.hash || ""); if(m){ try { openLesson(decodeURIComponent(m[1])); } catch(e){} } });
+    });
   }
   PQFirebase.onAuthChange(function(u){
     if(!u){ window.location.href = "sample.html?level=as&view=learn"; return; }
@@ -977,7 +1013,7 @@
     if(/^11BR/i.test(cls)){ begin(); return; }
     var chk = PQFirebase.checkIsAdmin ? PQFirebase.checkIsAdmin(u.uid) : Promise.resolve(false);
     chk.then(function(adm){
-      if(adm){ preview = true; var ms_ = document.createElement("script"); ms_.src = "exams-ms/index.js?v=20261031a"; ms_.onload = ms_.onerror = function(){
+      if(adm){ preview = true; var ms_ = document.createElement("script"); ms_.src = "exams-ms/index.js?v=20261216a"; ms_.onload = ms_.onerror = function(){
           var hms_ = document.createElement("script"); hms_.src = "homework-ms/index.js?v=20261212a"; hms_.onload = hms_.onerror = function(){ begin(); }; document.head.appendChild(hms_);
         }; document.head.appendChild(ms_); return; }
       $("view-wait").innerHTML = '<p class="ln-notice">The AS Level iLearn journey is for class 11BR.</p><p style="text-align:center"><a class="link-btn" href="quiz.html">← Back to practice</a></p>';
