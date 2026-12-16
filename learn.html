@@ -144,6 +144,7 @@
   .ln-tag.t{ background:var(--bg); color:var(--muted); border:1px solid var(--line); }
   .ln-xp{ display:inline-flex; gap:6px; align-items:center; font-weight:800; font-size:13px; padding:3px 11px; border-radius:999px; background:var(--accent-tint); color:var(--accent-dark); margin-left:8px; }
   .ln-card2.p1{ border-left:5px solid var(--accent); } .ln-card2.p1.lock{ opacity:.8; border-left-color:var(--line); background:var(--bg); }
+  .ln-card2.pp{ border-left:5px solid var(--accent); }
   .ln-arc-h{ margin:16px 0 6px; font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--accent-dark); }
   .ln-arc{ display:flex; align-items:center; gap:10px; width:100%; padding:10px 12px; margin:6px 0; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--ink); font:inherit; text-align:left; cursor:pointer; }
   .ln-arc:hover:not(:disabled){ border-color:var(--accent); } .ln-arc:disabled{ opacity:.5; cursor:not-allowed; } .ln-arc .st{ margin-left:auto; white-space:nowrap; }
@@ -216,11 +217,14 @@
       </div>
     </div>
     <div id="warm"></div>
+    <div class="ln-card2 pp">
+      <div><b>📄 Past papers</b><p>Every real Cambridge IGCSE 0478 question paper and mark scheme since 2023, ready whenever you want extra practice.</p></div>
+      <a class="btn btn-primary" href="past-papers.html" style="text-decoration:none">Browse past papers</a>
+    </div>
     <div class="ln-tools">
       <button class="btn btn-secondary" id="btn-mixed" type="button">🔀 Mixed revision</button>
       <button class="btn btn-secondary" id="btn-gloss" type="button">📖 Glossary</button>
       <button class="btn btn-secondary" id="btn-arcade" type="button">🎮 Arcade</button>
-      <a class="btn btn-secondary" href="past-papers.html" style="text-decoration:none">📄 Past papers</a>
     </div>
     <div id="celebrate"></div>
     <div id="fbcard"></div>
