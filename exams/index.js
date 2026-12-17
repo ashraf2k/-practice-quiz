@@ -4,4 +4,4 @@ window.EXAMS={"10BR":{"1":{"f":"10BR-ch1.pdf","marks":75,"mins":90,"pages":15},"
 // topic's section. Default visibility is admin-only (see examVisibility/{key}
 // in Firestore, gated in as.html) -- unlike the per-topic exams above, which
 // unlock automatically once a student finishes that topic.
-window.EXAM_MOCKS={"11BR":{"t1-3":{"f":"11BR-t1-3-mock.pdf","marks":75,"mins":90,"pages":22,"topics":[1,2,3],"title":"Topics 1–3 combined mock exam","visKey":"11BR_t1-3"}}};
+window.EXAM_MOCKS={"10BR":{"t7-8":{"f":"10BR-t7-8-mock.pdf","marks":75,"mins":90,"pages":13,"topics":[7,8],"title":"Topics 7–8 combined mock exam","visKey":"10BR_t7-8"}},"11BR":{"t1-3":{"f":"11BR-t1-3-mock.pdf","marks":75,"mins":90,"pages":22,"topics":[1,2,3],"title":"Topics 1–3 combined mock exam","visKey":"11BR_t1-3"}}};
