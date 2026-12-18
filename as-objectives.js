@@ -50,14 +50,14 @@
     // ---- 5 System software
     "5.1.1": ["5.1 Operating systems", "Why a computer system requires an OS and the key management tasks it carries out"],
     "5.1.2": ["5.1 Operating systems", "Utility software and program libraries (including DLL files)"],
-    "5.2.1": ["5.2 Language translators", "Need for assemblers, compilers and interpreters; benefits and drawbacks of each"],
+    "5.2.1": ["5.2 Language translators", "Need for assemblers, compilers and interpreters; benefits and drawbacks of each; awareness that a program may be partially compiled and partially interpreted (e.g. Java)"],
     "5.2.2": ["5.2 Language translators", "Features found in a typical IDE"],
     // ---- 6 Security, privacy and data integrity
     "6.1.1": ["6.1 Data security", "Security, privacy and integrity of data; the need for security of data and of the computer system"],
     "6.1.2": ["6.1 Data security", "Threats from networks and the internet, and security measures to protect systems and data"],
     "6.2.1": ["6.2 Data integrity", "How data validation and data verification protect integrity; methods of each"],
     // ---- 7 Ethics and ownership
-    "7.1.1": ["7.1 Ethics and ownership", "The need for and purpose of ethics as a computing professional; professional bodies (BCS, IEEE)"],
+    "7.1.1": ["7.1 Ethics and ownership", "The need for and purpose of ethics as a computing professional; professional bodies (BCS, IEEE); the need to act ethically and the impact of acting ethically or unethically for a given situation"],
     "7.1.2": ["7.1 Ethics and ownership", "Copyright legislation and types of software licence"],
     "7.1.3": ["7.1 Ethics and ownership", "Artificial Intelligence (AI): applications and social, economic and environmental impact"],
     // ---- 8 Databases
@@ -85,7 +85,7 @@
     // ---- 12 Software development
     "12.1.1": ["12.1 Program development life cycle", "Purpose of a development life cycle; waterfall, iterative and RAD; the stages of the life cycle"],
     "12.2.1": ["12.2 Program design", "Structure charts and state-transition diagrams"],
-    "12.3.1": ["12.3 Program testing and maintenance", "Types of error; testing methods, test strategy and test plans, test data; types of maintenance"]
+    "12.3.1": ["12.3 Program testing and maintenance", "Types of error; testing methods, test strategy and test plans, test data; types of maintenance; analyse an existing program and make amendments to enhance functionality"]
   };
   window.SYLLABUS_OBJECTIVES = { OBJECTIVES: O, TOPICS: TOPICS };
 })();
