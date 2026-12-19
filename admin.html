@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-sfTXHDBdeSTFoSgyKAX+yvQ18qM2yLDTnHo+Oo++LJE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-nI5bS3jwVpgWkmkBzGyEh2xiAcTfzvnDrX1skvFnsQw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <script src="framebust.js?v=20261019j"></script>
 <script src="theme.js?v=20261027a"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -748,6 +748,15 @@
             <p class="admin-status" id="mg-eb-status"></p>
           </form>
         </dialog>
+        <dialog id="mg-ms-dialog">
+          <form method="dialog">
+            <h3>Mark schemes — <span id="mg-ms-name"></span></h3>
+            <p class="admin-status">Mark schemes are normally teacher-only. Tick one to let this student open that mark scheme PDF too — the question/homework itself is not affected.</p>
+            <div id="mg-ms-list" style="max-height:360px;overflow:auto"></div>
+            <div class="mg-actions"><button class="btn btn-primary" id="mg-ms-save" type="button">Save</button><button class="btn btn-secondary" value="cancel">Cancel</button></div>
+            <p class="admin-status" id="mg-ms-status"></p>
+          </form>
+        </dialog>
       </div>
 
       <div class="admin-panel" id="panel-groups">
@@ -1290,6 +1299,7 @@
 <script src="pp-as-t8.js?v=20261031a"></script>
 <script src="syllabus-objectives.js?v=20261019j"></script>
 <script src="homework/index.js?v=20261212a"></script>
+<script src="exams/index.js?v=20261217a"></script>
 <script src="learn-helpers.js?v=20261019j"></script>
 <script src="learn-data.js?v=20261019j"></script>
 <script src="learn-t1.js?v=20261019j"></script>
@@ -1316,7 +1326,7 @@
 <script src="live-slots.js?v=4"></script>
 <script src="exam-timetable-data.js?v=4"></script>
 <script src="firebase-config.js?v=20261103e"></script>
-<script type="module" src="firebase-init.js?v=20261216a"></script>
+<script type="module" src="firebase-init.js?v=20261219a"></script>
 <script type="module">
 (function(){
 
@@ -3965,6 +3975,8 @@
         rowActs.push(["topics", "iLearn topics" + (u.ilearnOpenTopics && u.ilearnOpenTopics.length ? " (" + u.ilearnOpenTopics.length + ")" : ""), "btn btn-secondary"]);
         var nActiveBlocks = Object.keys(u.examBlocks || {}).filter(function(k){ return u.examBlocks[k] && u.examBlocks[k].until > Date.now(); }).length;
         rowActs.push(["examblock", "Block exam" + (nActiveBlocks ? " (" + nActiveBlocks + ")" : ""), "btn btn-secondary"]);
+        var nMs = Object.keys(u.markSchemeAccess || {}).length;
+        rowActs.push(["markschemes", "Mark schemes" + (nMs ? " (" + nMs + ")" : ""), "btn btn-secondary"]);
       }
       rowActs.push(["block", u.blocked ? "Unblock" : "Block", "btn btn-secondary"], ["reset", "Reset password", "btn btn-secondary"], ["archive", "Archive", "btn btn-secondary"], ["delete", "Delete", "btn btn-danger"]);
       rowActs.forEach(function(a){
@@ -4006,6 +4018,7 @@
     if(act === "link"){ openLinkDialog(uid); return Promise.resolve(); }
     if(act === "topics"){ openTopicsDialog(u); return Promise.resolve(); }
     if(act === "examblock"){ openExamBlockDialog(u); return Promise.resolve(); }
+    if(act === "markschemes"){ openMsDialog(u); return Promise.resolve(); }
     if(act === "block"){
       if(!mgNeed("setStudentBlocked")) return Promise.resolve();
       var to = !u.blocked;
@@ -4197,6 +4210,86 @@
     }).catch(function(e){ st.textContent = mgErr(e, "clear the block"); });
   });
   function cleanAdminNameLocal(v){ return String(v || "").replace(/<[^>]*>/g, " ").replace(/[<>&]/g, "").replace(/\s+/g, " ").trim().slice(0, 80); }
+
+  // Mark schemes dialog (10BR only): let an admin give ONE student access to
+  // specific "teacher only" mark schemes -- a per-lesson or chapter homework
+  // mark scheme, an end-of-topic exam mark scheme, or the Topics 7-8 mock
+  // exam mark scheme -- without turning on the admin preview or revealing it
+  // to the whole class. See setMarkSchemeAccess/markSchemeKey in
+  // firebase-init.src.js and the matching check in learn.html.
+  function msItems(){
+    var items = [];
+    var hw = (window.HOMEWORK && HOMEWORK["10BR"]) || {};
+    Object.keys(hw).sort().forEach(function(code){
+      var list = Array.isArray(hw[code]) ? hw[code] : [hw[code]];
+      list.forEach(function(h, i){
+        items.push({ group: "Homework", kind: "hw", key: list.length > 1 ? code + "-" + (i + 1) : code, label: code + " \u2014 " + h.title });
+      });
+    });
+    var chw = (window.CHAPTER_HOMEWORK && CHAPTER_HOMEWORK["10BR"]) || {};
+    Object.keys(chw).map(Number).sort(function(a, b){ return a - b; }).forEach(function(tn){
+      items.push({ group: "Homework", kind: "chw", key: String(tn), label: "Topic " + tn + " chapter homework \u2014 " + chw[tn].title });
+    });
+    var ex = (window.EXAMS && EXAMS["10BR"]) || {};
+    Object.keys(ex).map(Number).sort(function(a, b){ return a - b; }).forEach(function(tn){
+      items.push({ group: "End-of-topic exams", kind: "eot", key: String(tn), label: "Topic " + tn + " \u2014 " + topicTitle(tn) });
+    });
+    var mx = (window.EXAM_MOCKS && EXAM_MOCKS["10BR"]) || {};
+    Object.keys(mx).forEach(function(id){
+      items.push({ group: "Mock exams", kind: "mock", key: id, label: (mx[id] && mx[id].title) || id });
+    });
+    return items;
+  }
+  function msFullKey(kind, key){ return PQFirebase.markSchemeKey ? PQFirebase.markSchemeKey("10BR", kind, key) : ("10BR_" + kind + "_" + key); }
+  function openMsDialog(u){
+    var dlg = document.getElementById("mg-ms-dialog");
+    dlg.setAttribute("data-uid", u.uid);
+    document.getElementById("mg-ms-name").textContent = u.name || "this student";
+    document.getElementById("mg-ms-status").textContent = "";
+    var granted = u.markSchemeAccess || {};
+    var items = msItems(), list = document.getElementById("mg-ms-list"); list.innerHTML = "";
+    var curGroup = "";
+    items.forEach(function(it){
+      if(it.group !== curGroup){
+        curGroup = it.group;
+        var h = document.createElement("div"); h.style.cssText = "font-weight:600;margin:10px 0 4px;font-size:13px"; h.textContent = curGroup; list.appendChild(h);
+      }
+      var fullKey = msFullKey(it.kind, it.key);
+      var row = document.createElement("label"); row.className = "mg-topics-row"; row.style.cssText = "display:flex;align-items:center;gap:8px;padding:4px 2px";
+      var cb = document.createElement("input"); cb.type = "checkbox"; cb.className = "mg-ms-cb";
+      cb.setAttribute("data-kind", it.kind); cb.setAttribute("data-key", it.key); cb.setAttribute("data-fullkey", fullKey);
+      cb.checked = !!granted[fullKey];
+      var span = document.createElement("span"); span.textContent = it.label;
+      row.appendChild(cb); row.appendChild(span); list.appendChild(row);
+    });
+    if(dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+  }
+  document.getElementById("mg-ms-save").addEventListener("click", function(){
+    var dlg = document.getElementById("mg-ms-dialog"), uid = dlg.getAttribute("data-uid"), u = mgUser(uid), st = document.getElementById("mg-ms-status");
+    if(!u) return;
+    if(!mgNeed("setMarkSchemeAccess")) return;
+    var granted = u.markSchemeAccess || {};
+    var boxes = Array.prototype.slice.call(document.querySelectorAll(".mg-ms-cb"));
+    var changed = boxes.filter(function(cb){ return !!granted[cb.getAttribute("data-fullkey")] !== cb.checked; });
+    if(!changed.length){ dlg.close ? dlg.close() : dlg.removeAttribute("open"); return; }
+    Array.prototype.forEach.call(document.querySelectorAll("#mg-ms-dialog button"), function(x){ x.disabled = true; });
+    st.textContent = "Saving\u2026";
+    var done = 0, failed = 0, last = "";
+    changed.reduce(function(chain, cb){
+      return chain.then(function(){
+        return PQFirebase.setMarkSchemeAccess(uid, "10BR", cb.getAttribute("data-kind"), cb.getAttribute("data-key"), cb.checked).then(function(r){
+          u.markSchemeAccess = u.markSchemeAccess || {};
+          if(cb.checked) u.markSchemeAccess[r.key] = true; else delete u.markSchemeAccess[r.key];
+          done++;
+        }, function(err){ failed++; last = mgErr(err, "save"); });
+      });
+    }, Promise.resolve()).then(function(){
+      Array.prototype.forEach.call(document.querySelectorAll("#mg-ms-dialog button"), function(x){ x.disabled = false; });
+      dlg.close ? dlg.close() : dlg.removeAttribute("open");
+      mgStatus("Updated mark-scheme access for " + u.name + (failed ? " (" + failed + " failed: " + last + ")" : "") + ".", !!failed);
+      renderManage();
+    });
+  });
 
   // add student
   function genPw(){ var c = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789", o = ""; var a = new Uint32Array(10); crypto.getRandomValues(a); for(var i = 0; i < 10; i++) o += c[a[i] % c.length]; return o; }

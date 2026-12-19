@@ -390,6 +390,15 @@ function getMyProfile(uid){
              // Admin-granted early access to specific iLearn topics (10BR, Topics 1-10),
              // on top of the normal one-lesson-at-a-time unlock order. See setIlearnOpenTopics.
              ilearnOpenTopics: Array.isArray(d.ilearnOpenTopics) ? d.ilearnOpenTopics.slice() : [],
+             // Admin-set per-topic exam blocks (see setExamBlock). This was
+             // previously missing here, so a block never actually reached the
+             // student -- examBlockUntil() in learn.html reads this field off
+             // their own profile, which getMyProfile builds explicitly.
+             examBlocks: (d.examBlocks && typeof d.examBlocks === "object") ? d.examBlocks : {},
+             // Admin-granted access to specific "teacher only" mark schemes
+             // (homework, end-of-topic exam or mock exam) for this student
+             // alone. See setMarkSchemeAccess/markSchemeKey above.
+             markSchemeAccess: (d.markSchemeAccess && typeof d.markSchemeAccess === "object") ? d.markSchemeAccess : {},
              // Students who joined after the exam-session rule came in must pick their session once.
              needsSession: role === "student" && !d.examSession && cm >= SESSION_REQUIRED_FROM && !/^10AM/i.test(String(d["class"] || "")) };
   });
@@ -482,7 +491,7 @@ function recordAttempt(uid, examKey, record){
 function listAllUsers(){
   return getDocs(collection(db, "users")).then(function(snap){
     var out = [];
-    snap.forEach(function(d){ var x = d.data() || {}; out.push({ uid: d.id, name: x.name || "", email: x.email || "", className: x["class"] || "", blocked: x.blocked === true, role: x.role || "student", createdMs: x.createdAt && x.createdAt.toMillis ? x.createdAt.toMillis() : 0, sub: subFrom(x), examSession: x.examSession || "", ilearnOpenTopics: Array.isArray(x.ilearnOpenTopics) ? x.ilearnOpenTopics.slice() : [] }); });
+    snap.forEach(function(d){ var x = d.data() || {}; out.push({ uid: d.id, name: x.name || "", email: x.email || "", className: x["class"] || "", blocked: x.blocked === true, role: x.role || "student", createdMs: x.createdAt && x.createdAt.toMillis ? x.createdAt.toMillis() : 0, sub: subFrom(x), examSession: x.examSession || "", ilearnOpenTopics: Array.isArray(x.ilearnOpenTopics) ? x.ilearnOpenTopics.slice() : [], examBlocks: (x.examBlocks && typeof x.examBlocks === "object") ? x.examBlocks : {}, markSchemeAccess: (x.markSchemeAccess && typeof x.markSchemeAccess === "object") ? x.markSchemeAccess : {} }); });
     return out;
   });
 }
@@ -976,6 +985,31 @@ function setExamBlock(uid, course, topicNum, untilMs, reason){
   var p = {};
   p["examBlocks." + key] = active ? { until: Number(untilMs), reason: cleanAdminName(reason || ""), setMs: Date.now() } : deleteField();
   return updateDoc(doc(db, "users", uid), p).then(function(){ return { uid: uid, course: course, topicNum: Number(topicNum), until: active ? Number(untilMs) : 0 }; });
+}
+
+// Admin: give one student permanent access to one specific mark scheme that
+// is otherwise "teacher only" -- a per-lesson or chapter homework mark
+// scheme, an end-of-topic exam mark scheme, or a mock exam mark scheme --
+// without switching on the admin preview or revealing it to the whole class
+// (compare setExamVisibility just below, which is site-wide, not per-student).
+// user.markSchemeAccess is a flat map of granted keys -> true, e.g.
+// { "10BR_eot_3": true, "10BR_hw_8-1-6b": true, "10BR_mock_t7-8": true }.
+// kind is "hw" (per-lesson homework), "chw" (chapter/topic homework), "eot"
+// (end-of-topic exam) or "mock" (mock exam). A lesson code's dots would
+// otherwise be read by Firestore as nested-field separators, so markSchemeKey
+// replaces every character that isn't a letter, digit, "_" or "-" with "-";
+// the lesson pages use the same helper (window.PQFirebase.markSchemeKey) to
+// look access up, so the two stay in step. Pass allow=false to revoke.
+function markSchemeKey(course, kind, key){
+  return String(course) + "_" + String(kind) + "_" + String(key).replace(/[^A-Za-z0-9_-]/g, "-");
+}
+function setMarkSchemeAccess(uid, course, kind, key, allow){
+  if(!uid) return Promise.reject(new Error("Missing student."));
+  if(!course || !kind || !key) return Promise.reject(new Error("Missing mark scheme."));
+  var full = markSchemeKey(course, kind, key);
+  var p = {};
+  p["markSchemeAccess." + full] = allow ? true : deleteField();
+  return updateDoc(doc(db, "users", uid), p).then(function(){ return { uid: uid, key: full, allow: !!allow }; });
 }
 
 // Site-wide (not per-student) visibility switch for a mock exam that
@@ -1630,6 +1664,8 @@ window.PQFirebase = {
   setStudentBlocked: setStudentBlocked,
   setIlearnOpenTopics: setIlearnOpenTopics,
   setExamBlock: setExamBlock,
+  markSchemeKey: markSchemeKey,
+  setMarkSchemeAccess: setMarkSchemeAccess,
   getExamVisibility: getExamVisibility,
   setExamVisibility: setExamVisibility,
   adminCreateStudent: adminCreateStudent,

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-vSOTT5umjVnJhCnWWDSYe3qQlCg4AyADQthmGa0TNv4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-lNBjGG8l0nzh+w4cRAsbn7Qkoh+UbjJNM7Fak5B+73A='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <script src="framebust.js?v=20261019j"></script>
 <script src="theme.js?v=20261027a"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -337,7 +337,7 @@
 <script src="pp-index.js?v=20261114a"></script>
 <script src="learn-viz-map.js?v=20261027a"></script>
 <script src="firebase-config.js?v=20261103e"></script>
-<script type="module" src="firebase-init.js?v=20261216a"></script>
+<script type="module" src="firebase-init.js?v=20261219a"></script>
 <script src="sub-guard.js?v=2" defer></script>
 <script type="module">
 (function(){
@@ -400,6 +400,18 @@
   function examBlockUntil(tn){
     var b = user && user.examBlocks && user.examBlocks["10BR_" + tn];
     return (b && b.until && Date.now() < b.until) ? b.until : 0;
+  }
+  // An admin can also give this one student access to a specific "teacher
+  // only" mark scheme (homework, end-of-topic exam or mock exam) without
+  // turning the admin preview on or revealing it to the whole class -- the
+  // "Mark schemes" action on their row in Manage students. kind is "hw"
+  // (per-lesson homework), "chw" (chapter/topic homework), "eot" (end-of-
+  // topic exam) or "mock" (mock exam). See setMarkSchemeAccess/markSchemeKey
+  // in firebase-init.src.js, which builds the same key this checks.
+  function hasMsAccess(kind, key){
+    if(!user || !user.markSchemeAccess) return false;
+    var full = (window.PQFirebase && PQFirebase.markSchemeKey) ? PQFirebase.markSchemeKey("10BR", kind, key) : ("10BR_" + kind + "_" + key);
+    return user.markSchemeAccess[full] === true;
   }
   function isUnlocked(l){ if(preview || isDone(l.id) || OPEN_TOPICS[topicNum(l)] || adminOpenTopic(topicNum(l))) return true; var c = nextInTopic(topicNum(l)); return !!c && c.id === l.id; }
   function codeCovered(code){ var ls = lessonsOf(code); return ls.length > 0 && ls.every(function(l){ return isDone(l.id); }); }
@@ -599,8 +611,9 @@
             var msList = Array.isArray(msRaw) ? msRaw : (msRaw ? [msRaw] : []);
             hwList.forEach(function(hw, hwi){
               h += '<div class="ln-pp"><div><b>📄 Homework: ' + esc(hw.title) + '</b> <small>(' + hw.marks + ' marks, ' + hw.mins + ' min, ' + hw.pages + ' pages)</small><br><span>A downloadable homework for this topic: multiple choice, true/false, complete-the-pseudocode, find-the-error and written questions. Solve it on paper, then hand it in.</span></div><a class="btn btn-primary sm" style="text-decoration:none" href="homework/' + hw.f + '" download target="_blank" rel="noopener">Download PDF</a></div>';
-              if(preview && msList[hwi]){
-                h += '<div class="ln-pp" style="border-style:dashed"><div><b>🔒 Homework mark scheme (teacher only)</b><br><span>Matching mark scheme for the homework above, with question numbers and worked answers. Visible to admins only.</span></div><a class="btn btn-secondary sm" style="text-decoration:none" href="homework-ms/' + msList[hwi] + '" target="_blank" rel="noopener">Open mark scheme PDF</a></div>';
+              var hwMsKey = hwList.length > 1 ? u.code + "-" + (hwi + 1) : u.code, hwGranted = !preview && hasMsAccess("hw", hwMsKey);
+              if((preview || hwGranted) && msList[hwi]){
+                h += '<div class="ln-pp" style="border-style:dashed"><div><b>' + (preview ? '🔒 Homework mark scheme (teacher only)' : '📄 Homework mark scheme') + '</b><br><span>' + (preview ? 'Matching mark scheme for the homework above, with question numbers and worked answers. Visible to admins only.' : 'Your teacher has made this mark scheme available to you.') + '</span></div><a class="btn btn-secondary sm" style="text-decoration:none" href="homework-ms/' + msList[hwi] + '" target="_blank" rel="noopener">Open mark scheme PDF</a></div>';
               }
             });
           }
@@ -618,8 +631,9 @@
         var chw = CHAPTER_HOMEWORK["10BR"][tn];
         if(undone === 0 || preview){
           h += '<div class="ln-pp"><div><b>\uD83D\uDCC4 Homework: ' + esc(chw.title) + '</b> <small>(' + chw.marks + ' marks, ' + chw.mins + ' min, ' + chw.pages + ' pages)</small><br><span>One short past-paper question covering every objective of this chapter. Solve it on paper, then hand it in.' + (undone ? ' <i>(Admin preview: students see it after finishing all lessons.)</i>' : '') + '</span></div><a class="btn btn-primary sm" style="text-decoration:none" href="homework/' + chw.f + '" download target="_blank" rel="noopener">Download PDF</a></div>';
-          if(preview && window.CHAPTER_HOMEWORK_MS && CHAPTER_HOMEWORK_MS["10BR"] && CHAPTER_HOMEWORK_MS["10BR"][tn]){
-            h += '<div class="ln-pp" style="border-style:dashed"><div><b>\uD83D\uDD12 Homework mark scheme (teacher only)</b><br><span>Official Cambridge mark scheme for the homework above. Visible to admins only.</span></div><a class="btn btn-secondary sm" style="text-decoration:none" href="homework-ms/' + CHAPTER_HOMEWORK_MS["10BR"][tn] + '" target="_blank" rel="noopener">Open mark scheme PDF</a></div>';
+          var chwGranted = !preview && hasMsAccess("chw", String(tn));
+          if((preview || chwGranted) && window.CHAPTER_HOMEWORK_MS && CHAPTER_HOMEWORK_MS["10BR"] && CHAPTER_HOMEWORK_MS["10BR"][tn]){
+            h += '<div class="ln-pp" style="border-style:dashed"><div><b>' + (preview ? '🔒 Homework mark scheme (teacher only)' : '📄 Homework mark scheme') + '</b><br><span>' + (preview ? 'Official Cambridge mark scheme for the homework above. Visible to admins only.' : 'Your teacher has made this mark scheme available to you.') + '</span></div><a class="btn btn-secondary sm" style="text-decoration:none" href="homework-ms/' + CHAPTER_HOMEWORK_MS["10BR"][tn] + '" target="_blank" rel="noopener">Open mark scheme PDF</a></div>';
           }
         } else {
           h += '<div class="ln-pp" style="opacity:.85"><div><b>\uD83D\uDD12 Homework: ' + esc(chw.title) + '</b> <small>(' + chw.marks + ' marks)</small><br><span>Finish all ' + undone + ' remaining lesson' + (undone === 1 ? '' : 's') + ' in this topic to unlock this homework.</span></div></div>';
@@ -635,9 +649,10 @@
           h += '<div class="ln-pp" style="opacity:.85"><div><b>\uD83D\uDD12 End-of-topic exam (PDF)</b> <small>(' + ex.marks + ' marks)</small><br><span>' + (undone ? 'Finish all ' + undone + ' remaining lesson' + (undone === 1 ? '' : 's') + ' in this topic' : 'Take the topic test') + (bank ? ' and score at least 50% in the topic test' : '') + ' to unlock the downloadable exam.' + (res ? ' Your best so far: ' + pct(res.s, res.t) + '%.' : '') + '</span></div></div>';
         } else
         h += '<div class="ln-pp"><div><b>\uD83D\uDCDD End-of-topic exam (PDF)</b> <small>(' + ex.marks + ' marks, ' + (ex.mins === 90 ? "1 h 30 min" : ex.mins + " min") + ', ' + ex.pages + ' pages)</small><br><span>A paper-style exam made from real Cambridge past-paper questions on this topic. Download, print, solve it by hand, then mark it with the official mark scheme.</span></div><a class="btn btn-primary sm" style="text-decoration:none" href="exams/' + ex.f + '" download target="_blank" rel="noopener">Download PDF</a></div>';
-        if(preview && window.EXAMS_MS && EXAMS_MS["10BR"] && EXAMS_MS["10BR"][tn]){
-          h += '<div class="ln-pp" style="border-style:dashed"><div><b>\uD83D\uDD12 Mark scheme (teacher only)</b><br><span>Official Cambridge mark scheme for the exam above, with matching question numbers. Visible to admins only.</span></div><a class="btn btn-secondary sm" style="text-decoration:none" href="exams-ms/' + EXAMS_MS["10BR"][tn] + '" target="_blank" rel="noopener">Open mark scheme PDF</a></div>';
-          if(window.EXAMS_SRC && EXAMS_SRC["10BR"] && EXAMS_SRC["10BR"][tn]){
+        var eotGranted = !preview && exOk && hasMsAccess("eot", String(tn));
+        if((preview || eotGranted) && window.EXAMS_MS && EXAMS_MS["10BR"] && EXAMS_MS["10BR"][tn]){
+          h += '<div class="ln-pp" style="border-style:dashed"><div><b>' + (preview ? '🔒 Mark scheme (teacher only)' : '📝 Mark scheme') + '</b><br><span>' + (preview ? 'Official Cambridge mark scheme for the exam above, with matching question numbers. Visible to admins only.' : 'Your teacher has made this mark scheme available to you.') + '</span></div><a class="btn btn-secondary sm" style="text-decoration:none" href="exams-ms/' + EXAMS_MS["10BR"][tn] + '" target="_blank" rel="noopener">Open mark scheme PDF</a></div>';
+          if(preview && window.EXAMS_SRC && EXAMS_SRC["10BR"] && EXAMS_SRC["10BR"][tn]){
             h += '<details class="ln-pp" style="display:block;border-style:dashed"><summary><b>\uD83D\uDD12 Question sources (teacher only)</b></summary><table style="width:100%;font-size:13px;margin-top:8px;border-collapse:collapse"><tr><th align=left>Q</th><th align=left>Past paper</th><th align=left>Original question</th><th align=right>Marks</th></tr>' + EXAMS_SRC["10BR"][tn].map(function(r){ return '<tr><td>' + r[0] + '</td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td><td align=right>' + r[3] + '</td></tr>'; }).join('') + '</table></details>';
           }
         }
@@ -653,9 +668,12 @@
         }
         if(preview){
           h += '<div class="ln-pp" style="border-style:dashed"><div><b>🔒 Show this mock exam to students</b><br><span>Off by default. Tick to make the exam above (not the mark scheme) downloadable for every 10BR student; untick to hide it again.</span></div><label style="display:flex;align-items:center;gap:8px;white-space:nowrap;cursor:pointer"><input type="checkbox" data-mock-toggle="' + esc(mx.visKey) + '"' + (mockExamVisible ? " checked" : "") + '> <span>Visible to students</span></label></div>';
-          if(window.EXAM_MOCKS_MS && EXAM_MOCKS_MS["10BR"] && EXAM_MOCKS_MS["10BR"]["t7-8"]){
-            h += '<div class="ln-pp" style="border-style:dashed"><div><b>🔒 Mark scheme (teacher only)</b><br><span>Official Cambridge mark scheme for the mock exam above, with matching question numbers. Visible to admins only.</span></div><a class="btn btn-secondary sm" style="text-decoration:none" href="exams-ms/' + EXAM_MOCKS_MS["10BR"]["t7-8"] + '" target="_blank" rel="noopener">Open mark scheme PDF</a></div>';
-          }
+        }
+        var mockGranted = !preview && mxOk && hasMsAccess("mock", "t7-8");
+        if((preview || mockGranted) && window.EXAM_MOCKS_MS && EXAM_MOCKS_MS["10BR"] && EXAM_MOCKS_MS["10BR"]["t7-8"]){
+          h += '<div class="ln-pp" style="border-style:dashed"><div><b>' + (preview ? '🔒 Mark scheme (teacher only)' : '📝 Mark scheme') + '</b><br><span>' + (preview ? 'Official Cambridge mark scheme for the mock exam above, with matching question numbers. Visible to admins only.' : 'Your teacher has made this mark scheme available to you.') + '</span></div><a class="btn btn-secondary sm" style="text-decoration:none" href="exams-ms/' + EXAM_MOCKS_MS["10BR"]["t7-8"] + '" target="_blank" rel="noopener">Open mark scheme PDF</a></div>';
+        }
+        if(preview){
           if(window.EXAM_MOCKS_SRC && EXAM_MOCKS_SRC["10BR"] && EXAM_MOCKS_SRC["10BR"]["t7-8"]){
             h += '<details class="ln-pp" style="display:block;border-style:dashed"><summary><b>🔒 Question sources (teacher only)</b></summary><table style="width:100%;font-size:13px;margin-top:8px;border-collapse:collapse"><tr><th align=left>Q</th><th align=left>Past paper</th><th align=left>Original question</th><th align=right>Marks</th></tr>' + EXAM_MOCKS_SRC["10BR"]["t7-8"].map(function(r){ return '<tr><td>' + r[0] + '</td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td><td align=right>' + r[3] + '</td></tr>'; }).join('') + '</table></details>';
           }
