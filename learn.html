@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-zltdeKzSnqbuSc0Pt+TLWEF6dGzZJxckMZHqKgdM8Lk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://apis.google.com 'sha256-gSzIbJ3qSTvPX8GmiV3GE6Hf/WHtoOdGM2WmARHwfGE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co https://*.workers.dev; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://*.firebaseapp.com https://*.googleapis.com https://accounts.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <script src="framebust.js?v=20261019j"></script>
 <script src="theme.js?v=20261027a"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -413,6 +413,45 @@
     var full = (window.PQFirebase && PQFirebase.markSchemeKey) ? PQFirebase.markSchemeKey("10BR", kind, key) : ("10BR_" + kind + "_" + key);
     return user.markSchemeAccess[full] === true;
   }
+  // Renders the "Open mark scheme PDF" control for a mark-scheme card. In
+  // admin preview this stays a plain link (nothing to stamp -- the watermark
+  // is only meaningful for the one student it was issued to). For a student
+  // who was granted access, it's a button that stamps their name into the
+  // header of every page first (see openStampedMsPdf), so a copy that gets
+  // shared around can be traced back to whoever it was issued to.
+  function msPdfLinkHtml(preview, path){
+    if(preview) return '<a class="btn btn-secondary sm" style="text-decoration:none" href="' + path + '" target="_blank" rel="noopener">Open mark scheme PDF</a>';
+    return '<button class="btn btn-secondary sm" data-ms-pdf="' + esc(path) + '" type="button">Open mark scheme PDF</button>';
+  }
+  // Fetches the mark-scheme PDF, stamps the signed-in student's name into the
+  // header of every page with pdf-lib, then opens the stamped copy. Only ever
+  // called for a student who was specifically granted this mark scheme (see
+  // msPdfLinkHtml), so the fetch is always same-origin. Falls back to opening
+  // the plain PDF if pdf-lib didn't load or stamping fails for any reason --
+  // the watermark is a traceability measure, not the access control itself
+  // (that's the Firestore grant this button only renders after checking).
+  function openStampedMsPdf(path){
+    var studentName = (user && user.name) || "Student";
+    if(!window.PDFLib){ window.open(path, "_blank", "noopener"); return; }
+    fetch(path).then(function(r){ if(!r.ok) throw new Error("fetch failed"); return r.arrayBuffer(); })
+      .then(function(bytes){ return PDFLib.PDFDocument.load(bytes); })
+      .then(function(doc){
+        return doc.embedFont(PDFLib.StandardFonts.HelveticaBold).then(function(font){
+          var label = "Issued to " + studentName + " \u2014 not for distribution";
+          doc.getPages().forEach(function(p){
+            var w = p.getWidth(), ph = p.getHeight(), size = 9, tw = font.widthOfTextAtSize(label, size);
+            p.drawText(label, { x: Math.max(18, (w - tw) / 2), y: ph - 16, size: size, font: font, color: PDFLib.rgb(0.62, 0.1, 0.1) });
+          });
+          return doc.save();
+        });
+      })
+      .then(function(outBytes){
+        var blobUrl = URL.createObjectURL(new Blob([outBytes], { type: "application/pdf" }));
+        window.open(blobUrl, "_blank", "noopener");
+        setTimeout(function(){ URL.revokeObjectURL(blobUrl); }, 120000);
+      })
+      .catch(function(err){ console.error("Mark-scheme stamping failed, opening original:", err); window.open(path, "_blank", "noopener"); });
+  }
   function isUnlocked(l){ if(preview || isDone(l.id) || OPEN_TOPICS[topicNum(l)] || adminOpenTopic(topicNum(l))) return true; var c = nextInTopic(topicNum(l)); return !!c && c.id === l.id; }
   function codeCovered(code){ var ls = lessonsOf(code); return ls.length > 0 && ls.every(function(l){ return isDone(l.id); }); }
 
@@ -613,7 +652,7 @@
               h += '<div class="ln-pp"><div><b>📄 Homework: ' + esc(hw.title) + '</b> <small>(' + hw.marks + ' marks, ' + hw.mins + ' min, ' + hw.pages + ' pages)</small><br><span>A downloadable homework for this topic: multiple choice, true/false, complete-the-pseudocode, find-the-error and written questions. Solve it on paper, then hand it in.</span></div><a class="btn btn-primary sm" style="text-decoration:none" href="homework/' + hw.f + '" download target="_blank" rel="noopener">Download PDF</a></div>';
               var hwMsKey = hwList.length > 1 ? u.code + "-" + (hwi + 1) : u.code, hwGranted = !preview && hasMsAccess("hw", hwMsKey);
               if((preview || hwGranted) && msList[hwi]){
-                h += '<div class="ln-pp" style="border-style:dashed"><div><b>' + (preview ? '🔒 Homework mark scheme (teacher only)' : '📄 Homework mark scheme') + '</b><br><span>' + (preview ? 'Matching mark scheme for the homework above, with question numbers and worked answers. Visible to admins only.' : 'Your teacher has made this mark scheme available to you.') + '</span></div><a class="btn btn-secondary sm" style="text-decoration:none" href="homework-ms/' + msList[hwi] + '" target="_blank" rel="noopener">Open mark scheme PDF</a></div>';
+                h += '<div class="ln-pp" style="border-style:dashed"><div><b>' + (preview ? '🔒 Homework mark scheme (teacher only)' : '📄 Homework mark scheme') + '</b><br><span>' + (preview ? 'Matching mark scheme for the homework above, with question numbers and worked answers. Visible to admins only.' : 'Your teacher has made this mark scheme available to you.') + '</span></div>' + msPdfLinkHtml(preview, "homework-ms/" + msList[hwi]) + '</div>';
               }
             });
           }
@@ -633,7 +672,7 @@
           h += '<div class="ln-pp"><div><b>\uD83D\uDCC4 Homework: ' + esc(chw.title) + '</b> <small>(' + chw.marks + ' marks, ' + chw.mins + ' min, ' + chw.pages + ' pages)</small><br><span>One short past-paper question covering every objective of this chapter. Solve it on paper, then hand it in.' + (undone ? ' <i>(Admin preview: students see it after finishing all lessons.)</i>' : '') + '</span></div><a class="btn btn-primary sm" style="text-decoration:none" href="homework/' + chw.f + '" download target="_blank" rel="noopener">Download PDF</a></div>';
           var chwGranted = !preview && hasMsAccess("chw", String(tn));
           if((preview || chwGranted) && window.CHAPTER_HOMEWORK_MS && CHAPTER_HOMEWORK_MS["10BR"] && CHAPTER_HOMEWORK_MS["10BR"][tn]){
-            h += '<div class="ln-pp" style="border-style:dashed"><div><b>' + (preview ? '🔒 Homework mark scheme (teacher only)' : '📄 Homework mark scheme') + '</b><br><span>' + (preview ? 'Official Cambridge mark scheme for the homework above. Visible to admins only.' : 'Your teacher has made this mark scheme available to you.') + '</span></div><a class="btn btn-secondary sm" style="text-decoration:none" href="homework-ms/' + CHAPTER_HOMEWORK_MS["10BR"][tn] + '" target="_blank" rel="noopener">Open mark scheme PDF</a></div>';
+            h += '<div class="ln-pp" style="border-style:dashed"><div><b>' + (preview ? '🔒 Homework mark scheme (teacher only)' : '📄 Homework mark scheme') + '</b><br><span>' + (preview ? 'Official Cambridge mark scheme for the homework above. Visible to admins only.' : 'Your teacher has made this mark scheme available to you.') + '</span></div>' + msPdfLinkHtml(preview, "homework-ms/" + CHAPTER_HOMEWORK_MS["10BR"][tn]) + '</div>';
           }
         } else {
           h += '<div class="ln-pp" style="opacity:.85"><div><b>\uD83D\uDD12 Homework: ' + esc(chw.title) + '</b> <small>(' + chw.marks + ' marks)</small><br><span>Finish all ' + undone + ' remaining lesson' + (undone === 1 ? '' : 's') + ' in this topic to unlock this homework.</span></div></div>';
@@ -651,7 +690,7 @@
         h += '<div class="ln-pp"><div><b>\uD83D\uDCDD End-of-topic exam (PDF)</b> <small>(' + ex.marks + ' marks, ' + (ex.mins === 90 ? "1 h 30 min" : ex.mins + " min") + ', ' + ex.pages + ' pages)</small><br><span>A paper-style exam made from real Cambridge past-paper questions on this topic. Download, print, solve it by hand, then mark it with the official mark scheme.</span></div><a class="btn btn-primary sm" style="text-decoration:none" href="exams/' + ex.f + '" download target="_blank" rel="noopener">Download PDF</a></div>';
         var eotGranted = !preview && exOk && hasMsAccess("eot", String(tn));
         if((preview || eotGranted) && window.EXAMS_MS && EXAMS_MS["10BR"] && EXAMS_MS["10BR"][tn]){
-          h += '<div class="ln-pp" style="border-style:dashed"><div><b>' + (preview ? '🔒 Mark scheme (teacher only)' : '📝 Mark scheme') + '</b><br><span>' + (preview ? 'Official Cambridge mark scheme for the exam above, with matching question numbers. Visible to admins only.' : 'Your teacher has made this mark scheme available to you.') + '</span></div><a class="btn btn-secondary sm" style="text-decoration:none" href="exams-ms/' + EXAMS_MS["10BR"][tn] + '" target="_blank" rel="noopener">Open mark scheme PDF</a></div>';
+          h += '<div class="ln-pp" style="border-style:dashed"><div><b>' + (preview ? '🔒 Mark scheme (teacher only)' : '📝 Mark scheme') + '</b><br><span>' + (preview ? 'Official Cambridge mark scheme for the exam above, with matching question numbers. Visible to admins only.' : 'Your teacher has made this mark scheme available to you.') + '</span></div>' + msPdfLinkHtml(preview, "exams-ms/" + EXAMS_MS["10BR"][tn]) + '</div>';
           if(preview && window.EXAMS_SRC && EXAMS_SRC["10BR"] && EXAMS_SRC["10BR"][tn]){
             h += '<details class="ln-pp" style="display:block;border-style:dashed"><summary><b>\uD83D\uDD12 Question sources (teacher only)</b></summary><table style="width:100%;font-size:13px;margin-top:8px;border-collapse:collapse"><tr><th align=left>Q</th><th align=left>Past paper</th><th align=left>Original question</th><th align=right>Marks</th></tr>' + EXAMS_SRC["10BR"][tn].map(function(r){ return '<tr><td>' + r[0] + '</td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td><td align=right>' + r[3] + '</td></tr>'; }).join('') + '</table></details>';
           }
@@ -671,7 +710,7 @@
         }
         var mockGranted = !preview && mxOk && hasMsAccess("mock", "t7-8");
         if((preview || mockGranted) && window.EXAM_MOCKS_MS && EXAM_MOCKS_MS["10BR"] && EXAM_MOCKS_MS["10BR"]["t7-8"]){
-          h += '<div class="ln-pp" style="border-style:dashed"><div><b>' + (preview ? '🔒 Mark scheme (teacher only)' : '📝 Mark scheme') + '</b><br><span>' + (preview ? 'Official Cambridge mark scheme for the mock exam above, with matching question numbers. Visible to admins only.' : 'Your teacher has made this mark scheme available to you.') + '</span></div><a class="btn btn-secondary sm" style="text-decoration:none" href="exams-ms/' + EXAM_MOCKS_MS["10BR"]["t7-8"] + '" target="_blank" rel="noopener">Open mark scheme PDF</a></div>';
+          h += '<div class="ln-pp" style="border-style:dashed"><div><b>' + (preview ? '🔒 Mark scheme (teacher only)' : '📝 Mark scheme') + '</b><br><span>' + (preview ? 'Official Cambridge mark scheme for the mock exam above, with matching question numbers. Visible to admins only.' : 'Your teacher has made this mark scheme available to you.') + '</span></div>' + msPdfLinkHtml(preview, "exams-ms/" + EXAM_MOCKS_MS["10BR"]["t7-8"]) + '</div>';
         }
         if(preview){
           if(window.EXAM_MOCKS_SRC && EXAM_MOCKS_SRC["10BR"] && EXAM_MOCKS_SRC["10BR"]["t7-8"]){
@@ -686,6 +725,7 @@
     Array.prototype.forEach.call($("topics").querySelectorAll("[data-pre]"), function(b){ b.addEventListener("click", function(){ startTopicTest(Number(b.getAttribute("data-pre")), true); }); });
     Array.prototype.forEach.call($("topics").querySelectorAll("[data-notes]"), function(b){ b.addEventListener("click", function(){ openNotes(Number(b.getAttribute("data-notes"))); }); });
     Array.prototype.forEach.call($("topics").querySelectorAll("[data-test]"), function(b){ b.addEventListener("click", function(){ startTopicTest(Number(b.getAttribute("data-test")), false); }); });
+    Array.prototype.forEach.call($("topics").querySelectorAll("[data-ms-pdf]"), function(b){ b.addEventListener("click", function(){ openStampedMsPdf(b.getAttribute("data-ms-pdf")); }); });
     Array.prototype.forEach.call($("topics").querySelectorAll("[data-mock-toggle]"), function(cb){
       cb.addEventListener("change", function(){
         var key = cb.getAttribute("data-mock-toggle"), on = cb.checked;
@@ -1206,9 +1246,16 @@
       // first in that case only, instead of changing what every student fetches.
       var hasGrant = u.markSchemeAccess && Object.keys(u.markSchemeAccess).some(function(k){ return u.markSchemeAccess[k] === true; });
       if(hasGrant){
-        var ms2_ = document.createElement("script"); ms2_.src = "exams-ms/index.js?v=20261217a"; ms2_.onload = ms2_.onerror = function(){
-          var hms2_ = document.createElement("script"); hms2_.src = "homework-ms/index.js?v=20261212a"; hms2_.onload = hms2_.onerror = function(){ begin(); }; document.head.appendChild(hms2_);
-        }; document.head.appendChild(ms2_);
+        // pdf-lib stamps this student's name into the header of a granted mark
+        // scheme before it opens (see openStampedMsPdf) -- loaded here, not
+        // site-wide, since only a student with a grant will ever click one.
+        var pdfLib_ = document.createElement("script"); pdfLib_.src = "https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js";
+        pdfLib_.onload = pdfLib_.onerror = function(){
+          var ms2_ = document.createElement("script"); ms2_.src = "exams-ms/index.js?v=20261217a"; ms2_.onload = ms2_.onerror = function(){
+            var hms2_ = document.createElement("script"); hms2_.src = "homework-ms/index.js?v=20261212a"; hms2_.onload = hms2_.onerror = function(){ begin(); }; document.head.appendChild(hms2_);
+          }; document.head.appendChild(ms2_);
+        };
+        document.head.appendChild(pdfLib_);
       } else { begin(); }
       return;
     }
