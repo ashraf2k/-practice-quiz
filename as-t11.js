@@ -18,7 +18,7 @@
       mc("What does the function TO_UPPER(x) do?", "Converts every character in x to upper case", ["Returns the first character of x", "Returns the length of x", "Rounds x to the nearest whole number"], "TO_UPPER changes the case of the string."),
       mc("What is the smallest possible value returned by INT(RAND(10))?", "0", ["1", "10", "-1"], "RAND(10) can return a value just above 0, and INT keeps the whole-number part, 0."),
       mc("Which function would extract the last 3 characters of a string called Code?", "RIGHT(Code, 3)", ["LEFT(Code, 3)", "MID(Code, 3, 3)", "LENGTH(Code, 3)"], "RIGHT returns characters counted from the end of the string."),
-      tx("Write a pseudocode expression to generate a random integer from 1 to 50 inclusive, using RAND and INT. [2]", [["int(rand(50))"],["+ 1","+1"]], 2, "INT(RAND(50)) + 1"),
+      tx("Write a pseudocode expression to generate a random integer from 1 to 50 inclusive, using RAND and INT. [2]", [["int rand 50","int(rand(50))"],["+ 1","+1"]], 2, "INT(RAND(50)) + 1"),
       ASA.pp("9618/22 May/June 2023 · Question 2", "SETDATE(day, month, year); a number of months to the end of the year is 12 minus the month number; for the day name use a 7-element STRING array, DAYINDEX to find the index, then output that element.",
         [ ASA.fields("(a)", 1, "A program stores a user's date of birth using a variable MyDOB of type DATE. Write a pseudocode statement, using a function from the insert, to assign the value corresponding to 17/11/2007 to MyDOB.",
             [ ["Statement", ["mydob<-setdate(17,11,2007)", "mydob←setdate(17,11,2007)", "mydob=setdate(17,11,2007)"], "text", "MyDOB <- SETDATE(17, 11, 2007)", 1] ],

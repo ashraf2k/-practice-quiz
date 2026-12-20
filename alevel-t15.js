@@ -124,7 +124,7 @@
       mc("How many clock cycles are needed for 12 instructions on the same four-stage processor <b>without</b> pipelining?", "48", ["15", "16", "12"], "4 stages × 12 instructions = 48 cycles."),
       mc("Which situation reduces the benefit of pipelining?", "An instruction depends on the result of the instruction immediately before it", ["Every instruction is the same fixed length", "The processor has many general-purpose registers", "All instructions take exactly one clock cycle"], "A data dependency forces the pipeline to stall or be flushed while it waits for the earlier result."),
       mc("Why does a pipelined processor need several extra registers compared with a sequential (non-pipelined) processor?", "Each pipeline stage needs its own registers to hold the data for the instruction currently in that stage", ["Extra registers are needed to store the whole program before it starts", "Pipelining removes the need for a program counter", "Registers are only needed to store the final result"], "Several instructions are part-way through different stages at once, so each stage's data must be held separately."),
-      tx("A six-stage pipeline executes 9 instructions, one cycle per stage. Calculate the number of clock cycles needed and state the formula used. [2]", [["14"],["k + (n","k+(n","6 + 8","6+8","stages + (instructions"]], 2, "Using k + (n − 1) = 6 + (9 − 1) = 14 clock cycles.")
+      tx("A six-stage pipeline executes 9 instructions, one cycle per stage. Calculate the number of clock cycles needed and state the formula used. [2]", [["14"],["k + n","k+n","6 + 8","6+8","stages + instructions"]], 2, "Using k + (n − 1) = 6 + (9 − 1) = 14 clock cycles.")
     ] },
 
   { id:"15.1c", code:"15.1.1", title:"Interrupt handling on CISC and RISC processors",
@@ -304,7 +304,7 @@
       mc("Which law is demonstrated by A . (B + C) = A . B + A . C?", "Distributive law", ["Associative law", "Absorption law", "Inverse law"], "A is distributed (multiplied) across the terms inside the brackets."),
       mc("Which expression equals 0 . A?", "0", ["A", "1", "0 + A"], "The null (annulment) law: 0 . A = 0, whatever A is."),
       mc("Simplify A + 1.", "1", ["A", "0", "A . 1"], "The null law for OR: 1 + A = 1, since OR with 1 is always 1."),
-      tx("State the Boolean law used to simplify A . (A + B) to A, and explain why it holds. [2]", [["absorption"],["whatever b is","regardless of b","true when a is true","a already determines","a alone determines"]], 2, "The absorption law applies: A . (A + B) = A, because if A is 0 the whole expression is 0, and if A is 1 the bracket is already 1, so the result depends only on A.")
+      tx("State the Boolean law used to simplify A . (A + B) to A, and explain why it holds. [2]", [["absorption"],["whatever b is","regardless of b","true when a is true","a already determines","a alone determines","depends only on a"]], 2, "The absorption law applies: A . (A + B) = A, because if A is 0 the whole expression is 0, and if A is 1 the bracket is already 1, so the result depends only on A.")
     ] },
 
   { id:"15.2g", code:"15.2.3", title:"De Morgan's laws",
@@ -341,7 +341,7 @@
       mc("Which law is used in the step P . Q + P . NOT Q = P . (Q + NOT Q)?", "Distributive law", ["De Morgan's law", "Absorption law", "Null law"], "The common factor P is taken out of both terms."),
       mc("Simplify Z = NOT (P + Q) + P.", "P + NOT Q", ["NOT Q", "P", "P . NOT Q"], "De Morgan gives NOT P . NOT Q + P, which by the identity A + NOT A . B = A + B becomes P + NOT Q."),
       mc("Which identity directly simplifies A + NOT A . B to A + B?", "A + NOT A . B = A + B", ["The distributive law applied to A and B alone", "De Morgan's law applied to A and B", "The null law applied to A and B"], "This is the standard simplification result quoted in the notes, provable using the distributive, inverse and identity laws."),
-      tx("Simplify X = NOT (A + NOT B) + A . B, showing your working. [3]", [["not a . b","not a.b","a' . b","de morgan"],["b . (not a + a)","factor","distribut"],["= b","equals b","result is b","simplifies to b"]], 3, "By De Morgan and double negation, NOT (A + NOT B) = NOT A . B. So X = NOT A . B + A . B = B . (NOT A + A) (distributive) = B . 1 (inverse) = B (identity).")
+      tx("Simplify X = NOT (A + NOT B) + A . B, showing your working. [3]", [["not a . b","not a.b","a' . b","de morgan"],["b . (not a + a)","factor","distribut"],["= b","equals b","result is b","simplifies to b","identity"]], 3, "By De Morgan and double negation, NOT (A + NOT B) = NOT A . B. So X = NOT A . B + A . B = B . (NOT A + A) (distributive) = B . 1 (inverse) = B (identity).")
     ] },
 
   { id:"15.2i", code:"15.2.4", title:"Karnaugh maps: the idea and the rules",
