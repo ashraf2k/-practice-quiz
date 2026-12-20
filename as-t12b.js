@@ -2,6 +2,44 @@
 (function(root){
   "use strict";
   var mc = root.ILQ.mc, tx = root.ILQ.tx, tbl = root.ASA.tbl, ASA = root.ASA;
+
+  // ---- a hand-laid-out structure chart: Update calling Sub-A / Sub-B / Sub-C via a selection diamond ----
+  function structureChart(){
+    var L = [];
+    function box(cx,cy,w,h,label){ L.push("<rect x='" + (cx-w/2) + "' y='" + (cy-h/2) + "' width='" + w + "' height='" + h + "' fill='var(--surface)' stroke='var(--line)' stroke-width='2'/>"); L.push("<text x='" + cx + "' y='" + (cy+5) + "' text-anchor='middle' font-size='14' font-weight='700' fill='var(--ink)'>" + label + "</text>"); }
+    function line(x1,y1,x2,y2){ L.push("<line x1='" + x1 + "' y1='" + y1 + "' x2='" + x2 + "' y2='" + y2 + "' stroke='var(--line)' stroke-width='2'/>"); }
+    function lbl(x,y,s,anchor){ L.push("<text x='" + x + "' y='" + y + "' text-anchor='" + (anchor||"middle") + "' font-size='11' fill='var(--accent)'>" + s + "</text>"); }
+    box(300,32,150,44,"Update");
+    line(300,54,300,88);
+    L.push("<polygon points='300,88 318,106 300,124 282,106' fill='var(--surface)' stroke='var(--line)' stroke-width='2'/>"); // selection diamond
+    lbl(330,100,"selection");
+    line(300,124,300,140); line(300,140,110,140); line(300,140,300,140); line(300,140,490,140);
+    line(110,140,110,160); line(300,140,300,160); line(490,140,490,160);
+    box(110,185,120,44,"Sub-A"); box(300,185,120,44,"Sub-B"); box(490,185,120,44,"Sub-C");
+    lbl(75,150,"Name"); lbl(145,172,"P2");
+    lbl(265,150,"P1"); lbl(335,172,"T1");
+    return "<div class='an-wrap'><svg viewBox='0 0 600 230' style='width:100%;height:auto;display:block;max-width:480px;margin:0 auto'>" + L.join("") + "</svg>" +
+      "<p class='an-cap'>Update calls either Sub-A, Sub-B or Sub-C (the diamond means selection). The labelled lines are the parameters: Name passes into Sub-A, P2 passes back; P1 passes into Sub-B, T1 passes back.</p></div>";
+  }
+
+  // ---- a hand-laid-out state-transition diagram: a simple login check ----
+  function stateDiagram(){
+    var L = [];
+    function circle(cx,cy,r,label){ L.push("<circle cx='" + cx + "' cy='" + cy + "' r='" + r + "' fill='var(--surface)' stroke='var(--line)' stroke-width='2'/>"); L.push("<text x='" + cx + "' y='" + (cy+5) + "' text-anchor='middle' font-size='13' font-weight='700' fill='var(--ink)'>" + label + "</text>"); }
+    function arrow(x1,y1,x2,y2){ L.push("<line x1='" + x1 + "' y1='" + y1 + "' x2='" + x2 + "' y2='" + y2 + "' stroke='var(--line)' stroke-width='2' marker-end='url(#sdArrow)'/>"); }
+    L.push("<defs><marker id='sdArrow' markerWidth='8' markerHeight='8' refX='7' refY='4' orient='auto'><path d='M0,0 L8,4 L0,8 z' fill='var(--line)'/></marker></defs>");
+    arrow(40,70,95,70); // START arrow
+    L.push("<text x='20' y='63' font-size='11' fill='var(--muted)'>START</text>");
+    circle(130,70,45,"LoggedOut");
+    circle(380,70,45,"LoggedIn");
+    arrow(175,60,335,60); L.push("<text x='255' y='48' text-anchor='middle' font-size='11' fill='var(--accent)'>Correct password | ShowMenu</text>");
+    arrow(335,85,175,85); L.push("<text x='255' y='105' text-anchor='middle' font-size='11' fill='var(--accent)'>Log out | ShowLogin</text>");
+    L.push("<path d='M 100,35 C 70,5 100,5 125,30' fill='none' stroke='var(--line)' stroke-width='2' marker-end='url(#sdArrow)'/>");
+    L.push("<text x='70' y='8' text-anchor='middle' font-size='11' fill='var(--accent)'>Wrong password | ShowError</text>");
+    return "<div class='an-wrap'><svg viewBox='0 0 470 140' style='width:100%;height:auto;display:block;max-width:480px;margin:0 auto'>" + L.join("") + "</svg>" +
+      "<p class='an-cap'>Two states, three arrows: a correct password moves LoggedOut &rarr; LoggedIn; logging out reverses it; a wrong password loops back to LoggedOut (and outputs an error) without changing state.</p></div>";
+  }
+
   root.ILEARN_LESSONS = (root.ILEARN_LESSONS || []).concat([
 
   { id:"12.1.1a", code:"12.1.1", title:"The program development life cycle: stages and models",
@@ -38,17 +76,23 @@
       "<h4>Structure chart</h4>" +
       "<p>A <b>structure chart</b> shows how a program is broken into <b>modules</b> and how they are linked:</p>" +
       "<ul><li>Each <b>box</b> is a module (procedure or function); lines join a module to the modules it <b>calls</b>.</li><li>Labelled <b>arrows</b> show data passed in (parameters) and returned.</li><li>A <b>diamond</b> means <b>selection</b>: the module calls <b>either one of</b> the modules below it, decided at run time.</li><li>A <b>curved arrow</b> means <b>iteration</b>: the lower modules are called repeatedly.</li></ul>" +
+      structureChart() +
+      "<h4>Deriving pseudocode from a structure chart</h4>" +
+      "<p>Each box becomes a <b>module header</b>. Decide <code>PROCEDURE</code> or <code>FUNCTION</code> from how its result is used: if a value comes back through a <b>parameter</b> (an arrow pointing back up, like P2 and T1 above), that parameter must be <code>BYREF</code>; if a single value comes back to be used directly in a calculation, write a <code>FUNCTION</code> that <code>RETURNS</code> it instead.</p>" +
       "<h4>State-transition diagram</h4>" +
-      "<p>A <b>state-transition diagram</b> shows the <b>states</b> of a system (circles), the <b>inputs</b> that cause a move, the <b>outputs</b> produced, and the next state. Each arrow is labelled <code>input | output</code> (for example <code>A1 | X1</code>). A table of 'current state, input, output, next state' converts directly into the diagram, one arrow per row, starting from the START arrow.</p>",
+      "<p>A <b>state-transition diagram</b> shows the <b>states</b> of a system (circles), the <b>inputs</b> that cause a move, the <b>outputs</b> produced, and the next state. Each arrow is labelled <code>input | output</code> (for example <code>A1 | X1</code>). A table of 'current state, input, output, next state' converts directly into the diagram, one arrow per row, starting from the START arrow.</p>" +
+      stateDiagram(),
     example:
       "<p>Module <code>Update</code> has a diamond above Sub-A, Sub-B and Sub-C. It means that Update calls <b>either</b> Sub-A <b>or</b> Sub-B <b>or</b> Sub-C, depending on a condition. Compare this with a loop symbol, where it would call them repeatedly.</p>" +
-      "<p>State table row <code>S1, A1, X1, S2</code>: draw an arrow from S1 to S2 labelled <code>A1 | X1</code>.</p>",
+      "<p>Reading the diagram above: Sub-A receives <code>Name</code> and passes <code>P2</code> back, so its header is <code>PROCEDURE Sub-A(Name : STRING, BYREF P2 : BOOLEAN)</code>. Sub-B receives <code>P1</code> and its result <code>T1</code> is used directly in a calculation, so it is written as a <code>FUNCTION</code> instead: <code>FUNCTION Sub-B(P1 : REAL) RETURNS REAL</code>.</p>" +
+      "<p>State table row <code>S1, A1, X1, S2</code>: draw an arrow from S1 to S2 labelled <code>A1 | X1</code>. In the login diagram above, the row would read: current state <code>LoggedOut</code>, input <code>Correct password</code>, output <code>ShowMenu</code>, next state <code>LoggedIn</code>.</p>",
     checks:[
       mc("What does a curved arrow above the modules on a structure chart represent?", "Iteration", ["Selection", "Sequence", "A foreign key"], "A curved arrow shows the lower modules being called repeatedly."),
       mc("In a structure chart, what do labelled arrows between modules usually represent?", "Parameters passed between the modules", ["The order the modules were written in", "The number of times a module is tested", "The file size of each module"], "Arrows show data passed in and returned between modules."),
       mc("In a state-transition diagram, what does a circle normally represent?", "A state", ["An input", "An output", "A module"], "Circles represent the states of the system."),
       mc("A state-transition table has the row: current state S2, input B3, output Y2, next state S3. Which arrow should be drawn?", "An arrow from S2 to S3 labelled B3 | Y2", ["An arrow from S3 to S2 labelled Y2 | B3", "An arrow from S2 to S2 labelled B3 | Y2", "No arrow is required for this row"], "Each row becomes one arrow from its current state to its next state, labelled input | output."),
       tx("State what a diamond symbol on a structure chart represents. [1]", [["selection","decision"]], 1, "Selection: the module calls one of the modules below it, decided at run time."),
+      mc("On a structure chart, a module Validate receives a value and passes a changed value back through a parameter (not through RETURN). How should Validate be written in pseudocode?", "As a PROCEDURE, with the parameter declared BYREF", ["As a FUNCTION that RETURNS the value", "As a PROCEDURE, with the parameter passed by value", "As a CASE statement"], "A value handed back through a parameter (rather than RETURN) needs a PROCEDURE with a BYREF parameter."),
       ASA.pp("9618/21 May/June 2024 · Question 7(b)(i) and 9618/22 Oct/Nov 2023 · Question 7(b)", "Two points: reference to selection / a decision, and naming all the lower modules (Sub-A, Sub-B, Sub-C).",
         [ ASA.text("(b)(i)", 2, "A structure chart shows the module Update with a diamond symbol beneath it, joined to the three modules Sub-A, Sub-B and Sub-C. Explain the meaning of the diamond symbol in the chart.",
             [ ["Reference to selection / a decision / an IF", ["selection", "decision", "if ", "either", "one of", "choose", "choice", "condition"]], ["Naming all three modules correctly: Update calls either Sub-A, Sub-B or Sub-C", ["sub-a", "sub a", "suba"], ["sub-b", "sub b", "subb"], ["sub-c", "sub c", "subc"]] ],

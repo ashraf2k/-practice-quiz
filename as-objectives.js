@@ -73,15 +73,20 @@
     "9.2.1": ["9.2 Algorithms", "An algorithm as a sequence of defined steps; identifier tables; input, process and output"],
     "9.2.2": ["9.2 Algorithms", "Pseudocode using sequence, selection and iteration; structured English, flowcharts and pseudocode"],
     "9.2.3": ["9.2 Algorithms", "Stepwise refinement and logic statements to define parts of an algorithm"],
+    "9.2.4": ["9.2 Algorithms", "Flowchart symbols; convert between structured English, flowcharts and pseudocode"],
     // ---- 10 Data types and structures
     "10.1.1": ["10.1 Data types and records", "Select and use appropriate data types; define and use record structures"],
     "10.2.1": ["10.2 Arrays", "Array terminology; 1D and 2D arrays; bubble sort and linear search"],
+    "10.2.2": ["10.2 Arrays", "2D arrays; linear search and an efficient (flag-controlled) bubble sort"],
     "10.3.1": ["10.3 Files", "Why files are needed; pseudocode to handle text files"],
     "10.4.1": ["10.4 Abstract data types", "ADTs: stack, queue and linked list; implementing them using arrays"],
+    "10.4.2": ["10.4 Abstract data types", "Linked lists: nodes, pointers, and managing a free list"],
     // ---- 11 Programming
     "11.1.1": ["11.1 Programming basics", "Implement pseudocode from a design; constants, variables, assignment, expressions, input and output; built-in functions"],
     "11.2.1": ["11.2 Constructs", "IF and CASE statements; count-controlled, post-condition and pre-condition loops; choosing a loop"],
+    "11.2.2": ["11.2 Constructs", "Write CASE, FOR and WHILE constructs; justify the choice between loop structures"],
     "11.3.1": ["11.3 Structured programming", "Define and use procedures and functions; parameters (by value and by reference); efficient pseudocode"],
+    "11.3.2": ["11.3 Structured programming", "Procedure and function terminology (header, parameter, argument, interface); BYVAL vs BYREF"],
     // ---- 12 Software development
     "12.1.1": ["12.1 Program development life cycle", "Purpose of a development life cycle; waterfall, iterative and RAD; the stages of the life cycle"],
     "12.2.1": ["12.2 Program design", "Structure charts and state-transition diagrams"],
