@@ -1,7 +1,7 @@
 /* iLearn AS Level (11BR) -- Topic 9 Algorithm design and problem-solving: sample lessons built on real 9618 Paper 2 (May/June 2025, 9618/21) questions. */
 (function(root){
   "use strict";
-  var mc = root.ILQ.mc, tx = root.ILQ.tx;
+  var mc = root.ILQ.mc, tx = root.ILQ.tx, fill = root.ILQ.fill;
   function esc(s){ return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
   function pre(s){ return "<pre class='ln-pre'>" + esc(s) + "</pre>"; }
   function tbl(heads, rows){
@@ -70,7 +70,12 @@
             [{ t:"TRUE" }, { t:"to indicate if an item is in stock" }, { in:["ItemInStock","InStock","IsInStock","InStockFlag","StockAvailable","ItemInStockFlag","Available","ItemAvailable"], w:150 }, { in:["BOOLEAN"], w:100 }]
           ],
           scheme:"<table><tr><th>Example value</th><th>Explanation</th><th>Variable name</th><th>Data type</th></tr><tr><td>\"Fruit\"</td><td>a category of stock that is sold in the shop</td><td>Category</td><td>STRING</td></tr><tr><td>20/02/2025</td><td>when an item was sold</td><td>DateSold</td><td>DATE</td></tr><tr><td>12.67</td><td>the cost of an item</td><td>(Item)Cost / Price</td><td>REAL</td></tr><tr><td>TRUE</td><td>to indicate if an item is in stock</td><td>(Item)InStock</td><td>BOOLEAN</td></tr></table><p>Mark as follows:<br>1 mark per row for each variable name and data type</p>",
-          note:"Row 1 - Category although others were acceptable. Row 2 - The identifier must convey that this is the date on which the item was sold; so DateSold. Row 3 - the cost of the item: ItemCost. A very popular answer was Price which was considered an acceptable answer. Row 4 - ItemInStock or just InStock conveying the idea of only two possible values." }] }
+          note:"Row 1 - Category although others were acceptable. Row 2 - The identifier must convey that this is the date on which the item was sold; so DateSold. Row 3 - the cost of the item: ItemCost. A very popular answer was Price which was considered an acceptable answer. Row 4 - ItemInStock or just InStock conveying the idea of only two possible values." }] },
+      fill("Complete the pseudocode so it inputs a temperature, then outputs it with a label.", "INPUT Temperature\n{1} \"Temperature is\", Temperature", [["OUTPUT", ["PRINT", "DISPLAY"]]], "INPUT reads a value into a variable; OUTPUT displays text and the value together, separated by a comma."),
+      tx("A variable is needed to store the number of pages in a book, for example 320. Write one line of pseudocode that declares this variable with the identifier table convention (an assignment giving it an initial value of 0).", [["pages", "numberofpages", "pagecount", "bookpages"], ["<-", "0"]], 2, "NumberOfPages " + ARR + " 0"),
+      tx("Write a line of pseudocode that inputs a value into a variable called ItemCode.", [["input"], ["itemcode"]], 2, "INPUT ItemCode"),
+      fill("Complete this short sequence: input a STRING called Name, then a REAL called Price, then output both on one line.", "INPUT Name\nINPUT Price\n{1} Name, Price", [["OUTPUT", ["PRINT", "DISPLAY"]]], "Sequence runs top to bottom: both values are read in with INPUT before the single OUTPUT statement that displays them."),
+      tx("Write pseudocode that assigns the value 4.99 to a REAL variable called UnitPrice, then outputs it.", [["unitprice"], ["4.99"], ["output"]], 3, "UnitPrice " + ARR + " 4.99\nOUTPUT UnitPrice")
     ] },
 
   { id:"9.2.2a", code:"9.2.2", title:"The three constructs: assignment, selection and iteration",
@@ -104,7 +109,12 @@
             [{ t:"<code>CASE OF Option</code>" }, { tick:0 }, { tick:1 }, { tick:0 }]
           ],
           scheme:"<table><tr><th>Pseudocode extract</th><th>Assignment</th><th>Selection</th><th>Iteration</th></tr><tr><td>Result " + ARR + " CalculateTotal()</td><td>&#10003;</td><td></td><td></td></tr><tr><td>WHILE IsClosed</td><td></td><td></td><td>&#10003;</td></tr><tr><td>REPEAT<br>&nbsp;&nbsp;INPUT Value<br>UNTIL Sales[4] &gt; Value</td><td>&#10003;</td><td></td><td>&#10003;</td></tr><tr><td>IF Sales[Current] &lt;= 150 THEN<br>&nbsp;&nbsp;Discount " + ARR + " TRUE<br>ENDIF</td><td>&#10003;</td><td>&#10003;</td><td></td></tr><tr><td>CASE OF Option</td><td></td><td>&#10003;</td><td></td></tr></table><p>Mark as follows:<br>One mark for each correct row</p>",
-          note:"All candidates were able to score here, and the question proved a good discriminator. Scoring the full available five marks however was rarely seen. There was no apparent pattern which suggested a specific lack of understanding." }] }
+          note:"All candidates were able to score here, and the question proved a good discriminator. Scoring the full available five marks however was rarely seen. There was no apparent pattern which suggested a specific lack of understanding." }] },
+      fill("Complete the selection pseudocode so it stores \"Pass\" in Grade when Score is 50 or more, and \"Fail\" otherwise.", "IF Score >= 50 THEN\n   Grade {1} \"Pass\"\n{2}\n   Grade {3} \"Fail\"\n{4}", [["<-", ["=", ":="]], ["ELSE", []], ["<-", ["=", ":="]], ["ENDIF", []]], "Every IF needs a matching ENDIF; ELSE marks the branch taken when the condition is false; the assignment arrow stores each outcome in Grade."),
+      tx("Write a pseudocode FOR loop that outputs the numbers 1 to 10, one per line.", [["for"], ["output"], ["next", "10"]], 3, "FOR Count " + ARR + " 1 TO 10\n   OUTPUT Count\nNEXT Count"),
+      tx("Write a WHILE loop that keeps inputting a value into PIN until the value entered equals 4521.", [["while"], ["input"], ["4521"]], 3, "WHILE PIN <> 4521\n   INPUT PIN\nENDWHILE"),
+      fill("Complete the REPEAT loop so it inputs numbers and stops as soon as a negative number is entered.", "{1}\n   INPUT Number\n{2} Number < 0", [["REPEAT", []], ["UNTIL", []]], "REPEAT ... UNTIL always runs the body at least once, then stops when the condition becomes TRUE."),
+      tx("A program must output \"Pass\" if Mark is 50 or more, and \"Fail\" otherwise. Write the IF statement, including ELSE and ENDIF.", [["if"], ["else"], ["endif"]], 3, "IF Mark >= 50 THEN\n   OUTPUT \"Pass\"\nELSE\n   OUTPUT \"Fail\"\nENDIF")
     ] }
 
   ]);

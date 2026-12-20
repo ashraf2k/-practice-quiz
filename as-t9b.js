@@ -1,7 +1,7 @@
 /* iLearn AS Level (11BR) -- Topic 9 Algorithm design and problem-solving (additional lessons). Each ends with a REAL Cambridge 9618 Paper 2 question marked on the mark-scheme points. */
 (function(root){
   "use strict";
-  var mc = root.ILQ.mc, tx = root.ILQ.tx, tbl = root.ASA.tbl, ASA = root.ASA;
+  var mc = root.ILQ.mc, tx = root.ILQ.tx, fill = root.ILQ.fill, tbl = root.ASA.tbl, ASA = root.ASA;
 
   // ---- small flowchart-symbol legend icons (plain SVG, no animation needed) ----
   function symIcon(kind){
@@ -133,7 +133,11 @@
             { lead: "1 mark for:", lines: 3 }),
           ASA.text("(a)(ii)", 1, "Explain how this error could be corrected.",
             [ ["Swap the two decision boxes around / the first decision should check for values greater than or equal to 2000 and the second for values above 4000", ["swap", "reorder", "re-order", "change the order", "other way", "reverse", "switch", "first decision box should", "check for values greater than or equal to 2000", "check >= 2000", "check >=2000"]] ],
-            { lead: "1 mark for:", lines: 3 }) ])
+            { lead: "1 mark for:", lines: 3 }) ]),
+      tx("A flowchart starts, inputs a value called Hours, then has a decision diamond testing 'Hours &gt; 40?'. The YES branch sets Pay to Hours * 30; the NO branch sets Pay to Hours * 20. Both branches then rejoin, output Pay, and the flowchart ends. Write the equivalent pseudocode.", [["if"], ["else"], ["endif"], ["output"]], 4, "INPUT Hours\nIF Hours > 40 THEN\n   Pay " + "\u2190" + " Hours * 30\nELSE\n   Pay " + "\u2190" + " Hours * 20\nENDIF\nOUTPUT Pay"),
+      fill("The flowchart below: Start, INPUT Count, decision 'Count &lt; 10?' &mdash; on YES it outputs Count, adds 1 to Count and loops back to the decision; on NO it goes to End. Complete the pseudocode.", "INPUT Count\n{1} Count < 10\n   OUTPUT Count\n   Count " + "\u2190" + " Count + 1\n{2}", [["WHILE", []], ["ENDWHILE", []]], "The flow line that returns to the decision is a WHILE loop: the condition is tested first (pre-condition), so the loop can run zero times if Count already reaches 10."),
+      tx("A flowchart's only symbols, in order, are: Start, an input parallelogram for a value called Code, a process rectangle that sets Valid to TRUE, an output parallelogram for Valid, then End. Write the pseudocode for this flowchart.", [["input"], ["valid"], ["output"]], 3, "INPUT Code\nValid " + "\u2190" + " TRUE\nOUTPUT Valid"),
+      mc("A flowchart is being converted to pseudocode. Which symbol should be converted FIRST?", "The Start terminal symbol", ["The last decision diamond", "The End terminal symbol", "Whichever symbol is nearest the bottom of the page"], "Pseudocode is written by following the flow lines from Start, converting one symbol at a time in the order the algorithm actually runs.")
     ] }
 
   ]);
