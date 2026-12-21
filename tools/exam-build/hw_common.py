@@ -171,12 +171,26 @@ def render_homework(obj_code, obj_title, selections, out_path):
            "\u00b7 The number of marks for each question or part is shown in brackets [ ].",
            f"\u00b7 This homework contains {len(blocks)} questions, drawn from real Cambridge 9618 past papers on {obj_code} {obj_title}.",
            "\u00b7 After you finish, your teacher will mark your work against the official mark scheme."]
+    def wrap(text, fontname, fontsize, maxw):
+        words = text.split(' ')
+        lines = []; cur = ''
+        for w in words:
+            cand = (cur + ' ' + w).strip()
+            if fitz.get_text_length(cand, fontname=fontname, fontsize=fontsize) > maxw and cur:
+                lines.append(cur); cur = w
+            else:
+                cur = cand
+        if cur:
+            lines.append(cur)
+        return lines
     y = 505
+    MAXW = 495
     for t in ins:
         hd = t in ('INSTRUCTIONS', 'INFORMATION')
         if hd:
             y += 6
-        cover.insert_text((40, y), t, fontname='hebo' if hd else 'helv', fontsize=10.5); y += 16
+        for ln in wrap(t, 'hebo' if hd else 'helv', 10.5, MAXW):
+            cover.insert_text((40, y), ln, fontname='hebo' if hd else 'helv', fontsize=10.5); y += 16
     cover.insert_text((40, 812), "Questions reproduced from Cambridge International past papers", fontname='helv', fontsize=7.5, color=(0.4, 0.4, 0.4))
     cover.insert_text((40, 822), "\u00a9 Cambridge University Press & Assessment, for classroom practice only.", fontname='helv', fontsize=7.5, color=(0.4, 0.4, 0.4))
     pg = None; y = TOPY
