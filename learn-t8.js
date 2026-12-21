@@ -236,9 +236,9 @@
       fill("Complete the string handling. <code>City</code> is <code>\"London\"</code>.",
         "City ← \"London\"\nOUTPUT {1}(City)                  // 6\nOUTPUT SUBSTRING(City, {2}, 2)    // on\nOUTPUT {3}(City)                  // london",
        [["LENGTH", ["LEN", "SIZE", "COUNT"]],
-        ["4", ["1", "3", "5"]],
+        ["5", ["1", "3", "4"]],
         ["LCASE", ["UCASE", "LOWER", "TOLOWER"]]],
-        "LENGTH gives the number of characters; SUBSTRING(City, 4, 2) starts at character 4 (o) and takes 2 characters; LCASE converts to lower case."),
+        "LENGTH gives the number of characters; SUBSTRING(City, 5, 2) starts at character 5 (o) and takes 2 characters, giving \"on\"; LCASE converts to lower case."),
       mc("What does <code>UCASE('q')</code> return?", "'Q'", ["'q'","\"Q\"","QQ"], "UCASE converts a character to its upper-case equivalent, keeping it a single character in single quotes."),
       mc("A string Word holds \"Bridge\". Which expression returns the last three characters, \"dge\"?", "SUBSTRING(Word, 4, 3)", ["SUBSTRING(Word, 3, 4)","SUBSTRING(Word, 6, 3)","LENGTH(Word, 4, 3)"], "Character 4 is 'd', so starting at position 4 and taking 3 characters returns \"dge\".")
     ] },

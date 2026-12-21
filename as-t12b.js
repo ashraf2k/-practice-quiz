@@ -1,7 +1,8 @@
 /* iLearn AS Level (11BR) -- Topic 12 Software development (additional lessons). Each ends with a REAL Cambridge 9618 Paper 2 question marked on the mark-scheme points. */
 (function(root){
   "use strict";
-  var mc = root.ILQ.mc, tx = root.ILQ.tx, tbl = root.ASA.tbl, ASA = root.ASA;
+  var mc = root.ILQ.mc, tx = root.ILQ.tx, fill = root.ILQ.fill, tbl = root.ASA.tbl, ASA = root.ASA;
+  var ARR = "\u2190";
 
   // ---- a hand-laid-out structure chart: Update calling Sub-A / Sub-B / Sub-C via a selection diamond ----
   function structureChart(){
@@ -96,7 +97,9 @@
       ASA.pp("9618/21 May/June 2024 · Question 7(b)(i) and 9618/22 Oct/Nov 2023 · Question 7(b)", "Two points: reference to selection / a decision, and naming all the lower modules (Sub-A, Sub-B, Sub-C).",
         [ ASA.text("(b)(i)", 2, "A structure chart shows the module Update with a diamond symbol beneath it, joined to the three modules Sub-A, Sub-B and Sub-C. Explain the meaning of the diamond symbol in the chart.",
             [ ["Reference to selection / a decision / an IF", ["selection", "decision", "if ", "either", "one of", "choose", "choice", "condition"]], ["Naming all three modules correctly: Update calls either Sub-A, Sub-B or Sub-C", ["sub-a", "sub a", "suba"], ["sub-b", "sub b", "subb"], ["sub-c", "sub c", "subc"]] ],
-            { lead: "One mark for reference to selection and one mark for naming the modules:", lines: 3, scheme: "<p>Means that Update calls (one of) either Sub-A, Sub-B or Sub-C.</p><p>One mark for each point: reference to selection / decision / if; naming all of the modules correctly.</p>" }) ])
+            { lead: "One mark for reference to selection and one mark for naming the modules:", lines: 3, scheme: "<p>Means that Update calls (one of) either Sub-A, Sub-B or Sub-C.</p><p>One mark for each point: reference to selection / decision / if; naming all of the modules correctly.</p>" }) ]),
+      fill("A structure chart shows module Check passing a value IN to module Validate through parameter Code, and receiving a value back through parameter Result (an arrow pointing back up). Complete Validate's pseudocode header.", "{1} Validate(Code : INTEGER, {2} Result : BOOLEAN)", [["PROCEDURE", []], ["BYREF", []]], "A value that comes back up the chart through a labelled parameter (not through RETURN) must be written as a PROCEDURE with that parameter declared BYREF."),
+      tx("A structure chart shows module GetTotal called below module Report, with GetTotal receiving a parameter Items (type INTEGER) and its result used directly in a calculation inside Report (an arrow labelled Sum returning a REAL value). Write the pseudocode header for GetTotal.", [["function"], ["gettotal"], ["returns"], ["real"]], 4, "FUNCTION GetTotal(Items : INTEGER) RETURNS REAL")
     ] },
 
   { id:"12.3.1b", code:"12.3.1", title:"Test data, test plans, walkthroughs and maintenance",
