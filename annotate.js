@@ -15,8 +15,7 @@
   var state = {
     initialized: false,
     open: false,
-    mode: "off",        // off | highlight | draw | note
-    drawErase: false,    // when mode === "draw": plain pen vs eraser stroke
+    mode: "off",        // off | highlight | draw | note | erase
     color: COLORS[0],
     targets: []          // { el, wrap, overlay, canvas, ctx, notesLayer, mo }
   };
@@ -158,21 +157,33 @@
     parent.normalize();
   }
 
-  // ---------- freehand pen ----------
+  // ---------- freehand pen (and, in erase mode, rubbing out just the ink under the cursor) ----------
   function bindDrawing(t){
-    var drawing = false, last = null;
+    var drawing = false, last = null, eraseStarted = false;
     t.canvas.addEventListener("pointerdown", function(e){
+      if(state.mode === "erase"){
+        // first try to remove a specific highlight or note right under the pointer;
+        // only fall back to rubbing out pen ink if nothing discrete was there
+        if(eraseDiscreteAt(e.clientX, e.clientY, t)){ eraseStarted = false; return; }
+        eraseStarted = true;
+        drawing = true;
+        last = localXY(t.canvas, e);
+        t.canvas.setPointerCapture(e.pointerId);
+        return;
+      }
       if(state.mode !== "draw") return;
       drawing = true;
       last = localXY(t.canvas, e);
       t.canvas.setPointerCapture(e.pointerId);
     });
     t.canvas.addEventListener("pointermove", function(e){
-      if(!drawing || state.mode !== "draw") return;
+      if(!drawing) return;
+      if(state.mode === "erase" && !eraseStarted) return;
+      if(state.mode !== "draw" && state.mode !== "erase") return;
       var p = localXY(t.canvas, e);
-      t.ctx.globalCompositeOperation = state.drawErase ? "destination-out" : "source-over";
+      t.ctx.globalCompositeOperation = (state.mode === "erase") ? "destination-out" : "source-over";
       t.ctx.strokeStyle = state.color;
-      t.ctx.lineWidth = state.drawErase ? 18 : 3;
+      t.ctx.lineWidth = (state.mode === "erase") ? 22 : 3;
       t.ctx.beginPath();
       t.ctx.moveTo(last[0], last[1]);
       t.ctx.lineTo(p[0], p[1]);
@@ -180,12 +191,34 @@
       last = p;
     });
     ["pointerup", "pointercancel", "pointerleave"].forEach(function(ev){
-      t.canvas.addEventListener(ev, function(){ drawing = false; last = null; });
+      t.canvas.addEventListener(ev, function(){ drawing = false; last = null; eraseStarted = false; });
     });
   }
   function localXY(canvas, e){
     var r = canvas.getBoundingClientRect();
     return [e.clientX - r.left, e.clientY - r.top];
+  }
+
+  // Looks underneath the overlay, at the exact point the admin clicked, for a specific
+  // highlight or sticky note to remove -- so the eraser can take out one thing at a
+  // time instead of only wiping pen ink or clearing the whole screen.
+  function eraseDiscreteAt(clientX, clientY, t){
+    var els = document.elementsFromPoint(clientX, clientY);
+    for(var i = 0; i < els.length; i++){
+      var el = els[i];
+      if(!el.classList) continue;
+      if(el.classList.contains("ila-note")){
+        if(el.parentNode === t.notesLayer){
+          var pop = t.notesLayer.querySelector(".ila-note-pop");
+          if(pop) pop.remove();
+          el.remove();
+          return true;
+        }
+      } else if(el.classList.contains("ila-mark")){
+        if(t.el.contains(el)){ unwrapMark(el); return true; }
+      }
+    }
+    return false;
   }
 
   // ---------- sticky notes ----------
@@ -225,8 +258,19 @@
     marker.textContent = "\uD83D\uDCCC"; // pushpin
     var note = { text: "" };
     t.notesLayer.appendChild(marker);
-    marker.addEventListener("pointerdown", function(e){ e.stopPropagation(); });
-    marker.addEventListener("click", function(e){ e.stopPropagation(); openNotePopover(marker, note, t); });
+    marker.addEventListener("pointerdown", function(e){
+      e.stopPropagation();
+      if(state.mode === "erase"){
+        var pop = t.notesLayer.querySelector(".ila-note-pop");
+        if(pop) pop.remove();
+        marker.remove();
+      }
+    });
+    marker.addEventListener("click", function(e){
+      e.stopPropagation();
+      if(state.mode === "erase") return; // already removed on pointerdown above
+      openNotePopover(marker, note, t);
+    });
     openNotePopover(marker, note, t);
   }
 
@@ -252,8 +296,7 @@
   }
   function setMode(m){
     state.mode = m;
-    state.drawErase = false;
-    var interactive = (m === "draw" || m === "note");
+    var interactive = (m === "draw" || m === "note" || m === "erase");
     state.targets.forEach(function(t){ t.overlay.classList.toggle("ila-interactive", interactive); });
     refreshToolbarUI();
   }
@@ -267,7 +310,8 @@
     { mode: "off", icon: "\uD83D\uDDB1", title: "Off -- normal page use" },
     { mode: "highlight", icon: "\uD83D\uDD8D", title: "Highlighter -- select text to mark it" },
     { mode: "draw", icon: "\u270F\uFE0F", title: "Pen -- draw freehand" },
-    { mode: "note", icon: "\uD83D\uDCCC", title: "Sticky note -- click to pin a note" }
+    { mode: "note", icon: "\uD83D\uDCCC", title: "Sticky note -- click to pin a note" },
+    { mode: "erase", icon: "\uD83E\uDDFD", title: "Eraser -- click a highlight or note to remove just that one, or drag over pen ink to rub it out" }
   ];
 
   function buildToolbar(){
@@ -282,7 +326,6 @@
     tb.innerHTML =
       '<h4>Annotate (admin only)</h4>' +
       '<div class="ila-row" id="ila-tools"></div>' +
-      '<div class="ila-row" id="ila-eraser-row"></div>' +
       '<div class="ila-row" id="ila-colors"></div>' +
       '<div class="ila-row"><button type="button" class="ila-btn-text" id="ila-clear">Clear all</button></div>' +
       '<div class="ila-row"><small style="color:#888;font-size:11px;line-height:1.4">Not saved &mdash; clears when you move to the next question or reload. Never visible to students.</small></div>';
@@ -296,13 +339,6 @@
       b.addEventListener("click", function(){ setMode(x.mode); });
       toolsRow.appendChild(b);
     });
-
-    var eraserRow = tb.querySelector("#ila-eraser-row");
-    var eb = document.createElement("button");
-    eb.type = "button"; eb.className = "ila-btn-text"; eb.id = "ila-pen-erase";
-    eb.textContent = "\uD83E\uDDFD Pen eraser";
-    eb.addEventListener("click", function(){ state.drawErase = !state.drawErase; refreshToolbarUI(); });
-    eraserRow.appendChild(eb);
 
     var colorsRow = tb.querySelector("#ila-colors");
     COLORS.forEach(function(c){
@@ -335,10 +371,6 @@
     tb.querySelectorAll("#ila-colors .ila-swatch").forEach(function(b){
       b.classList.toggle("on", b.dataset.color === state.color);
     });
-    var eraserRow = $("ila-eraser-row");
-    if(eraserRow) eraserRow.classList.toggle("ila-hidden", state.mode !== "draw");
-    var eb = $("ila-pen-erase");
-    if(eb) eb.classList.toggle("on", state.drawErase);
   }
 
   // ---------- public API ----------
