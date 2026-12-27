@@ -79,8 +79,8 @@
     "10.2.1": ["10.2 Arrays", "Array terminology; 1D and 2D arrays; bubble sort and linear search"],
     "10.2.2": ["10.2 Arrays", "2D arrays; linear search and an efficient (flag-controlled) bubble sort"],
     "10.3.1": ["10.3 Files", "Why files are needed; pseudocode to handle text files"],
-    "10.4.1": ["10.4 Abstract data types", "ADTs: stack, queue and linked list; implementing them using arrays"],
-    "10.4.2": ["10.4 Abstract data types", "Linked lists: nodes, pointers, and managing a free list"],
+    "10.4.1": ["10.4 Introduction to Abstract Data Types (ADT)", "ADTs: stack, queue and linked list; implementing them using arrays"],
+    "10.4.2": ["10.4 Introduction to Abstract Data Types (ADT)", "Linked lists: nodes, pointers, and managing a free list"],
     // ---- 11 Programming
     "11.1.1": ["11.1 Programming basics", "Implement pseudocode from a design; constants, variables, assignment, expressions, input and output; built-in functions"],
     "11.2.1": ["11.2 Constructs", "IF and CASE statements; count-controlled, post-condition and pre-condition loops; choosing a loop"],
