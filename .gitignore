@@ -5,3 +5,6 @@ firestore-dump.json
 backup*/
 *.log
 node_modules/
+.env
+.env.*
+!.env.example
